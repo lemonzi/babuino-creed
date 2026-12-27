@@ -13,6 +13,7 @@ const DIST_FILE = path.join(ROOT, 'dist', 'babuino-creed.html');
 
 const JS_FILES = [
   'config.js',
+  'i18n.js',
   'levels.js',
   'baboon.js',
   'world_art.js',
@@ -51,8 +52,8 @@ function test(name, fn) {
 
 console.log('\n=== Creed of the Canopy: Babuino — Automated Verification ===\n');
 
-// 1. Parse check all 9 JS files
-test('All 9 src/*.js files exist and parse cleanly', () => {
+// 1. Parse check all 10 JS files
+test('All 10 src/*.js files exist and parse cleanly', () => {
   for (const file of JS_FILES) {
     const full = path.join(SRC_DIR, file);
     assert.ok(fs.existsSync(full), `Missing file: src/${file}`);
@@ -61,7 +62,7 @@ test('All 9 src/*.js files exist and parse cleanly', () => {
   }
 });
 
-// 2. Load config.js, levels.js, engine.js, baboon.js, audio.js in a clean Node VM sandbox
+// 2. Load config.js, i18n.js, levels.js, engine.js, baboon.js, audio.js in a clean Node VM sandbox
 function createSandbox() {
   const sandbox = {
     console,
@@ -99,10 +100,11 @@ function loadIntoSandbox(sandbox, files) {
 const sb = createSandbox();
 let BC = null;
 
-test('Load config.js, levels.js, baboon.js, audio.js, engine.js in VM sandbox', () => {
-  BC = loadIntoSandbox(sb, ['config.js', 'levels.js', 'baboon.js', 'audio.js', 'engine.js']);
+test('Load config.js, i18n.js, levels.js, baboon.js, audio.js, engine.js in VM sandbox', () => {
+  BC = loadIntoSandbox(sb, ['config.js', 'i18n.js', 'levels.js', 'baboon.js', 'audio.js', 'engine.js']);
   assert.ok(BC, 'window.BC must exist');
   assert.ok(BC.CFG, 'BC.CFG must exist');
+  assert.ok(BC.I18N, 'BC.I18N must exist');
   assert.ok(BC.MOVES, 'BC.MOVES must exist');
   assert.ok(Array.isArray(BC.MOVE_ORDER), 'BC.MOVE_ORDER must be array');
   assert.ok(BC.PALETTES, 'BC.PALETTES must exist');
@@ -110,6 +112,39 @@ test('Load config.js, levels.js, baboon.js, audio.js, engine.js in VM sandbox', 
   assert.equal(typeof BC.cloneLevel, 'function', 'BC.cloneLevel must be function');
   assert.equal(typeof BC.validateLevels, 'function', 'BC.validateLevels must be function');
   assert.equal(typeof BC.Engine, 'function', 'BC.Engine must be constructor');
+});
+
+test('BC.I18N supports EN/CA/ES translations, move & level text, and onChange listeners', () => {
+  assert.equal(typeof BC.I18N.getLang, 'function');
+  assert.equal(typeof BC.I18N.setLang, 'function');
+  assert.equal(typeof BC.I18N.onChange, 'function');
+  assert.equal(typeof BC.I18N.t, 'function');
+  assert.equal(typeof BC.I18N.getMoveText, 'function');
+  assert.equal(typeof BC.I18N.getLevelText, 'function');
+
+  const events = [];
+  const unsub = BC.I18N.onChange((lang) => events.push(lang));
+
+  BC.I18N.setLang('ca');
+  assert.equal(BC.I18N.getLang(), 'ca');
+  assert.equal(BC.I18N.t('title.heading'), 'EL CREDO DEL DOSSEL');
+  assert.equal(BC.I18N.t('callout.leapTitle'), 'SALT DE FE');
+  assert.equal(BC.I18N.getLevelText(0).shortTitle, 'I · Alba del Dossel');
+  assert.equal(BC.I18N.getMoveText('kong').shortName, 'Kong');
+
+  BC.I18N.setLang('es');
+  assert.equal(BC.I18N.getLang(), 'es');
+  assert.equal(BC.I18N.t('title.heading'), 'EL CREDO DEL DOSEL');
+  assert.equal(BC.I18N.t('callout.leapTitle'), 'SALTO DE FE');
+  assert.equal(BC.I18N.getLevelText(1).shortTitle, 'II · Acueducto Esmeralda');
+  assert.equal(BC.I18N.getMoveText('cork').shortName, 'Cork');
+
+  BC.I18N.setLang('en');
+  assert.equal(BC.I18N.getLang(), 'en');
+  assert.equal(BC.I18N.t('title.heading'), 'CREED OF THE CANOPY');
+  assert.equal(BC.I18N.t('callout.leapTitle'), 'LEAP OF FAITH');
+  assert.deepEqual(events, ['ca', 'es', 'en']);
+  unsub();
 });
 
 test('BC.MOVES & BC.MOVE_ORDER define all 8 parkour moves with required metadata', () => {

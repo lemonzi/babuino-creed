@@ -1,4 +1,4 @@
-const CACHE_NAME = 'babuino-2d-v2';
+const CACHE_NAME = 'babuino-2d-v3';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
   './icons/icon-maskable-512.png',
   './src/styles.css',
   './src/config.js',
+  './src/i18n.js',
   './src/levels.js',
   './src/baboon.js',
   './src/world_art.js',

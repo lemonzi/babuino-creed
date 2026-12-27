@@ -12,6 +12,7 @@ const OUT_FILE = path.join(DIST_DIR, 'babuino-creed.html');
 const CSS_FILE = 'styles.css';
 const JS_FILES = [
   'config.js',
+  'i18n.js',
   'levels.js',
   'baboon.js',
   'world_art.js',

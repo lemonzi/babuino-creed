@@ -244,12 +244,73 @@
     return 'gold';
   }
 
-  function _huShortLevelCardTitle(lvl, idx) {
+  function _huT(key, vars, fallback) {
+    if (BC.I18N && typeof BC.I18N.t === 'function') {
+      return BC.I18N.t(key, vars);
+    }
+    return fallback != null ? fallback : key;
+  }
+
+  function _huGetLang() {
+    if (BC.I18N && typeof BC.I18N.getLang === 'function') {
+      return BC.I18N.getLang();
+    }
+    return 'en';
+  }
+
+  function _huGetMoveText(id) {
+    if (BC.I18N && typeof BC.I18N.getMoveText === 'function') {
+      return BC.I18N.getMoveText(id);
+    }
+    var def = _huGetMoveDef(id);
+    return {
+      id: id,
+      name: def.name || id,
+      shortName: _huShortNames[id] || def.name || id,
+      creedTitle: def.creedTitle || '',
+      description: def.description || def.creedTitle || ''
+    };
+  }
+
+  function _huGetLevelText(idx, lv) {
+    if (BC.I18N && typeof BC.I18N.getLevelText === 'function') {
+      return BC.I18N.getLevelText(idx);
+    }
     var roman = _huRomans[idx] || String(idx + 1);
-    var themeLabel = _huThemeLabels[lvl.theme] || '';
-    if (themeLabel) return roman + ' · ' + themeLabel;
-    var raw = String(lvl.name || ('Sequence ' + roman));
-    return raw.replace(/^Sequence\s+[IVX]+:\s*/i, roman + ' · ');
+    var themeTag = (lv && _huThemeLabels[lv.theme]) || 'Sequence';
+    var shortTitle = roman + ' · ' + themeTag;
+    var name = (lv && lv.name) || ('Sequence ' + roman);
+    return {
+      index: idx,
+      roman: roman,
+      name: name,
+      shortTitle: shortTitle,
+      themeTag: themeTag,
+      subtitle: (lv && lv.subtitle) || '',
+      hudLabel: name.replace(/^Sequence\s+/i, 'SEQ ')
+    };
+  }
+
+  function _huBuildLangSwitchHtml(placement) {
+    var activeLang = _huGetLang();
+    var langs = ['en', 'ca', 'es'];
+    var titles = { en: 'English', ca: 'Catal\u00e0', es: 'Espa\u00f1ol' };
+    var btns = '';
+    for (var i = 0; i < langs.length; i++) {
+      var code = langs[i];
+      var isAct = code === activeLang;
+      btns +=
+        '<button type="button" class="ac-lang-btn' + (isAct ? ' is-active' : '') + '" data-lang="' + code + '" aria-pressed="' + (isAct ? 'true' : 'false') + '" title="' + titles[code] + '">' +
+          code.toUpperCase() +
+        '</button>';
+    }
+    return (
+      '<div class="ac-lang-switch ac-lang-switch--' + placement + '" role="group" data-i18n-aria="lang.ariaGroup" aria-label="' + _huEscapeHtml(_huT('lang.ariaGroup', null, 'Select language')) + '">' +
+        '<div class="ac-lang-switch-inner">' +
+          btns +
+        '</div>' +
+      '</div>'
+    );
   }
 
   class AnimusHUD {
@@ -295,6 +356,13 @@
 
       if (this._root && typeof document !== 'undefined') {
         this._buildDOM();
+        this.applyTranslations();
+        if (BC.I18N && typeof BC.I18N.onChange === 'function') {
+          var self = this;
+          this._unsubLang = BC.I18N.onChange(function () {
+            self.applyTranslations();
+          });
+        }
         this.showScreen('title', { levelIndex: 0 });
       }
     }
@@ -317,12 +385,13 @@
       for (var i = 0; i < order.length; i++) {
         var id = order[i];
         var def = _huGetMoveDef(id);
-        var shortName = _huShortNames[id] || def.name || id;
+        var mTxt = _huGetMoveText(id);
+        var shortName = mTxt.shortName || _huShortNames[id] || def.name || id;
         var keyText = _huEscapeHtml(def.key || String(i + 1));
         var altText = def.altKey ? ' / ' + _huEscapeHtml(def.altKey) : '';
 
         ribbonHtml +=
-          '<button type="button" class="ac-medallion" data-move-id="' + _huEscapeHtml(id) + '" aria-label="' + _huEscapeHtml(shortName) + ' (Key ' + keyText + ')">' +
+          '<button type="button" class="ac-medallion" data-move-id="' + _huEscapeHtml(id) + '" aria-label="' + _huEscapeHtml(_huT('hud.moveKeyAria', { name: shortName, key: def.key || String(i + 1) }, shortName + ' (Key ' + (def.key || String(i + 1)) + ')')) + '">' +
             '<span class="ac-medallion-inner">' +
               '<span class="ac-medallion-key">' + keyText + '</span>' +
               '<span class="ac-medallion-pip" aria-hidden="true"></span>' +
@@ -332,7 +401,7 @@
           '</button>';
 
         showcaseHtml +=
-          '<div class="ac-showcase-item">' +
+          '<div class="ac-showcase-item" data-showcase-move="' + _huEscapeHtml(id) + '">' +
             '<span class="ac-showcase-icon">' + _huSpriteSvg('getMoveIconSvg', id, _huFallbackMoveSvg) + '</span>' +
             '<span class="ac-showcase-name">' + _huEscapeHtml(shortName) + '</span>' +
             '<span class="ac-showcase-key">' + keyText + altText + '</span>' +
@@ -346,7 +415,7 @@
                 '<span class="ac-codex-name">' + _huEscapeHtml(shortName) + '</span>' +
                 '<span class="ac-codex-keys">[' + keyText + altText + ']</span>' +
               '</div>' +
-              '<div class="ac-codex-desc">' + _huEscapeHtml(def.description || def.creedTitle || '') + '</div>' +
+              '<div class="ac-codex-desc">' + _huEscapeHtml(mTxt.description || def.description || def.creedTitle || '') + '</div>' +
             '</div>' +
           '</div>';
 
@@ -355,7 +424,7 @@
             '<span class="ac-mastery-tile-icon">' + _huSpriteSvg('getMoveIconSvg', id, _huFallbackMoveSvg) + '</span>' +
             '<div class="ac-mastery-tile-meta">' +
               '<span class="ac-mastery-tile-name">' + _huEscapeHtml(shortName) + '</span>' +
-              '<span class="ac-mastery-tile-state">Unperformed</span>' +
+              '<span class="ac-mastery-tile-state">' + _huEscapeHtml(_huT('victory.unperformed', null, 'UNPERFORMED')) + '</span>' +
             '</div>' +
           '</div>';
       }
@@ -365,19 +434,20 @@
       var seqSwitchHtml = '';
       for (var s = 0; s < levels.length; s++) {
         var lv = levels[s];
-        var roman = _huRomans[s] || String(s + 1);
-        var cardTitle = _huShortLevelCardTitle(lv, s);
-        var themeTag = _huThemeLabels[lv.theme] || 'Sequence';
+        var lvTxt = _huGetLevelText(s, lv);
+        var roman = lvTxt.roman || _huRomans[s] || String(s + 1);
+        var cardTitle = lvTxt.shortTitle;
+        var themeTag = lvTxt.themeTag;
         var selectedCls = s === this._selectedLevel ? ' is-selected' : '';
         seqCardsHtml +=
           '<button type="button" class="ac-seq-card' + selectedCls + '" data-seq-idx="' + s + '" aria-pressed="' + (s === this._selectedLevel ? 'true' : 'false') + '">' +
             '<span class="ac-seq-card-inner">' +
               '<span class="ac-seq-head">' +
-                '<span class="ac-seq-roman">SEQUENCE ' + _huEscapeHtml(roman) + '</span>' +
+                '<span class="ac-seq-roman">' + _huEscapeHtml(_huT('title.seqPrefix', { roman: roman }, 'SEQUENCE ' + roman)) + '</span>' +
                 '<span class="ac-seq-tag">' + _huEscapeHtml(themeTag) + '</span>' +
               '</span>' +
               '<span class="ac-seq-name">' + _huEscapeHtml(cardTitle) + '</span>' +
-              '<span class="ac-seq-desc">' + _huEscapeHtml(lv.subtitle || '') + '</span>' +
+              '<span class="ac-seq-desc">' + _huEscapeHtml(lvTxt.subtitle || lv.subtitle || '') + '</span>' +
             '</span>' +
           '</button>';
 
@@ -402,7 +472,7 @@
               '<div class="ac-bevel-body ac-status-inner">' +
                 '<div class="ac-status-top-row">' +
                   '<div class="ac-sync-wrap">' +
-                    '<span class="ac-sync-label">SYNC</span>' +
+                    '<span class="ac-sync-label" data-i18n="hud.sync">SYNC</span>' +
                     '<div class="ac-sync-diamonds" data-ref="syncDiamonds" role="img" aria-label="Animus Sync 5 of 5">' +
                       syncPipsHtml +
                     '</div>' +
@@ -410,7 +480,7 @@
                   '<span class="ac-seq-label" data-ref="seqLabel">SEQ I · DAWN CANOPY</span>' +
                 '</div>' +
                 '<div class="ac-status-bottom-row">' +
-                  '<span class="ac-metric-chip" title="Golden Eagle Feathers">' +
+                  '<span class="ac-metric-chip" data-i18n-title="hud.feathersTitle" title="Golden Eagle Feathers">' +
                     '<span class="ac-chip-icon">' + featherSvg + '</span>' +
                     '<span data-ref="relicsCount">0 / 0</span>' +
                   '</span>' +
@@ -427,28 +497,28 @@
               '<div class="ac-bevel ac-score-panel">' +
                 '<div class="ac-bevel-body ac-score-inner">' +
                   '<div class="ac-score-block">' +
-                    '<span class="ac-score-kicker">FLOW SCORE</span>' +
+                    '<span class="ac-score-kicker" data-i18n="hud.flowScore">FLOW SCORE</span>' +
                     '<span class="ac-score-val" data-ref="scoreVal">0</span>' +
                   '</div>' +
                   '<div class="ac-combo-badge" data-ref="comboBadge">' +
                     '<span class="ac-combo-mult" data-ref="comboMult">×1.0</span>' +
-                    '<span class="ac-combo-sub">SYNC</span>' +
+                    '<span class="ac-combo-sub" data-i18n="hud.comboSub">SYNC</span>' +
                   '</div>' +
                   '<div class="ac-combo-bar" aria-hidden="true"><div class="ac-combo-bar-fill" data-ref="comboBar"></div></div>' +
                 '</div>' +
               '</div>' +
 
               '<div class="ac-tool-buttons">' +
-                '<button type="button" class="ac-tool-btn ac-fullscreen-btn" data-action="fullscreen" aria-label="Toggle Fullscreen" aria-pressed="false">' +
+                '<button type="button" class="ac-tool-btn ac-fullscreen-btn" data-action="fullscreen" data-i18n-aria="hud.fullscreenAria" aria-label="Toggle Fullscreen" aria-pressed="false">' +
                   '<span class="ac-tool-btn-inner">' + _huFullscreenSvg() + '</span>' +
                 '</button>' +
-                '<button type="button" class="ac-tool-btn" data-action="eagle" aria-label="Toggle Eagle Vision (E)" aria-pressed="false">' +
+                '<button type="button" class="ac-tool-btn" data-action="eagle" data-i18n-aria="hud.eagleAria" aria-label="Toggle Eagle Vision (E)" aria-pressed="false">' +
                   '<span class="ac-tool-btn-inner">' + eagleSvg + '<span class="ac-tool-key">E</span></span>' +
                 '</button>' +
-                '<button type="button" class="ac-tool-btn" data-action="mute" aria-label="Toggle Audio Mute (M)" aria-pressed="false">' +
+                '<button type="button" class="ac-tool-btn" data-action="mute" data-i18n-aria="hud.muteAria" aria-label="Toggle Audio Mute (M)" aria-pressed="false">' +
                   '<span class="ac-tool-btn-inner"><span data-ref="muteIcon">' + _huSoundOnSvg() + '</span><span class="ac-tool-key">M</span></span>' +
                 '</button>' +
-                '<button type="button" class="ac-tool-btn" data-action="pause" aria-label="Open Animus Codex and Pause (P)">' +
+                '<button type="button" class="ac-tool-btn" data-action="pause" data-i18n-aria="hud.pauseAria" aria-label="Open Animus Codex and Pause (P)">' +
                   '<span class="ac-tool-btn-inner">' + _huPauseCodexSvg() + '<span class="ac-tool-key">P</span></span>' +
                 '</button>' +
               '</div>' +
@@ -475,7 +545,7 @@
           '</div>' +
 
           // LEFT THUMB ZONE: Independent Multi-Touch Virtual Analog Joystick (mobile / touch)
-          '<div class="ac-joystick-zone" data-ref="joystickZone" role="group" aria-label="Movement Joystick">' +
+          '<div class="ac-joystick-zone" data-ref="joystickZone" role="group" data-i18n-aria="hud.joystickAria" aria-label="Movement Joystick">' +
             '<div class="ac-joystick-base" data-ref="joystickBase">' +
               '<span class="ac-joy-ring" aria-hidden="true"></span>' +
               '<span class="ac-joy-tick ac-joy-tick-n" aria-hidden="true"></span>' +
@@ -492,29 +562,29 @@
           '</div>' +
 
           // RIGHT THUMB PRIMARY ACTION CLUSTER (Jump, Vault, Contextual Sync)
-          '<div class="ac-touch-actions" data-ref="touchActions" role="group" aria-label="Primary Action Controls">' +
-            '<button type="button" class="ac-action-btn ac-action-sync" data-touch="sync" data-ref="touchSync" aria-label="Synchronize Viewpoint">' +
+          '<div class="ac-touch-actions" data-ref="touchActions" role="group" data-i18n-aria="hud.actionsAria" aria-label="Primary Action Controls">' +
+            '<button type="button" class="ac-action-btn ac-action-sync" data-touch="sync" data-ref="touchSync" data-i18n-aria="hud.btnSyncAria" aria-label="Synchronize Viewpoint">' +
               '<span class="ac-action-btn-inner">' +
                 '<span class="ac-action-icon">' + _huSyncIconSvg() + '</span>' +
-                '<span class="ac-action-label">SYNC</span>' +
+                '<span class="ac-action-label" data-i18n="hud.btnSync">SYNC</span>' +
               '</span>' +
             '</button>' +
-            '<button type="button" class="ac-action-btn ac-action-vault" data-touch="vault" data-ref="touchVault" aria-label="Smart Vault">' +
+            '<button type="button" class="ac-action-btn ac-action-vault" data-touch="vault" data-ref="touchVault" data-i18n-aria="hud.btnVaultAria" aria-label="Smart Vault">' +
               '<span class="ac-action-btn-inner">' +
                 '<span class="ac-action-icon">' + _huVaultIconSvg() + '</span>' +
-                '<span class="ac-action-label">VAULT</span>' +
+                '<span class="ac-action-label" data-i18n="hud.btnVault">VAULT</span>' +
               '</span>' +
             '</button>' +
-            '<button type="button" class="ac-action-btn ac-action-jump" data-touch="jump" data-ref="touchJump" aria-label="Jump">' +
+            '<button type="button" class="ac-action-btn ac-action-jump" data-touch="jump" data-ref="touchJump" data-i18n-aria="hud.btnJumpAria" aria-label="Jump">' +
               '<span class="ac-action-btn-inner">' +
                 '<span class="ac-action-icon">' + _huChevronSvg('up') + '</span>' +
-                '<span class="ac-action-label">JUMP</span>' +
+                '<span class="ac-action-label" data-i18n="hud.btnJump">JUMP</span>' +
               '</span>' +
             '</button>' +
           '</div>' +
 
           // Bottom 8-Move Parkour Ribbon (Centered on desktop, Right-Thumb 4x2 Deck on mobile/touch)
-          '<nav class="ac-dock-container" aria-label="Parkour Moves">' +
+          '<nav class="ac-dock-container" data-i18n-aria="hud.movesAria" aria-label="Parkour Moves">' +
             '<div class="ac-move-ribbon" data-ref="moveRibbon">' +
               ribbonHtml +
             '</div>' +
@@ -522,25 +592,26 @@
         '</div>' +
 
         // ==================== TITLE SCREEN OVERLAY ====================
-        '<section class="ac-overlay ac-title-overlay" data-screen="title" aria-label="Title Screen">' +
+        '<section class="ac-overlay ac-title-overlay" data-screen="title" data-i18n-aria="title.screenAria" aria-label="Title Screen">' +
           '<div class="ac-bevel ac-title-card">' +
             '<div class="ac-bevel-body ac-title-body">' +
+              _huBuildLangSwitchHtml('title') +
               '<div class="ac-title-hero">' +
                 '<div class="ac-crest-emblem">' + titleCrestSvg + '</div>' +
-                '<h1 class="ac-main-title">CREED OF THE CANOPY</h1>' +
+                '<h1 class="ac-main-title" data-i18n="title.heading">CREED OF THE CANOPY</h1>' +
                 '<div class="ac-subtitle-rule">' +
                   '<span class="ac-subtitle-line" aria-hidden="true"></span>' +
-                  '<span class="ac-subtitle-text">BABUINO · ANIMUS SEQUENCE</span>' +
+                  '<span class="ac-subtitle-text" data-i18n="title.subtitle">BABUINO · ANIMUS SEQUENCE</span>' +
                   '<span class="ac-subtitle-line is-right" aria-hidden="true"></span>' +
                 '</div>' +
               '</div>' +
 
-              '<div class="ac-seq-grid" role="group" aria-label="Select Sequence">' +
+              '<div class="ac-seq-grid" role="group" data-i18n-aria="title.selectSeqAria" aria-label="Select Sequence">' +
                 seqCardsHtml +
               '</div>' +
 
               '<div class="ac-showcase-wrap">' +
-                '<div class="ac-showcase-kicker">8-MOVE ASSASSIN PARKOUR REPERTOIRE</div>' +
+                '<div class="ac-showcase-kicker" data-i18n="title.showcaseKicker">8-MOVE ASSASSIN PARKOUR REPERTOIRE</div>' +
                 '<div class="ac-showcase-strip">' +
                   showcaseHtml +
                 '</div>' +
@@ -548,25 +619,25 @@
 
               '<div class="ac-cta-row">' +
                 '<button type="button" class="ac-btn-primary" data-action="start">' +
-                  '<span class="ac-btn-primary-inner">ENTER THE ANIMUS</span>' +
+                  '<span class="ac-btn-primary-inner" data-i18n="title.startBtn">ENTER THE ANIMUS</span>' +
                 '</button>' +
                 '<button type="button" class="ac-btn-secondary ac-install-btn ac-hidden" data-action="install" data-ref="installBtn">' +
-                  '<span class="ac-btn-secondary-inner">INSTALL APP</span>' +
+                  '<span class="ac-btn-secondary-inner" data-i18n="title.installBtn">INSTALL APP</span>' +
                 '</button>' +
               '</div>' +
 
               '<div class="ac-portrait-tip" aria-live="polite">' +
                 '<span class="ac-portrait-tip-diamond" aria-hidden="true"></span>' +
-                '<span>Tip: Rotate to landscape for panoramic handheld view</span>' +
+                '<span data-i18n="title.portraitTip">Tip: Rotate to landscape for panoramic handheld view</span>' +
               '</div>' +
 
               '<div class="ac-controls-hint">' +
-                '<span><kbd class="ac-kbd">A / D</kbd>Run</span>' +
-                '<span><kbd class="ac-kbd">SPACE</kbd>Jump &amp; Wall-Kick</span>' +
-                '<span><kbd class="ac-kbd">1–8</kbd>Parkour Moves</span>' +
-                '<span><kbd class="ac-kbd">SHIFT</kbd>Smart Vault</span>' +
-                '<span><kbd class="ac-kbd">E</kbd>Eagle Vision</span>' +
-                '<span><kbd class="ac-kbd">F</kbd>Synchronize</span>' +
+                '<span><kbd class="ac-kbd">A / D</kbd><span data-i18n="controls.run">Run</span></span>' +
+                '<span><kbd class="ac-kbd">SPACE</kbd><span data-i18n="controls.jumpWallKick">Jump &amp; Wall-Kick</span></span>' +
+                '<span><kbd class="ac-kbd">1–8</kbd><span data-i18n="controls.parkourMoves">Parkour Moves</span></span>' +
+                '<span><kbd class="ac-kbd">SHIFT</kbd><span data-i18n="controls.smartVault">Smart Vault</span></span>' +
+                '<span><kbd class="ac-kbd">E</kbd><span data-i18n="controls.eagleVision">Eagle Vision</span></span>' +
+                '<span><kbd class="ac-kbd">F</kbd><span data-i18n="controls.synchronize">Synchronize</span></span>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -580,10 +651,11 @@
                 '<div class="ac-modal-title-group">' +
                   '<span class="ac-modal-crest">' + pauseCrestSvg + '</span>' +
                   '<div>' +
-                    '<h2 class="ac-modal-title" id="ac-codex-heading">ANIMUS CODEX</h2>' +
+                    '<h2 class="ac-modal-title" id="ac-codex-heading" data-i18n="pause.heading">ANIMUS CODEX</h2>' +
                     '<div class="ac-modal-sub" data-ref="pauseSeqSub">MEMORY PAUSED · SEQUENCE I</div>' +
                   '</div>' +
                 '</div>' +
+                _huBuildLangSwitchHtml('modal') +
               '</div>' +
 
               '<div class="ac-codex-grid" data-ref="codexGrid">' +
@@ -591,29 +663,29 @@
               '</div>' +
 
               '<div class="ac-controls-hint">' +
-                '<span><kbd class="ac-kbd">A / D</kbd>Run</span>' +
-                '<span><kbd class="ac-kbd">SPACE / W</kbd>Jump</span>' +
-                '<span><kbd class="ac-kbd">SHIFT / V</kbd>Smart Vault</span>' +
-                '<span><kbd class="ac-kbd">E</kbd>Eagle Vision</span>' +
-                '<span><kbd class="ac-kbd">F</kbd>Synchronize</span>' +
-                '<span><kbd class="ac-kbd">M</kbd>Mute</span>' +
-                '<span><kbd class="ac-kbd">BACKSPACE</kbd>Restart</span>' +
+                '<span><kbd class="ac-kbd">A / D</kbd><span data-i18n="controls.run">Run</span></span>' +
+                '<span><kbd class="ac-kbd">SPACE / W</kbd><span data-i18n="controls.jump">Jump</span></span>' +
+                '<span><kbd class="ac-kbd">SHIFT / V</kbd><span data-i18n="controls.smartVault">Smart Vault</span></span>' +
+                '<span><kbd class="ac-kbd">E</kbd><span data-i18n="controls.eagleVision">Eagle Vision</span></span>' +
+                '<span><kbd class="ac-kbd">F</kbd><span data-i18n="controls.synchronize">Synchronize</span></span>' +
+                '<span><kbd class="ac-kbd">M</kbd><span data-i18n="controls.mute">Mute</span></span>' +
+                '<span><kbd class="ac-kbd">BACKSPACE</kbd><span data-i18n="controls.restart">Restart</span></span>' +
               '</div>' +
 
               '<div class="ac-seq-switch-bar">' +
-                '<span class="ac-seq-switch-label">Switch Sequence:</span>' +
+                '<span class="ac-seq-switch-label" data-i18n="pause.switchLabel">Switch Sequence:</span>' +
                 seqSwitchHtml +
               '</div>' +
 
               '<div class="ac-cta-row">' +
                 '<button type="button" class="ac-btn-primary" data-action="resume">' +
-                  '<span class="ac-btn-primary-inner">RESUME MEMORY</span>' +
+                  '<span class="ac-btn-primary-inner" data-i18n="pause.resumeBtn">RESUME MEMORY</span>' +
                 '</button>' +
                 '<button type="button" class="ac-btn-secondary" data-action="restart">' +
-                  '<span class="ac-btn-secondary-inner">RESTART SEQUENCE</span>' +
+                  '<span class="ac-btn-secondary-inner" data-i18n="pause.restartBtn">RESTART SEQUENCE</span>' +
                 '</button>' +
                 '<button type="button" class="ac-btn-secondary" data-action="title">' +
-                  '<span class="ac-btn-secondary-inner">TITLE SCREEN</span>' +
+                  '<span class="ac-btn-secondary-inner" data-i18n="pause.titleBtn">TITLE SCREEN</span>' +
                 '</button>' +
               '</div>' +
             '</div>' +
@@ -628,15 +700,15 @@
                 '<div class="ac-modal-title-group">' +
                   '<span class="ac-modal-crest">' + completeCrestSvg + '</span>' +
                   '<div>' +
-                    '<h2 class="ac-modal-title" id="ac-complete-heading">SEQUENCE SYNCHRONIZED</h2>' +
+                    '<h2 class="ac-modal-title" id="ac-complete-heading" data-i18n="victory.heading">SEQUENCE SYNCHRONIZED</h2>' +
                     '<div class="ac-modal-sub" data-ref="completeSeqName">SEQUENCE I · DAWN OF THE CANOPY</div>' +
                   '</div>' +
                 '</div>' +
                 '<div class="ac-grade-wrap">' +
                   '<div class="ac-score-block">' +
-                    '<span class="ac-score-kicker">SYNC GRADE</span>' +
+                    '<span class="ac-score-kicker" data-i18n="victory.syncGrade">SYNC GRADE</span>' +
                   '</div>' +
-                  '<div class="ac-grade-diamond" aria-label="Sync Grade">' +
+                  '<div class="ac-grade-diamond" data-i18n-aria="victory.syncGradeAria" aria-label="Sync Grade">' +
                     '<span class="ac-grade-letter" data-ref="completeGrade">S</span>' +
                   '</div>' +
                 '</div>' +
@@ -644,25 +716,25 @@
 
               '<div class="ac-victory-stats">' +
                 '<div class="ac-stat-box">' +
-                  '<span class="ac-stat-label">FLOW SCORE</span>' +
+                  '<span class="ac-stat-label" data-i18n="victory.flowScore">FLOW SCORE</span>' +
                   '<span class="ac-stat-value is-gold" data-ref="completeScore">0</span>' +
                 '</div>' +
                 '<div class="ac-stat-box">' +
-                  '<span class="ac-stat-label">MAX COMBO</span>' +
+                  '<span class="ac-stat-label" data-i18n="victory.maxCombo">MAX COMBO</span>' +
                   '<span class="ac-stat-value is-cyan" data-ref="completeMaxCombo">×1.0</span>' +
                 '</div>' +
                 '<div class="ac-stat-box">' +
-                  '<span class="ac-stat-label">FEATHERS</span>' +
+                  '<span class="ac-stat-label" data-i18n="victory.feathers">FEATHERS</span>' +
                   '<span class="ac-stat-value" data-ref="completeFeathers">0 / 0</span>' +
                 '</div>' +
                 '<div class="ac-stat-box">' +
-                  '<span class="ac-stat-label">PARKOUR MASTERY</span>' +
+                  '<span class="ac-stat-label" data-i18n="victory.parkourMastery">PARKOUR MASTERY</span>' +
                   '<span class="ac-stat-value is-gold" data-ref="completeMastery">0 / 8</span>' +
                 '</div>' +
               '</div>' +
 
               '<div class="ac-showcase-wrap">' +
-                '<div class="ac-showcase-kicker">8-MOVE PARKOUR MASTERY GRID</div>' +
+                '<div class="ac-showcase-kicker" data-i18n="victory.masteryGridKicker">8-MOVE PARKOUR MASTERY GRID</div>' +
                 '<div class="ac-mastery-grid" data-ref="victoryMasteryGrid">' +
                   victoryMasteryHtml +
                 '</div>' +
@@ -670,13 +742,13 @@
 
               '<div class="ac-cta-row">' +
                 '<button type="button" class="ac-btn-primary" data-action="next-seq">' +
-                  '<span class="ac-btn-primary-inner">NEXT SEQUENCE</span>' +
+                  '<span class="ac-btn-primary-inner" data-i18n="victory.nextSeqBtn">NEXT SEQUENCE</span>' +
                 '</button>' +
                 '<button type="button" class="ac-btn-secondary" data-action="restart">' +
-                  '<span class="ac-btn-secondary-inner">REPLAY SEQUENCE</span>' +
+                  '<span class="ac-btn-secondary-inner" data-i18n="victory.replayBtn">REPLAY SEQUENCE</span>' +
                 '</button>' +
                 '<button type="button" class="ac-btn-secondary" data-action="title">' +
-                  '<span class="ac-btn-secondary-inner">TITLE SCREEN</span>' +
+                  '<span class="ac-btn-secondary-inner" data-i18n="victory.titleBtn">TITLE SCREEN</span>' +
                 '</button>' +
               '</div>' +
             '</div>' +
@@ -684,15 +756,15 @@
         '</div>' +
 
         // ==================== PORTRAIT ROTATE-TO-LANDSCAPE PROMPT ====================
-        '<div class="ac-rotate-overlay" data-ref="rotateOverlay" data-active-play="false" role="dialog" aria-modal="false" aria-label="Rotate Device to Landscape">' +
+        '<div class="ac-rotate-overlay" data-ref="rotateOverlay" data-active-play="false" role="dialog" aria-modal="false" data-i18n-aria="rotate.dialogAria" aria-label="Rotate Device to Landscape">' +
           '<div class="ac-bevel ac-rotate-card">' +
             '<div class="ac-bevel-body ac-rotate-body">' +
               '<div class="ac-rotate-icon" aria-hidden="true">' + _huRotateDeviceSvg() + '</div>' +
-              '<div class="ac-rotate-kicker">ANIMUS HANDHELD VIEWPORT</div>' +
-              '<h2 class="ac-rotate-title">ROTATE TO LANDSCAPE</h2>' +
-              '<p class="ac-rotate-desc">Turn your device sideways for panoramic canopy vision and dual-thumb parkour controls.</p>' +
+              '<div class="ac-rotate-kicker" data-i18n="rotate.kicker">ANIMUS HANDHELD VIEWPORT</div>' +
+              '<h2 class="ac-rotate-title" data-i18n="rotate.title">ROTATE TO LANDSCAPE</h2>' +
+              '<p class="ac-rotate-desc" data-i18n="rotate.desc">Turn your device sideways for panoramic canopy vision and dual-thumb parkour controls.</p>' +
               '<button type="button" class="ac-btn-secondary ac-rotate-dismiss" data-action="dismiss-rotate">' +
-                '<span class="ac-btn-secondary-inner">PLAY IN PORTRAIT ANYWAY</span>' +
+                '<span class="ac-btn-secondary-inner" data-i18n="rotate.dismissBtn">PLAY IN PORTRAIT ANYWAY</span>' +
               '</button>' +
             '</div>' +
           '</div>' +
@@ -751,6 +823,7 @@
 
       this._el.seqCards = Array.prototype.slice.call(this._root.querySelectorAll('[data-seq-idx]'));
       this._el.switchSeqBtns = Array.prototype.slice.call(this._root.querySelectorAll('[data-switch-seq]'));
+      this._el.langBtns = Array.prototype.slice.call(this._root.querySelectorAll('[data-lang]'));
       this._el.codexItems = {};
       this._el.victoryTiles = {};
 
@@ -769,6 +842,108 @@
       }
 
       this._bindEvents();
+    }
+
+    applyTranslations() {
+      if (!this._root) return;
+      var activeLang = _huGetLang();
+
+      // 1. Sync active state on all language selector buttons (Title & Pause/Codex)
+      if (this._el.langBtns) {
+        for (var lb = 0; lb < this._el.langBtns.length; lb++) {
+          var lBtn = this._el.langBtns[lb];
+          var isAct = lBtn.getAttribute('data-lang') === activeLang;
+          lBtn.classList.toggle('is-active', isAct);
+          lBtn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        }
+      }
+
+      // 2. Retranslate static text nodes, aria-labels, and title tooltips
+      var textNodes = this._root.querySelectorAll('[data-i18n]');
+      for (var i = 0; i < textNodes.length; i++) {
+        var key = textNodes[i].getAttribute('data-i18n');
+        if (key) textNodes[i].textContent = _huT(key);
+      }
+      var ariaNodes = this._root.querySelectorAll('[data-i18n-aria]');
+      for (var a = 0; a < ariaNodes.length; a++) {
+        var aKey = ariaNodes[a].getAttribute('data-i18n-aria');
+        if (aKey) ariaNodes[a].setAttribute('aria-label', _huT(aKey));
+      }
+      var titleNodes = this._root.querySelectorAll('[data-i18n-title]');
+      for (var t = 0; t < titleNodes.length; t++) {
+        var tKey = titleNodes[t].getAttribute('data-i18n-title');
+        if (tKey) titleNodes[t].setAttribute('title', _huT(tKey));
+      }
+
+      // 3. Retranslate 8 parkour moves (universal names + localized Codex descriptions & aria labels)
+      var order = _huGetMoveOrder();
+      for (var m = 0; m < order.length; m++) {
+        var id = order[m];
+        var def = _huGetMoveDef(id);
+        var mTxt = _huGetMoveText(id);
+        var shortName = mTxt.shortName || _huShortNames[id] || def.name || id;
+        var med = this._medallions[id];
+        if (med) {
+          med.setAttribute('aria-label', _huT('hud.moveKeyAria', { name: shortName, key: def.key || String(m + 1) }, shortName));
+          var medName = med.querySelector('.ac-medallion-name');
+          if (medName) medName.textContent = shortName;
+        }
+        var cNode = this._el.codexItems && this._el.codexItems[id];
+        if (cNode) {
+          var cName = cNode.querySelector('.ac-codex-name');
+          var cDesc = cNode.querySelector('.ac-codex-desc');
+          if (cName) cName.textContent = shortName;
+          if (cDesc) cDesc.textContent = mTxt.description || def.description || '';
+        }
+        var vNode = this._el.victoryTiles && this._el.victoryTiles[id];
+        if (vNode) {
+          var vName = vNode.querySelector('.ac-mastery-tile-name');
+          if (vName) vName.textContent = shortName;
+        }
+      }
+
+      // 4. Retranslate 3 Sequence selector cards & Pause sequence switcher buttons
+      var levels = _huGetLevels();
+      if (this._el.seqCards) {
+        for (var s = 0; s < this._el.seqCards.length; s++) {
+          var card = this._el.seqCards[s];
+          var lv = levels[s] || {};
+          var lvTxt = _huGetLevelText(s, lv);
+          var roman = lvTxt.roman || _huRomans[s] || String(s + 1);
+          var rEl = card.querySelector('.ac-seq-roman');
+          var tagEl = card.querySelector('.ac-seq-tag');
+          var nEl = card.querySelector('.ac-seq-name');
+          var dEl = card.querySelector('.ac-seq-desc');
+          if (rEl) rEl.textContent = _huT('title.seqPrefix', { roman: roman }, 'SEQUENCE ' + roman);
+          if (tagEl) tagEl.textContent = lvTxt.themeTag;
+          if (nEl) nEl.textContent = lvTxt.shortTitle;
+          if (dEl) dEl.textContent = lvTxt.subtitle || lv.subtitle || '';
+        }
+      }
+      if (this._el.switchSeqBtns) {
+        for (var b = 0; b < this._el.switchSeqBtns.length; b++) {
+          var swLv = levels[b] || {};
+          var swTxt = _huGetLevelText(b, swLv);
+          this._el.switchSeqBtns[b].textContent = swTxt.shortTitle;
+        }
+      }
+
+      // 5. Refresh Pause / Victory dynamic labels & reset HUD diff cache so live HUD updates immediately
+      this._syncCodexAndVictory(this._lastState);
+
+      this._prev.health = -1;
+      this._prev.seqTitle = '';
+      this._prev.masteryCount = -1;
+      this._prev.promptKey = '';
+      if (this._lastState) {
+        this.update(this._lastState);
+      } else if (this._el.seqLabel) {
+        var initLv = _huGetLevelText(this._selectedLevel, levels[this._selectedLevel]);
+        this._el.seqLabel.textContent = initLv.hudLabel;
+        if (this._el.masteryCount) {
+          this._el.masteryCount.textContent = _huT('hud.movesCount', { count: 0, total: order.length }, '0/' + order.length + ' MOVES');
+        }
+      }
     }
 
     _bindEvents() {
@@ -790,6 +965,15 @@
             return;
           }
           if (typeof self._cb.onMove === 'function') self._cb.onMove(moveId);
+          return;
+        }
+
+        // Language selector buttons (Title Screen & Pause/Codex Modal)
+        var langCode = btn.getAttribute('data-lang');
+        if (langCode) {
+          if (BC.I18N && typeof BC.I18N.setLang === 'function') {
+            BC.I18N.setLang(langCode);
+          }
           return;
         }
 
@@ -1205,10 +1389,11 @@
       this._setSelectedLevel(lvlIdx);
 
       var activeLevel = level || levels[lvlIdx] || levels[0];
-      var seqName = (activeLevel && activeLevel.name) || ('Sequence ' + (_huRomans[lvlIdx] || (lvlIdx + 1)));
+      var lvTxt = _huGetLevelText(lvlIdx, activeLevel);
+      var seqName = lvTxt.name || (activeLevel && activeLevel.name) || ('Sequence ' + (_huRomans[lvlIdx] || (lvlIdx + 1)));
 
       if (this._el.pauseSeqSub) {
-        this._el.pauseSeqSub.textContent = 'MEMORY PAUSED · ' + seqName.toUpperCase();
+        this._el.pauseSeqSub.textContent = _huT('pause.sub', { sequence: seqName.toUpperCase() }, 'MEMORY PAUSED · ' + seqName.toUpperCase());
       }
 
       var order = _huGetMoveOrder();
@@ -1216,6 +1401,9 @@
       var masteredCount = typeof stats.movesMasteredCount === 'number'
         ? stats.movesMasteredCount
         : _huCountMastered(masteredSrc, order);
+
+      var masteredLabel = _huT('victory.mastered', null, 'MASTERED');
+      var unperformedLabel = _huT('victory.unperformed', null, 'UNPERFORMED');
 
       // Update Codex mastered markers
       for (var i = 0; i < order.length; i++) {
@@ -1227,7 +1415,7 @@
         if (vNode) {
           vNode.classList.toggle('is-mastered', done);
           var stateEl = vNode.querySelector('.ac-mastery-tile-state');
-          if (stateEl) stateEl.textContent = done ? 'MASTERED' : 'UNPERFORMED';
+          if (stateEl) stateEl.textContent = done ? masteredLabel : unperformedLabel;
         }
       }
 
@@ -1371,14 +1559,16 @@
           pips[i].classList.toggle('is-filled', i < health);
         }
         this._el.syncDiamonds.classList.toggle('is-low', health <= 2);
-        this._el.syncDiamonds.setAttribute('aria-label', 'Animus Sync ' + health + ' of ' + maxHealth);
+        this._el.syncDiamonds.setAttribute(
+          'aria-label',
+          _huT('hud.syncAria', { health: health, max: maxHealth }, 'Animus Sync ' + health + ' of ' + maxHealth)
+        );
       }
 
       // 2. Sequence Title Label
       var lvlIdx = typeof state.levelIndex === 'number' ? state.levelIndex : (level && typeof level.index === 'number' ? level.index : 0);
-      var seqTitle = level && level.name
-        ? level.name.replace(/^Sequence\s+/i, 'SEQ ')
-        : ('SEQ ' + (_huRomans[lvlIdx] || (lvlIdx + 1)));
+      var lvTxt = _huGetLevelText(lvlIdx, level);
+      var seqTitle = lvTxt.hudLabel || ('SEQ ' + (_huRomans[lvlIdx] || (lvlIdx + 1)));
       if (seqTitle !== prev.seqTitle) {
         prev.seqTitle = seqTitle;
         this._el.seqLabel.textContent = seqTitle;
@@ -1465,7 +1655,11 @@
 
       if (masteredCount !== prev.masteryCount) {
         prev.masteryCount = masteredCount;
-        this._el.masteryCount.textContent = masteredCount + '/' + order.length + ' MOVES';
+        this._el.masteryCount.textContent = _huT(
+          'hud.movesCount',
+          { count: masteredCount, total: order.length },
+          masteredCount + '/' + order.length + ' MOVES'
+        );
         this._el.masteryChip.classList.toggle('is-complete', masteredCount >= order.length);
       }
 
@@ -1517,16 +1711,16 @@
         promptMode = 'viewpoint';
         if (vpSynced) {
           promptKey = 'vp-leap';
-          promptText = 'Synchronized · Dive Forward for Leap of Faith';
+          promptText = _huT('prompt.leapReady', null, 'Synchronized · Dive Forward for Leap of Faith');
         } else {
           promptKey = 'vp-sync';
-          promptText = 'Press [F] to Synchronize · Leap of Faith';
+          promptText = _huT('prompt.syncViewpoint', null, 'Press [F] to Synchronize · Leap of Faith');
         }
       } else if (!hidePrompt && hasNearVault) {
         var pref = p.nearVault && p.nearVault.preferred ? String(p.nearVault.preferred).toLowerCase() : '';
         promptMode = 'vault';
         promptKey = 'vault-' + pref;
-        promptText = 'Vault Ready: [4] Kong · [8] Thief · [5] Reverse';
+        promptText = _huT('prompt.vaultReady', null, 'Vault Ready: [4] Kong · [8] Thief · [5] Reverse');
       }
 
       if (promptKey !== prev.promptKey) {

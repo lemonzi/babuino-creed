@@ -1976,8 +1976,12 @@
       var bob = Math.sin(t * 6) * 3;
       var py = y - 26 + bob;
       var label = vt.preferred
-        ? vt.preferred.toUpperCase() + '  •  SHIFT'
-        : 'KONG / THIEF / REV';
+        ? (BC.I18N && typeof BC.I18N.t === 'function'
+            ? BC.I18N.t('world.vaultPreferred', { move: vt.preferred.toUpperCase() })
+            : vt.preferred.toUpperCase() + '  •  SHIFT')
+        : (BC.I18N && typeof BC.I18N.t === 'function'
+            ? BC.I18N.t('world.vaultDefault')
+            : 'KONG / THIEF / REV');
       ctx.font = '700 10px "Cinzel", "Trebuchet MS", sans-serif';
       var tw = ctx.measureText(label).width;
       var pw = tw + 18;
@@ -2377,7 +2381,10 @@
     ctx.fill();
 
     var keyText = move ? (move.key + '/' + move.altKey) : '';
-    var rawTitle = cue.text || (move ? move.name.toUpperCase() : 'PARKOUR');
+    var baseTitle = cue.text || (move ? move.name.toUpperCase() : 'PARKOUR');
+    var rawTitle = (BC.I18N && typeof BC.I18N.getCueText === 'function')
+      ? BC.I18N.getCueText(baseTitle)
+      : baseTitle;
     // Defensively strip redundant inline [4 / K] key brackets when left key badge is already shown
     var titleText = keyText ? rawTitle.replace(/\s*\[[0-9A-Za-z\s/]+\]/g, '').replace(/\s{2,}/g, ' ').trim() : rawTitle;
     ctx.font = '700 10px "Trebuchet MS", sans-serif';
@@ -2504,7 +2511,9 @@
       var isLeaping = !!(player && (player.state === 'leap_of_faith' || player.state === 'hay_land'));
       var pDist = player ? Math.hypot(player.x - px, player.y - py) : 999;
       if (pDist < 220 && !isLeaping) {
-        var promptTxt = vp.synced ? 'LEAP OF FAITH  →  [SPACE]' : '[F] SYNCHRONIZE VIEWPOINT';
+        var promptTxt = vp.synced
+          ? (BC.I18N && typeof BC.I18N.t === 'function' ? BC.I18N.t('world.leapPrompt') : 'LEAP OF FAITH  →  [SPACE]')
+          : (BC.I18N && typeof BC.I18N.t === 'function' ? BC.I18N.t('world.syncPrompt') : '[F] SYNCHRONIZE VIEWPOINT');
         ctx.font = '700 11px "Cinzel", "Trebuchet MS", sans-serif';
         var tw = ctx.measureText(promptTxt).width + 22;
         var prY = py - 94 + Math.sin(t * 4.5) * 3;

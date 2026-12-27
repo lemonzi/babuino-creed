@@ -173,14 +173,42 @@
     return st;
   }
 
+  function _mnT(key, vars, fallback) {
+    if (BC.I18N && typeof BC.I18N.t === 'function') {
+      return BC.I18N.t(key, vars);
+    }
+    return fallback != null ? fallback : key;
+  }
+
+  function _mnLevelText(idx, levelObj) {
+    if (BC.I18N && typeof BC.I18N.getLevelText === 'function') {
+      return BC.I18N.getLevelText(idx);
+    }
+    return {
+      name: (levelObj && levelObj.name) || 'SEQUENCE ' + (idx + 1),
+      subtitle: (levelObj && levelObj.subtitle) || 'Master all 8 parkour moves & reach the Eagle Viewpoint'
+    };
+  }
+
+  function _mnMoveText(moveId, moveDef) {
+    if (BC.I18N && typeof BC.I18N.getMoveText === 'function') {
+      return BC.I18N.getMoveText(moveId);
+    }
+    return {
+      name: (moveDef && moveDef.name) || String(moveId || 'MOVE'),
+      creedTitle: (moveDef && moveDef.creedTitle) || ''
+    };
+  }
+
   function _mnStartGame(levelIdx) {
     var targetIdx = typeof levelIdx === 'number' ? levelIdx : _mnSelectedLevel;
     var st = _mnLoadLevel(targetIdx, false);
     _mnSetScreen('playing', st);
     if (_mnHud && typeof _mnHud.showCallout === 'function' && st.level) {
+      var lvText = _mnLevelText(targetIdx, st.level);
       _mnHud.showCallout(
-        st.level.name || 'SEQUENCE ' + (targetIdx + 1),
-        st.level.subtitle || 'Master all 8 parkour moves & reach the Eagle Viewpoint',
+        lvText.name || _mnT('callout.levelDefaultTitle', { num: targetIdx + 1 }, 'SEQUENCE ' + (targetIdx + 1)),
+        lvText.subtitle || _mnT('callout.levelDefaultSub', null, 'Master all 8 parkour moves & reach the Eagle Viewpoint'),
         'gold'
       );
     }
@@ -197,6 +225,7 @@
       case 'move': {
         var moveId = p.moveId || p.id || player.state;
         var moveDef = (BC.MOVES && BC.MOVES[moveId]) || p.move || null;
+        var moveTxt = _mnMoveText(moveId, moveDef);
         var isPerfect = !!(p.perfect || p.perfectVault || player.perfectVault);
 
         if (_mnVfx && typeof _mnVfx.emitMoveBurst === 'function') {
@@ -209,10 +238,12 @@
           _mnAudio.playMove(moveId, isPerfect);
         }
         if (_mnHud && typeof _mnHud.showCallout === 'function') {
-          var moveName = (moveDef && moveDef.name) ? moveDef.name.toUpperCase() : String(moveId || 'MOVE').toUpperCase();
-          var title = isPerfect ? moveName + ' · PERFECT VAULT' : moveName;
+          var moveName = (moveTxt && moveTxt.name) ? moveTxt.name.toUpperCase() : String(moveId || 'MOVE').toUpperCase();
+          var title = isPerfect
+            ? _mnT('callout.perfectVault', { move: moveName }, moveName + ' · PERFECT VAULT')
+            : moveName;
           var pts = typeof p.score === 'number' ? '+' + Math.round(p.score) : (moveDef && moveDef.score ? '+' + moveDef.score : '');
-          var creed = (moveDef && moveDef.creedTitle) ? moveDef.creedTitle : '';
+          var creed = (moveTxt && moveTxt.creedTitle) ? moveTxt.creedTitle : '';
           var subtitle = [pts, creed].filter(Boolean).join(' · ');
           var accent = isPerfect ? 'gold' : (moveId === 'cork' ? 'cyan' : (moveId === 'gainer' || moveId === 'reverse' ? 'crimson' : 'gold'));
           _mnHud.showCallout(title, subtitle, accent);
@@ -265,9 +296,9 @@
           var collected = p.collected != null ? p.collected : (st.stats ? st.stats.relicsCollected : null);
           var total = p.total != null ? p.total : (st.stats ? st.stats.relicsTotal : null);
           var sub = (collected != null && total != null)
-            ? 'Relic ' + collected + ' / ' + total + ' · +250 SYNC'
-            : 'Golden Eagle Feather · +250 SYNC';
-          _mnHud.showCallout('ANIMUS FEATHER COLLECTED', sub, 'gold');
+            ? _mnT('callout.relicSubCount', { collected: collected, total: total }, 'Relic ' + collected + ' / ' + total + ' · +250 SYNC')
+            : _mnT('callout.relicSubFallback', null, 'Golden Eagle Feather · +250 SYNC');
+          _mnHud.showCallout(_mnT('callout.relicTitle', null, 'ANIMUS FEATHER COLLECTED'), sub, 'gold');
         }
         break;
       }
@@ -280,7 +311,11 @@
           _mnVfx.emitSyncWave(ex, ey - 28);
         }
         if (_mnHud && typeof _mnHud.showCallout === 'function') {
-          _mnHud.showCallout('MEMORY CHECKPOINT', 'Animus synchronization anchored', 'cyan');
+          _mnHud.showCallout(
+            _mnT('callout.checkpointTitle', null, 'MEMORY CHECKPOINT'),
+            _mnT('callout.checkpointSub', null, 'Animus synchronization anchored'),
+            'cyan'
+          );
         }
         break;
       }
@@ -292,8 +327,12 @@
         }
         if (_mnHud && typeof _mnHud.showCallout === 'function') {
           _mnHud.showCallout(
-            active ? 'EAGLE VISION ACTIVE' : 'EAGLE VISION DISENGAGED',
-            active ? 'Vaults in gold · Ledges in cyan · Threats in crimson' : 'Returning to canopy spectrum',
+            active
+              ? _mnT('callout.eagleOnTitle', null, 'EAGLE VISION ACTIVE')
+              : _mnT('callout.eagleOffTitle', null, 'EAGLE VISION DISENGAGED'),
+            active
+              ? _mnT('callout.eagleOnSub', null, 'Vaults in gold · Ledges in cyan · Threats in crimson')
+              : _mnT('callout.eagleOffSub', null, 'Returning to canopy spectrum'),
             'cyan'
           );
         }
@@ -308,7 +347,11 @@
           _mnVfx.emitSyncWave(ex, ey - 32);
         }
         if (_mnHud && typeof _mnHud.showCallout === 'function') {
-          _mnHud.showCallout('VIEWPOINT SYNCHRONIZED', 'Leap off the Eagle Perch into the hay bed below!', 'gold');
+          _mnHud.showCallout(
+            _mnT('callout.syncTitle', null, 'VIEWPOINT SYNCHRONIZED'),
+            _mnT('callout.syncSub', null, 'Leap off the Eagle Perch into the hay bed below!'),
+            'gold'
+          );
         }
         break;
       }
@@ -325,7 +368,11 @@
           _mnAudio.playLeapOfFaith();
         }
         if (_mnHud && typeof _mnHud.showCallout === 'function') {
-          _mnHud.showCallout('LEAP OF FAITH', 'Nothing is true · Everything is permitted', 'gold');
+          _mnHud.showCallout(
+            _mnT('callout.leapTitle', null, 'LEAP OF FAITH'),
+            _mnT('callout.leapSub', null, 'Nothing is true · Everything is permitted'),
+            'gold'
+          );
         }
         break;
       }
@@ -351,7 +398,11 @@
           _mnVfx.emitDust(ex, ey - 20, 14, 0);
         }
         if (_mnHud && typeof _mnHud.showCallout === 'function') {
-          _mnHud.showCallout('ANIMUS DESYNCHRONIZATION', 'Restoring last memory anchor...', 'crimson');
+          _mnHud.showCallout(
+            _mnT('callout.desyncTitle', null, 'DESYNCHRONIZED'),
+            _mnT('callout.desyncSub', null, 'Restoring last memory anchor...'),
+            'crimson'
+          );
         }
         break;
       }
@@ -361,9 +412,11 @@
           _mnVfx.emitSyncWave(ex, ey - 24);
         }
         if (_mnHud && typeof _mnHud.showCallout === 'function') {
+          var doneLvIdx = typeof st.levelIndex === 'number' ? st.levelIndex : _mnSelectedLevel;
+          var doneLvText = _mnLevelText(doneLvIdx, st.level);
           _mnHud.showCallout(
-            'SEQUENCE SYNCHRONIZED',
-            (st.level && st.level.name) || 'Memory Complete',
+            _mnT('callout.completeTitle', null, 'SEQUENCE SYNCHRONIZED'),
+            (doneLvText && doneLvText.name) || _mnT('callout.completeSubFallback', null, 'Memory Complete'),
             'gold'
           );
         }
@@ -789,6 +842,10 @@
     global.addEventListener('blur', _mnClearInputs);
     global.addEventListener('pointerdown', _mnUnlockAudio, { passive: true });
 
+    if (BC.I18N && typeof BC.I18N.syncDocument === 'function') {
+      BC.I18N.syncDocument();
+    }
+
     // Load Sequence I live behind the Title Screen
     var initState = _mnLoadLevel(0, true);
     _mnSetScreen('title', initState);
@@ -804,6 +861,7 @@
       vfx: _mnVfx,
       hud: _mnHud,
       audio: _mnAudio,
+      i18n: BC.I18N || null,
       getState: function () {
         return _mnGetCurrentState();
       },
@@ -821,6 +879,9 @@
       },
       setScreen: function (mode) {
         _mnSetScreen(mode);
+      },
+      triggerEvent: function (type, payload) {
+        _mnHandleEvent(type, payload);
       }
     };
 
