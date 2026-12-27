@@ -109,9 +109,12 @@
     return { jx: jx, jy: jy, ex: ex, ey: ey };
   }
 
+  // Visual hero draw scale anchored at feet (0, 0) — boosts hero presence while preserving exact physics hitbox
+  var _bbVISUAL_SCALE = 1.22;
+
   /**
    * Transform a point from character-local space (facing-right, origin at feet)
-   * into world space, matching draw() transforms.
+   * into world space, matching draw() transforms (including _bbVISUAL_SCALE).
    */
   function _bbLocalToWorld(lx, ly, px, py, facing, sqX, sqY, bodyPivotX, bodyPivotY, bodyRot) {
     var rx = lx - bodyPivotX;
@@ -121,8 +124,8 @@
     var tx = bodyPivotX + rx * c - ry * s;
     var ty = bodyPivotY + rx * s + ry * c;
     return {
-      x: px + tx * facing * sqX,
-      y: py + ty * sqY
+      x: px + tx * facing * sqX * _bbVISUAL_SCALE,
+      y: py + ty * sqY * _bbVISUAL_SCALE
     };
   }
 
@@ -133,8 +136,8 @@
   function _bbWorldToLocal(wx, wy, px, py, facing, sqX, sqY, bodyPivotX, bodyPivotY, bodyRot) {
     var safeSqX = Math.abs(sqX) > 0.05 ? sqX : 1;
     var safeSqY = Math.abs(sqY) > 0.05 ? sqY : 1;
-    var fx = (wx - px) / (facing * safeSqX);
-    var fy = (wy - py) / safeSqY;
+    var fx = (wx - px) / (facing * safeSqX * _bbVISUAL_SCALE);
+    var fy = (wy - py) / (safeSqY * _bbVISUAL_SCALE);
     var rx = fx - bodyPivotX;
     var ry = fy - bodyPivotY;
     var c = Math.cos(-bodyRot);
@@ -150,50 +153,51 @@
   // ---------------------------------------------------------------------------
 
   var _bbPAL = {
-    // Baboon fur & skin (rich olive-russet & warm ochre muzzle)
-    furDark: '#3b2b1f',
-    furMid: '#5a432e',
-    furLight: '#856746',
-    furRim: '#cfa86b',
-    furFar: '#2c2017',
-    maneDark: '#2f2318',
-    maneMid: '#4c3a25',
-    maneLight: '#775e3c',
-    muzzleBase: '#7c5d46',
-    muzzleLight: '#a68263',
-    muzzleDark: '#4a3529',
-    noseBridge: '#2b1e1a',
-    handSkin: '#634938',
-    handFar: '#3e2d23',
+    // Baboon fur & skin (rich warm olive-russet & sunlit ochre muzzle for high jungle readability)
+    furDark: '#443020',
+    furMid: '#6e5034',
+    furLight: '#a67f52',
+    furRim: '#f3d18c',
+    furFar: '#35261a',
+    maneDark: '#392a1c',
+    maneMid: '#61482c',
+    maneLight: '#9c794a',
+    muzzleBase: '#956f52',
+    muzzleLight: '#c69e78',
+    muzzleDark: '#573d2e',
+    noseBridge: '#281c18',
+    handSkin: '#7a5943',
+    handFar: '#4c3629',
 
     // Iconic Assassin's Creed costume
-    ivoryBright: '#f8f2e4',
-    ivoryMid: '#e6dcc5',
-    ivoryShadow: '#b8ad99',
+    ivoryBright: '#fcf7ec',
+    ivoryMid: '#ebe2cc',
+    ivoryShadow: '#beb29d',
     ivoryCool: '#8e939e',
-    crimsonBright: '#c92334',
-    crimsonMid: '#961524',
-    crimsonDark: '#5b0c17',
+    crimsonBright: '#d92638',
+    crimsonMid: '#a31727',
+    crimsonDark: '#5e0c18',
     leatherDark: '#332018',
-    leatherMid: '#543527',
-    leatherLight: '#7b5039',
-    goldBright: '#fce295',
-    goldMid: '#d6a23e',
-    goldDark: '#8b5e18',
-    eyeAmber: '#f8b935',
-    eyePupil: '#1c1009',
+    leatherMid: '#59392a',
+    leatherLight: '#85583f',
+    goldBright: '#ffe8a3',
+    goldMid: '#dea942',
+    goldDark: '#8f6118',
+    eyeAmber: '#ffc43d',
+    eyePupil: '#1a0e07',
 
-    // Eagle Vision cool cobalt-indigo + Animus cyan/gold highlights
-    evIvoryBright: '#b9d6f4',
-    evIvoryMid: '#6f8fb8',
-    evIvoryShadow: '#33486b',
-    evCrimsonBright: '#e0395b',
-    evCrimsonMid: '#8a1b3b',
-    evCrimsonDark: '#420d22',
-    evFurMid: '#2a3754',
-    evFurDark: '#172038',
-    evCyan: '#4cf7ff',
-    evGold: '#ffe385'
+    // Eagle Vision cool cobalt-indigo + crisp silver-white & Animus cyan highlights
+    evIvoryBright: '#e8f6ff',
+    evIvoryMid: '#92b9de',
+    evIvoryShadow: '#3f5a85',
+    evCrimsonBright: '#f03e65',
+    evCrimsonMid: '#9c1d42',
+    evCrimsonDark: '#470d24',
+    evFurMid: '#374c73',
+    evFurDark: '#1b2745',
+    evCyan: '#58f8ff',
+    evSilverRim: '#e2fdff',
+    evGold: '#ffe68c'
   };
 
   function _bbComputePalette(ev) {
@@ -201,39 +205,39 @@
     return {
       ev: e,
       furDark: _bbLerpHex(_bbPAL.furDark, _bbPAL.evFurDark, e * 0.85),
-      furMid: _bbLerpHex(_bbPAL.furMid, _bbPAL.evFurMid, e * 0.8),
-      furLight: _bbLerpHex(_bbPAL.furLight, '#4c658e', e * 0.78),
-      furRim: _bbLerpHex(_bbPAL.furRim, _bbPAL.evCyan, e * 0.85),
-      furFar: _bbLerpHex(_bbPAL.furFar, '#12182b', e * 0.85),
-      maneDark: _bbLerpHex(_bbPAL.maneDark, '#151d33', e * 0.85),
-      maneMid: _bbLerpHex(_bbPAL.maneMid, '#293a5c', e * 0.82),
-      maneLight: _bbLerpHex(_bbPAL.maneLight, '#476591', e * 0.8),
-      muzzleBase: _bbLerpHex(_bbPAL.muzzleBase, '#4a5a7a', e * 0.75),
-      muzzleLight: _bbLerpHex(_bbPAL.muzzleLight, '#728cb5', e * 0.75),
-      muzzleDark: _bbLerpHex(_bbPAL.muzzleDark, '#232e47', e * 0.8),
-      noseBridge: _bbLerpHex(_bbPAL.noseBridge, '#141a2b', e * 0.8),
-      handSkin: _bbLerpHex(_bbPAL.handSkin, '#405070', e * 0.78),
-      handFar: _bbLerpHex(_bbPAL.handFar, '#222c42', e * 0.82),
+      furMid: _bbLerpHex(_bbPAL.furMid, _bbPAL.evFurMid, e * 0.78),
+      furLight: _bbLerpHex(_bbPAL.furLight, '#6a8cb8', e * 0.75),
+      furRim: _bbLerpHex(_bbPAL.furRim, _bbPAL.evSilverRim, e * 0.9),
+      furFar: _bbLerpHex(_bbPAL.furFar, '#162038', e * 0.85),
+      maneDark: _bbLerpHex(_bbPAL.maneDark, '#1c2845', e * 0.84),
+      maneMid: _bbLerpHex(_bbPAL.maneMid, '#354b75', e * 0.80),
+      maneLight: _bbLerpHex(_bbPAL.maneLight, '#6c92c2', e * 0.78),
+      muzzleBase: _bbLerpHex(_bbPAL.muzzleBase, '#5a739c', e * 0.72),
+      muzzleLight: _bbLerpHex(_bbPAL.muzzleLight, '#99bce3', e * 0.72),
+      muzzleDark: _bbLerpHex(_bbPAL.muzzleDark, '#273554', e * 0.8),
+      noseBridge: _bbLerpHex(_bbPAL.noseBridge, '#141c30', e * 0.8),
+      handSkin: _bbLerpHex(_bbPAL.handSkin, '#4c6288', e * 0.76),
+      handFar: _bbLerpHex(_bbPAL.handFar, '#263452', e * 0.8),
 
-      ivoryBright: _bbLerpHex(_bbPAL.ivoryBright, _bbPAL.evIvoryBright, e * 0.82),
+      ivoryBright: _bbLerpHex(_bbPAL.ivoryBright, _bbPAL.evIvoryBright, e * 0.85),
       ivoryMid: _bbLerpHex(_bbPAL.ivoryMid, _bbPAL.evIvoryMid, e * 0.82),
-      ivoryShadow: _bbLerpHex(_bbPAL.ivoryShadow, _bbPAL.evIvoryShadow, e * 0.85),
-      ivoryCool: _bbLerpHex(_bbPAL.ivoryCool, '#243554', e * 0.85),
+      ivoryShadow: _bbLerpHex(_bbPAL.ivoryShadow, _bbPAL.evIvoryShadow, e * 0.84),
+      ivoryCool: _bbLerpHex(_bbPAL.ivoryCool, '#293d61', e * 0.84),
 
       crimsonBright: _bbLerpHex(_bbPAL.crimsonBright, _bbPAL.evCrimsonBright, e * 0.75),
       crimsonMid: _bbLerpHex(_bbPAL.crimsonMid, _bbPAL.evCrimsonMid, e * 0.78),
       crimsonDark: _bbLerpHex(_bbPAL.crimsonDark, _bbPAL.evCrimsonDark, e * 0.82),
 
-      leatherDark: _bbLerpHex(_bbPAL.leatherDark, '#151c30', e * 0.82),
-      leatherMid: _bbLerpHex(_bbPAL.leatherMid, '#253352', e * 0.8),
-      leatherLight: _bbLerpHex(_bbPAL.leatherLight, '#3e547d', e * 0.78),
+      leatherDark: _bbLerpHex(_bbPAL.leatherDark, '#172038', e * 0.82),
+      leatherMid: _bbLerpHex(_bbPAL.leatherMid, '#2b3c61', e * 0.78),
+      leatherLight: _bbLerpHex(_bbPAL.leatherLight, '#4c6796', e * 0.76),
 
       goldBright: _bbLerpHex(_bbPAL.goldBright, _bbPAL.evGold, e * 0.6),
-      goldMid: _bbLerpHex(_bbPAL.goldMid, '#58dce8', e * 0.45),
-      goldDark: _bbLerpHex(_bbPAL.goldDark, '#2b6f8a', e * 0.55),
+      goldMid: _bbLerpHex(_bbPAL.goldMid, '#6beeff', e * 0.48),
+      goldDark: _bbLerpHex(_bbPAL.goldDark, '#307c9c', e * 0.55),
 
       eyeColor: _bbLerpHex(_bbPAL.eyeAmber, _bbPAL.evCyan, e),
-      rimColor: _bbLerpHex('#ffe7a8', _bbPAL.evCyan, e)
+      rimColor: _bbLerpHex('#fff1c7', _bbPAL.evSilverRim, e)
     };
   }
 
@@ -295,6 +299,13 @@
     pts[0].ox = ax;
     pts[0].oy = ay;
 
+    // Dominant flow perpendicular so traveling cloth waves ripple naturally across the fabric
+    var flowX = windX;
+    var flowY = grav + windY;
+    var flowLen = Math.hypot(flowX, flowY) || 1;
+    var perpX = -flowY / flowLen;
+    var perpY = flowX / flowLen;
+
     for (var i = 1; i < n; i++) {
       var p = pts[i];
       var frac = i / (n - 1);
@@ -309,9 +320,12 @@
       p.ox = p.x;
       p.oy = p.y;
 
-      var wave = Math.sin(time * waveFreq - i * 0.85 + phase) * waveAmp * (0.4 + frac * 0.9);
-      var fx = windX * (0.6 + frac * 0.8) + flareX * frac + wave * 0.45;
-      var fy = grav + windY * (0.5 + frac * 0.7) + flareY * frac + wave;
+      var waveMain = Math.sin(time * waveFreq - i * 1.18 + phase);
+      var waveOver = 0.36 * Math.sin(time * waveFreq * 1.65 - i * 2.05 + phase * 1.4);
+      var wave = (waveMain + waveOver) * waveAmp * (0.28 + frac * frac * 1.35);
+
+      var fx = windX * (0.55 + frac * 0.72) + flareX * frac + perpX * wave;
+      var fy = grav * (0.85 + frac * 0.25) + windY * (0.5 + frac * 0.65) + flareY * frac + perpY * wave;
 
       if (swirl !== 0) {
         var rx = p.x - ax;
@@ -1037,74 +1051,92 @@
       pose.coattailFlare = 1.25 * tuckEnv;
       pose.hoodFlutter = 1.1 * tuckEnv;
     } else if (state === 'kong') {
-      // 4. KONG VAULT: Horizontal dive -> firm hand-plant onto vaultAnchor -> explosive backward arm drive + knees tuck & shoot forward BETWEEN arms!
+      // 4. KONG VAULT: Bold horizontal Superman dive -> firm hand-plant onto vaultAnchor -> explosive push-through with arms whipped back & knees shooting forward!
       pose.pivotX = 0;
-      pose.pivotY = -30;
+      pose.pivotY = -31;
       var hasAnchor = !!player.vaultAnchor;
 
-      if (p < 0.24) {
-        // Horizontal panther dive toward vault
-        var k0 = _bbSmooth(p / 0.24);
-        pose.hipX = _bbLerp(0, -6, k0);
-        pose.hipY = _bbLerp(-25, -31, k0);
-        pose.torsoLean = _bbLerp(0.45, 1.32, k0); // Stretched nearly horizontal parallel to obstacle!
-        pose.headPitch = -0.78 * k0; // Eyes locked forward over obstacle!
-        // Legs kick straight back horizontally!
-        pose.footNearX = _bbLerp(4, -27, k0);
-        pose.footNearY = _bbLerp(-2, -31, k0);
-        pose.footFarX = _bbLerp(-6, -29, k0);
-        pose.footFarY = _bbLerp(0, -28, k0);
-        // Both hands reach straight down-forward to plant!
-        pose.handNearX = _bbLerp(14, 21, k0);
-        pose.handNearY = _bbLerp(-34, -14, k0);
-        pose.handFarX = _bbLerp(10, 18, k0);
-        pose.handFarY = _bbLerp(-33, -15, k0);
-        pose.bracerGlintNear = k0 * 0.6;
-        pose.bracerGlintFar = k0 * 0.5;
-      } else if (p < 0.52) {
-        // Firm hand-plant & pike-tuck!
-        var k1 = _bbSmooth((p - 0.24) / 0.28);
-        pose.hipX = _bbLerp(-6, 3, k1);
-        pose.hipY = _bbLerp(-31, -35, k1);
-        pose.torsoLean = _bbLerp(1.32, 0.85, k1);
-        pose.headPitch = _bbLerp(-0.78, -0.45, k1);
-        // Knees explode forward into tight tuck between the arms!
-        pose.footNearX = _bbLerp(-27, 10, k1);
-        pose.footNearY = _bbLerp(-31, -22, k1);
-        pose.footFarX = _bbLerp(-29, 7, k1);
-        pose.footFarY = _bbLerp(-28, -24, k1);
-        // Hands planted firmly downward
-        pose.handNearX = _bbLerp(21, 5, k1);
-        pose.handNearY = _bbLerp(-14, -9, k1);
-        pose.handFarX = _bbLerp(18, 2, k1);
-        pose.handFarY = _bbLerp(-15, -10, k1);
+      if (p < 0.28) {
+        // Bold Horizontal Superman Dive toward vault!
+        var k0 = _bbSmooth(p / 0.28);
+        pose.hipX = _bbLerp(-2, -10, k0);
+        pose.hipY = _bbLerp(-27, -34, k0);
+        pose.torsoLean = _bbLerp(0.75, 1.50, k0); // Stretched flat horizontal parallel to altar!
+        pose.bodyRot = _bbLerp(0.05, 0.12, k0);
+        pose.headPitch = -0.96 * k0; // Proud eyes locked straight forward across chasm!
+        // Legs kicked straight back horizontally like a diving panther!
+        pose.footNearX = _bbLerp(-6, -34, k0);
+        pose.footNearY = _bbLerp(-10, -35, k0);
+        pose.footFarX = _bbLerp(-10, -36, k0);
+        pose.footFarY = _bbLerp(-6, -31, k0);
+        // Both hands reach straight down-forward to plant onto vault!
+        pose.handNearX = _bbLerp(16, 24, k0);
+        pose.handNearY = _bbLerp(-32, -14, k0);
+        pose.handFarX = _bbLerp(12, 20, k0);
+        pose.handFarY = _bbLerp(-31, -15, k0);
+        pose.bracerGlintNear = 0.35 + k0 * 0.65;
+        pose.bracerGlintFar = 0.25 + k0 * 0.65;
+      } else if (p < 0.60) {
+        // Horizontal Superman Hand-Plant & Explosive Through-Tuck!
+        var k1 = _bbSmooth((p - 0.28) / 0.32);
+        pose.hipX = _bbLerp(-10, 0, k1);
+        pose.hipY = _bbLerp(-34, -37, k1);
+        pose.torsoLean = _bbLerp(1.50, 1.24, k1); // Stays boldly horizontal right across the altar!
+        pose.bodyRot = _bbLerp(0.12, 0.06, k1);
+        pose.headPitch = _bbLerp(-0.96, -0.78, k1);
+        // Knees whip cleanly forward through the arms while staying sleekly elevated!
+        pose.footNearX = _bbLerp(-34, 12, k1);
+        pose.footNearY = _bbLerp(-35, -24, k1);
+        pose.footFarX = _bbLerp(-36, 8, k1);
+        pose.footFarY = _bbLerp(-31, -26, k1);
+        // Hands drive down & back off vault surface!
+        pose.handNearX = _bbLerp(24, -4, k1);
+        pose.handNearY = _bbLerp(-14, -13, k1);
+        pose.handFarX = _bbLerp(20, -7, k1);
+        pose.handFarY = _bbLerp(-15, -14, k1);
         pose.bracerGlintNear = 1.0;
         pose.bracerGlintFar = 0.9;
         pose.auraType = player.perfectVault ? 'vault' : null;
-        pose.auraIntensity = player.perfectVault ? 0.9 : 0;
+        pose.auraIntensity = player.perfectVault ? 0.95 : 0;
+      } else if (p < 0.86) {
+        // Horizontal Vault Surge Flight: arms swept far back behind hips, legs shooting cleanly forward!
+        var k2 = _bbSmooth((p - 0.60) / 0.26);
+        pose.hipX = _bbLerp(0, 3, k2);
+        pose.hipY = _bbLerp(-37, -30, k2);
+        pose.torsoLean = _bbLerp(1.24, 0.82, k2); // Unmistakable predatory forward horizontal glide!
+        pose.bodyRot = _bbLerp(0.06, 0, k2);
+        pose.headPitch = _bbLerp(-0.78, -0.42, k2);
+        // Lead leg shoots cleanly forward ahead of torso while trail leg tucks sleekly!
+        pose.footNearX = _bbLerp(12, 22.0, k2);
+        pose.footNearY = _bbLerp(-24, -10, k2);
+        pose.footFarX = _bbLerp(8, 12.0, k2);
+        pose.footFarY = _bbLerp(-26, -14, k2);
+        // Both arms whipped dramatically BACKWARD behind hips!
+        pose.handNearX = _bbLerp(-4, -22.5, k2);
+        pose.handNearY = _bbLerp(-13, -36, k2);
+        pose.handFarX = _bbLerp(-7, -19.5, k2);
+        pose.handFarY = _bbLerp(-14, -34, k2);
+        pose.bracerGlintNear = Math.max(0, 1 - k2 * 1.8);
       } else {
-        // Explosive arm push-back while legs shoot cleanly forward ahead of torso!
-        var k2 = _bbSmooth((p - 0.52) / 0.48);
-        pose.hipX = _bbLerp(3, 2, k2);
-        pose.hipY = _bbLerp(-35, -25, k2);
-        pose.torsoLean = _bbLerp(0.85, 0.32, k2);
-        pose.headPitch = _bbLerp(-0.45, -0.1, k2);
-        // Legs shoot far forward & open to land!
-        pose.footNearX = _bbLerp(10, 17.5, k2);
-        pose.footNearY = _bbLerp(-22, -2, k2);
-        pose.footFarX = _bbLerp(7, 9.5, k2);
-        pose.footFarY = _bbLerp(-24, -6, k2);
-        // Arms drive powerfully BACKWARD behind hips!
-        pose.handNearX = _bbLerp(5, -18.5, k2);
-        pose.handNearY = _bbLerp(-9, -35, k2);
-        pose.handFarX = _bbLerp(2, -15.5, k2);
-        pose.handFarY = _bbLerp(-10, -33, k2);
-        pose.bracerGlintNear = Math.max(0, 1 - k2 * 2.2);
+        // Poised cheetah landing extension
+        var k3 = _bbSmooth((p - 0.86) / 0.14);
+        pose.hipX = _bbLerp(3, 2, k3);
+        pose.hipY = _bbLerp(-30, -24, k3);
+        pose.torsoLean = _bbLerp(0.82, 0.36, k3);
+        pose.headPitch = _bbLerp(-0.42, -0.1, k3);
+        pose.footNearX = _bbLerp(22.0, 15.0, k3);
+        pose.footNearY = _bbLerp(-10, -1, k3);
+        pose.footFarX = _bbLerp(12.0, -5.0, k3);
+        pose.footFarY = _bbLerp(-14, -3, k3);
+        pose.handNearX = _bbLerp(-22.5, -10.0, k3);
+        pose.handNearY = _bbLerp(-36, -30, k3);
+        pose.handFarX = _bbLerp(-19.5, -8.0, k3);
+        pose.handFarY = _bbLerp(-34, -29, k3);
       }
 
-      // World-space vaultAnchor hand-plant IK blend during plant window [0.08..0.48]
-      if (hasAnchor && p >= 0.06 && p <= 0.50) {
-        var plantW = p < 0.18 ? _bbSmooth((p - 0.06) / 0.12) : p > 0.40 ? 1 - _bbSmooth((p - 0.40) / 0.10) : 1;
+      // World-space vaultAnchor hand-plant IK blend during plant window [0.06..0.52]
+      if (hasAnchor && p >= 0.06 && p <= 0.52) {
+        var plantW = p < 0.18 ? _bbSmooth((p - 0.06) / 0.12) : p > 0.42 ? 1 - _bbSmooth((p - 0.42) / 0.10) : 1;
         var aLoc = _bbWorldToLocal(
           player.vaultAnchor.x,
           player.vaultAnchor.y,
@@ -1125,7 +1157,7 @@
         pose.handFarX = _bbLerp(pose.handFarX, aX - 2.5, plantW * 0.88);
         pose.handFarY = _bbLerp(pose.handFarY, aY - 1, plantW * 0.88);
       }
-      pose.coattailFlare = 0.9;
+      pose.coattailFlare = 1.05;
     } else if (state === 'reverse') {
       // 5. REVERSE VAULT: Hands plant -> hips & legs sweep HIGH OVERHEAD while body twists 180->360 deg facing backward!
       pose.pivotX = 0;
@@ -1912,9 +1944,9 @@
     ctx.closePath();
     ctx.fill();
 
-    // Highlight fur strokes on upper mane
+    // Highlight fur strokes & sunlit golden/silver rim on upper mane silhouette!
     ctx.strokeStyle = pal.maneLight;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.25;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(-5.5 * wScale, -2.0);
@@ -1924,6 +1956,14 @@
     ctx.moveTo(2.5 * wScale, -2.6);
     ctx.lineTo(3.8 * wScale, 0.4);
     ctx.stroke();
+
+    ctx.strokeStyle = pal.furRim;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(-8.4 * wScale, -0.8);
+    ctx.quadraticCurveTo(-7.2 * wScale, -4.8, -2.4 * wScale, -5.6);
+    ctx.quadraticCurveTo(2.8 * wScale, -5.2, 6.2 * wScale, -1.6);
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -1931,7 +1971,7 @@
    * Draws the Expressive Baboon Head (elongated snout/muzzle, dark nose bridge,
    * cheek hair tufts, golden-amber eyes / Animus cyan in Eagle Vision) crowned
    * by the iconic Pointed Eagle-Beak Ivory Assassin Hood with crimson inner
-   * lining and fine gold-filigree edge trim!
+   * lining, crisp rim lighting, and fine gold-filigree edge trim!
    */
   function _bbDrawBaboonHeadAndHood(ctx, pose, pal, time, eagleVision) {
     var hx = pose.headX;
@@ -1980,8 +2020,7 @@
 
     // 2. TRUE BABOON ANATOMY: Skull, Cheek Hair Tufts, Elongated Snout/Muzzle & Dark Nose Bridge!
     // Snout length foreshortens slightly when turning to face camera in 2.5D (sideflip/cork)
-    var snoutLen = _bbLerp(12.2, 6.2, lookCam * 0.72);
-    var snoutY = 0.8;
+    var snoutLen = _bbLerp(12.6, 6.4, lookCam * 0.72);
 
     // Baboon cranium base
     ctx.beginPath();
@@ -1997,17 +2036,25 @@
     ctx.lineTo(-3.2, 4.2);
     ctx.lineTo(-5.0, 5.4);
     ctx.lineTo(-0.5, 5.2);
-    ctx.lineTo(2.4, 4.6);
+    ctx.lineTo(2.6, 4.7);
     ctx.lineTo(1.8, 1.2);
     ctx.closePath();
     ctx.fill();
+
+    // Warm rim highlight along cheek tuft lower edge so muzzle silhouette pops off dark trunks
+    ctx.strokeStyle = pal.furRim;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-4.4, 5.1);
+    ctx.lineTo(2.4, 4.5);
+    ctx.stroke();
 
     // Pronounced Elongated Baboon Snout / Muzzle!
     ctx.beginPath();
     ctx.moveTo(2.4, -3.0);
     ctx.quadraticCurveTo(snoutLen * 0.72, -3.2, snoutLen, -0.8); // Upper bridge of dog-like baboon muzzle
-    ctx.quadraticCurveTo(snoutLen + 1.3, 1.2, snoutLen - 0.6, 2.7); // Squared muzzle tip
-    ctx.quadraticCurveTo(snoutLen * 0.58, 3.7, 1.8, 3.6); // Lower jaw
+    ctx.quadraticCurveTo(snoutLen + 1.4, 1.2, snoutLen - 0.5, 2.8); // Squared muzzle tip
+    ctx.quadraticCurveTo(snoutLen * 0.58, 3.8, 1.8, 3.6); // Lower jaw
     ctx.closePath();
     var mGrad = ctx.createLinearGradient(2, -3.2, snoutLen, 3.5);
     mGrad.addColorStop(0, pal.muzzleLight);
@@ -2016,23 +2063,32 @@
     ctx.fillStyle = mGrad;
     ctx.fill();
 
+    // Sunlit rim highlight along upper muzzle cheek & tip for instant baboon silhouette readability
+    ctx.beginPath();
+    ctx.moveTo(4.0, -2.0);
+    ctx.quadraticCurveTo(snoutLen * 0.72, -1.9, snoutLen + 0.5, 0.4);
+    ctx.strokeStyle = pal.furRim;
+    ctx.lineWidth = 1.05;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
     // Iconic Dark Baboon Nose Bridge Ridge & Expressive Nostril!
     ctx.beginPath();
-    ctx.moveTo(3.2, -2.5);
-    ctx.quadraticCurveTo(snoutLen * 0.7, -2.6, snoutLen - 0.3, -0.7);
+    ctx.moveTo(3.2, -2.6);
+    ctx.quadraticCurveTo(snoutLen * 0.7, -2.7, snoutLen - 0.3, -0.8);
     ctx.strokeStyle = pal.noseBridge;
-    ctx.lineWidth = 1.9;
+    ctx.lineWidth = 1.85;
     ctx.lineCap = 'round';
     ctx.stroke();
 
     // Dark nostril & determined mouth line
     ctx.beginPath();
-    _bbArc(ctx, snoutLen - 0.6, -0.1, 1.05, 0, _bbTAU);
+    _bbArc(ctx, snoutLen - 0.5, -0.1, 1.05, 0, _bbTAU);
     ctx.fillStyle = pal.noseBridge;
     ctx.fill();
 
     ctx.beginPath();
-    ctx.moveTo(snoutLen - 1.2, 2.0);
+    ctx.moveTo(snoutLen - 1.1, 2.0);
     ctx.quadraticCurveTo(snoutLen * 0.55, 2.3, 4.2, 2.0);
     ctx.strokeStyle = pal.noseBridge;
     ctx.lineWidth = 0.9;
@@ -2055,10 +2111,10 @@
       if (eagleVision > 0.15) {
         // Radiant Animus Cyan Eagle Vision Eye Glow!
         ctx.save();
-        ctx.globalAlpha = _bbClamp(eagleVision * 0.85, 0, 1);
+        ctx.globalAlpha = _bbClamp(eagleVision * 0.88, 0, 1);
         ctx.fillStyle = _bbPAL.evCyan;
         ctx.beginPath();
-        _bbArc(ctx, eyeX, eyeY, 3.6, 0, _bbTAU);
+        _bbArc(ctx, eyeX, eyeY, 3.8, 0, _bbTAU);
         ctx.fill();
         ctx.restore();
       }
@@ -2100,7 +2156,7 @@
     ctx.quadraticCurveTo(-13.2, -3.5 + hoodTailWave * 0.3, -10.8, -8.8 + hoodTailWave * 0.45);
     // Crown of hood sweeping forward into the iconic sharp EAGLE BEAK over the brow!
     ctx.quadraticCurveTo(-3.8, -14.2, 5.2, -10.4);
-    ctx.quadraticCurveTo(10.2, -8.0, 12.6, -4.2); // Sharp overhanging Eagle Beak tip!
+    ctx.quadraticCurveTo(10.2, -8.0, 12.8, -4.1); // Sharp overhanging Eagle Beak tip!
     // Dramatic diagonal swoop back under the beak casting brow shadow
     ctx.quadraticCurveTo(7.4, -4.4, 2.2, -5.8);
     ctx.quadraticCurveTo(-3.4, -6.5, -4.8, 0.2);
@@ -2115,24 +2171,25 @@
     ctx.fillStyle = hoodGrad;
     ctx.fill();
 
-    // Golden-hour top-left sunlight rim highlight along crown of hood
+    // Crisp Sunlit Golden-Ivory (or Eagle Vision Silver-White) Rim Highlight around Hood Crown & Back!
     ctx.beginPath();
-    ctx.moveTo(-9.8, -7.8 + hoodTailWave * 0.35);
-    ctx.quadraticCurveTo(-3.5, -13.4, 5.0, -9.8);
-    ctx.quadraticCurveTo(9.4, -7.7, 12.0, -4.4);
+    ctx.moveTo(-10.2, 1.4);
+    ctx.quadraticCurveTo(-13.1, -3.8 + hoodTailWave * 0.3, -10.6, -8.6 + hoodTailWave * 0.45);
+    ctx.quadraticCurveTo(-3.8, -14.0, 5.2, -10.2);
+    ctx.quadraticCurveTo(9.8, -7.9, 12.4, -4.2);
     ctx.strokeStyle = pal.rimColor;
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = eagleVision > 0.25 ? 2.0 : 1.65;
     ctx.lineCap = 'round';
     ctx.stroke();
 
     // Fine GOLD-FILIGREE TRIM along the Eagle-Beak hood edge!
     ctx.beginPath();
-    ctx.moveTo(12.2, -4.3);
+    ctx.moveTo(12.4, -4.2);
     ctx.quadraticCurveTo(7.0, -4.5, 2.0, -5.8);
     ctx.quadraticCurveTo(-3.5, -6.4, -4.8, 0.2);
     ctx.quadraticCurveTo(-5.0, 3.8, -2.4, 5.8);
     ctx.strokeStyle = pal.goldBright;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.25;
     ctx.stroke();
 
     // Subtle crimson inner edge accent right beside the gold filigree
@@ -2140,22 +2197,53 @@
     ctx.moveTo(10.8, -4.0);
     ctx.quadraticCurveTo(6.2, -4.1, 2.0, -5.1);
     ctx.strokeStyle = pal.crimsonBright;
-    ctx.lineWidth = 0.85;
+    ctx.lineWidth = 0.9;
     ctx.stroke();
 
     ctx.restore();
   }
 
   /**
-   * Draws a tapered Verlet cloth ribbon (Assassin Hood Cape or Crimson Waist Sash)
-   * directly in world space with inner lining & gold filigree tip!
+   * Traces a smooth quadratic spline polyline through arrays (xs, ys) of length n.
+   */
+  function _bbTraceSplineForward(ctx, xs, ys, n) {
+    ctx.moveTo(xs[0], ys[0]);
+    if (n === 2) {
+      ctx.lineTo(xs[1], ys[1]);
+      return;
+    }
+    for (var i = 1; i < n - 1; i++) {
+      var mx = (xs[i] + xs[i + 1]) * 0.5;
+      var my = (ys[i] + ys[i + 1]) * 0.5;
+      ctx.quadraticCurveTo(xs[i], ys[i], mx, my);
+    }
+    ctx.lineTo(xs[n - 1], ys[n - 1]);
+  }
+
+  function _bbTraceSplineReverse(ctx, xs, ys, n) {
+    if (n === 2) {
+      ctx.lineTo(xs[0], ys[0]);
+      return;
+    }
+    for (var i = n - 2; i >= 1; i--) {
+      var mx = (xs[i] + xs[i - 1]) * 0.5;
+      var my = (ys[i] + ys[i - 1]) * 0.5;
+      ctx.quadraticCurveTo(xs[i], ys[i], mx, my);
+    }
+    ctx.lineTo(xs[0], ys[0]);
+  }
+
+  /**
+   * Draws a fluid, smoothly curved Verlet silk/linen ribbon (Assassin Hood Cape or
+   * Crimson Waist Sash) in world space with quadratic spline edges, organic S-wave
+   * micro-flutter, inner lining, and fine gold-filigree trim!
    */
   var _bbRibLX = [];
   var _bbRibLY = [];
   var _bbRibRX = [];
   var _bbRibRY = [];
 
-  function _bbDrawClothRibbon(ctx, chain, wStart, wEnd, colOuter, colInner, colTrim, isForkedSash) {
+  function _bbDrawClothRibbon(ctx, chain, wStart, wEnd, colOuter, colInner, colTrim, isForkedSash, time, wavePhase) {
     var pts = chain.pts;
     var n = chain.count;
     if (n < 2) return;
@@ -2164,6 +2252,8 @@
     var leftY = _bbRibLY;
     var rightX = _bbRibRX;
     var rightY = _bbRibRY;
+    var tNow = isFinite(time) ? time : 0;
+    var ph = wavePhase || 0;
 
     for (var i = 0; i < n; i++) {
       var prev = pts[i > 0 ? i - 1 : 0];
@@ -2175,28 +2265,33 @@
       var ny = dx / d;
 
       var t = i / (n - 1);
-      var w = _bbLerp(wStart, wEnd, t);
-      leftX[i] = pts[i].x + nx * w;
-      leftY[i] = pts[i].y + ny * w;
-      rightX[i] = pts[i].x - nx * w;
-      rightY[i] = pts[i].y - ny * w;
+      // Graceful fabric taper: gentle billow in mid-span, sleek taper toward tail
+      var bell = Math.sin(t * _bbPI) * (wStart * 0.22);
+      var w = (_bbLerp(wStart, wEnd, t) + bell) * _bbVISUAL_SCALE;
+      // Subtle silk S-wave flutter offset perpendicular to ribbon spine (0 at pinned root)
+      var flutterOff = Math.sin(tNow * 8.4 - t * 5.2 + ph) * (t * t * 3.8);
+      var cx = pts[i].x + nx * flutterOff;
+      var cy = pts[i].y + ny * flutterOff;
+
+      leftX[i] = cx + nx * w;
+      leftY[i] = cy + ny * w;
+      rightX[i] = cx - nx * w;
+      rightY[i] = cy - ny * w;
     }
 
-    // Main cloth polygon
+    // Main curved silk polygon (quadratic spline edges)
     ctx.beginPath();
-    ctx.moveTo(leftX[0], leftY[0]);
-    for (var a = 1; a < n; a++) {
-      ctx.lineTo(leftX[a], leftY[a]);
-    }
+    _bbTraceSplineForward(ctx, leftX, leftY, n);
     if (isForkedSash) {
       // Iconic notched Assassin swallowtail sash tip
-      var tipX = _bbLerp(pts[n - 2].x, pts[n - 1].x, 0.58);
-      var tipY = _bbLerp(pts[n - 2].y, pts[n - 1].y, 0.58);
+      var tipX = _bbLerp((leftX[n - 2] + rightX[n - 2]) * 0.5, (leftX[n - 1] + rightX[n - 1]) * 0.5, 0.55);
+      var tipY = _bbLerp((leftY[n - 2] + rightY[n - 2]) * 0.5, (leftY[n - 1] + rightY[n - 1]) * 0.5, 0.55);
       ctx.lineTo(tipX, tipY);
+      ctx.lineTo(rightX[n - 1], rightY[n - 1]);
+    } else {
+      ctx.lineTo(rightX[n - 1], rightY[n - 1]);
     }
-    for (var b = n - 1; b >= 0; b--) {
-      ctx.lineTo(rightX[b], rightY[b]);
-    }
+    _bbTraceSplineReverse(ctx, rightX, rightY, n);
     ctx.closePath();
 
     var g = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[n - 1].x, pts[n - 1].y);
@@ -2206,26 +2301,20 @@
     ctx.fillStyle = g;
     ctx.fill();
 
-    // Inner lining / shadow edge along bottom side
+    // Inner lining / shadow edge along curved underside
     ctx.beginPath();
-    ctx.moveTo(rightX[0], rightY[0]);
-    for (var c = 1; c < n; c++) {
-      ctx.lineTo(rightX[c], rightY[c]);
-    }
+    _bbTraceSplineForward(ctx, rightX, rightY, n);
     ctx.strokeStyle = colInner;
-    ctx.lineWidth = Math.max(1.1, wEnd * 0.42);
+    ctx.lineWidth = Math.max(1.2, wEnd * 0.45 * _bbVISUAL_SCALE);
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Fine gold-filigree trim along upper/outer edge
+    // Fine gold-filigree trim along curved upper edge
     if (colTrim) {
       ctx.beginPath();
-      ctx.moveTo(leftX[0], leftY[0]);
-      for (var k = 1; k < n; k++) {
-        ctx.lineTo(leftX[k], leftY[k]);
-      }
+      _bbTraceSplineForward(ctx, leftX, leftY, n);
       ctx.strokeStyle = colTrim;
-      ctx.lineWidth = 0.95;
+      ctx.lineWidth = 1.15;
       ctx.lineCap = 'round';
       ctx.stroke();
     }
@@ -2233,19 +2322,19 @@
 
   /**
    * Draws the 6-segment organic curved Baboon Tail in world space, complete
-   * with tapered fur thickness, top sunlight edge, and dark fur tuft at tip!
+   * with tapered fur thickness, crisp sunlit rim-light edge, and dark fur tuft at tip!
    */
   function _bbDrawBaboonTail(ctx, chain, pal) {
     var pts = chain.pts;
     var n = chain.count;
     if (n < 2) return;
 
-    // Draw smooth tapered curved segments
+    // Draw smooth tapered curved segments (scaled to match _bbVISUAL_SCALE)
     for (var i = 0; i < n - 1; i++) {
       var t0 = i / (n - 1);
       var t1 = (i + 1) / (n - 1);
-      var w0 = _bbLerp(3.3, 1.35, t0);
-      var w1 = _bbLerp(3.3, 1.35, t1);
+      var w0 = _bbLerp(3.3, 1.4, t0) * _bbVISUAL_SCALE;
+      var w1 = _bbLerp(3.3, 1.4, t1) * _bbVISUAL_SCALE;
       _bbDrawTaperedSegment(
         ctx,
         pts[i].x,
@@ -2255,10 +2344,24 @@
         w0,
         w1,
         pal.furMid,
-        pal.furLight,
+        pal.furRim,
         pal.furDark
       );
     }
+
+    // Crisp sunlit rim highlight tracing the smooth curved tail arch
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y - 1.6);
+    for (var m = 1; m < n - 1; m++) {
+      var mx = (pts[m].x + pts[m + 1].x) * 0.5;
+      var my = (pts[m].y + pts[m + 1].y) * 0.5 - 1.2;
+      ctx.quadraticCurveTo(pts[m].x, pts[m].y - 1.5, mx, my);
+    }
+    ctx.lineTo(pts[n - 1].x, pts[n - 1].y - 1.0);
+    ctx.strokeStyle = pal.furRim;
+    ctx.lineWidth = pal.ev > 0.25 ? 1.5 : 1.15;
+    ctx.lineCap = 'round';
+    ctx.stroke();
 
     // Fluffy Dark Fur Tuft at Baboon Tail Tip!
     var tip = pts[n - 1];
@@ -2267,85 +2370,104 @@
     ctx.save();
     ctx.translate(tip.x, tip.y);
     ctx.rotate(ang);
+    ctx.scale(_bbVISUAL_SCALE, _bbVISUAL_SCALE);
     ctx.fillStyle = pal.maneDark;
     ctx.beginPath();
     ctx.moveTo(-1.5, -1.6);
-    ctx.quadraticCurveTo(3.2, -3.5, 6.8, -0.8);
+    ctx.quadraticCurveTo(3.2, -3.5, 7.0, -0.8);
     ctx.lineTo(4.6, 0.2);
-    ctx.lineTo(6.4, 1.8);
+    ctx.lineTo(6.6, 1.8);
     ctx.quadraticCurveTo(2.4, 3.2, -1.5, 1.6);
     ctx.closePath();
     ctx.fill();
-    // Warm fur highlight stroke inside tuft
-    ctx.strokeStyle = pal.furLight;
-    ctx.lineWidth = 0.85;
+    // Crisp rim highlight stroke along tuft crest
+    ctx.strokeStyle = pal.furRim;
+    ctx.lineWidth = 0.95;
     ctx.beginPath();
-    ctx.moveTo(0, -0.5);
-    ctx.lineTo(4.2, -0.4);
+    ctx.moveTo(-0.5, -1.2);
+    ctx.quadraticCurveTo(2.8, -2.5, 6.0, -0.8);
     ctx.stroke();
     ctx.restore();
   }
 
   /**
    * Draws signature on-character Animus energy auras for Cork, Viewpoint Sync,
-   * and Perfect Vaults!
+   * and Perfect Vaults! pass = 'behind' | 'front' keeps the baboon hood/silhouette
+   * crisp and foregrounded during Corkscrew spins.
    */
-  function _bbDrawAura(ctx, px, py, pose, time, eagleVision) {
+  function _bbDrawAura(ctx, px, py, pose, time, eagleVision, pass) {
     if (!pose.auraType || pose.auraIntensity <= 0.04) return;
     var intensity = _bbClamp(pose.auraIntensity, 0, 1);
 
     ctx.save();
-    ctx.translate(px, py - 30);
+    ctx.translate(px, py - 30 * _bbVISUAL_SCALE);
 
     if (pose.auraType === 'cork') {
-      // Shimmering Animus Cyan-Gold Helical Corkscrew Aura!
-      ctx.globalCompositeOperation = 'lighter';
       var twist = pose.yaw || time * 12;
 
-      // Twin helical glowing rings around the corkscrewing baboon
-      for (var ring = 0; ring < 2; ring++) {
-        var rPhase = twist + ring * _bbPI;
-        ctx.save();
-        ctx.rotate(pose.bodyRot * 0.5 + (ring === 0 ? 0.35 : -0.35));
+      if (pass === 'behind') {
+        // Subtle dark obsidian backing halo so white Assassin hood & body pop razor-sharp against bright VFX helix!
+        var bgR = 26 * _bbVISUAL_SCALE;
+        var bgGrad = ctx.createRadialGradient(0, 0, bgR * 0.15, 0, 0, bgR);
+        bgGrad.addColorStop(0, 'rgba(8, 12, 22, ' + (0.48 * intensity) + ')');
+        bgGrad.addColorStop(0.65, 'rgba(8, 14, 28, ' + (0.22 * intensity) + ')');
+        bgGrad.addColorStop(1, 'rgba(8, 14, 28, 0)');
+        ctx.fillStyle = bgGrad;
         ctx.beginPath();
-        for (var s = 0; s <= 18; s++) {
-          var frac = s / 18;
-          var ang = rPhase + frac * _bbTAU;
-          var hx = Math.cos(ang) * (17 + ring * 3.5);
-          var hy = (frac - 0.5) * 44 + Math.sin(ang) * 5;
-          if (s === 0) ctx.moveTo(hx, hy);
-          else ctx.lineTo(hx, hy);
-        }
-        ctx.strokeStyle = ring === 0 ? 'rgba(76, 247, 255, ' + (0.68 * intensity) + ')' : 'rgba(255, 224, 125, ' + (0.65 * intensity) + ')';
-        ctx.lineWidth = ring === 0 ? 2.4 : 1.9;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Rotating Animus Geometric Diamonds
-      for (var d = 0; d < 4; d++) {
-        var da = twist * 1.4 + d * (_bbTAU / 4);
-        var dr = 22 + Math.sin(time * 14 + d) * 4;
-        var dx = Math.cos(da) * dr;
-        var dy = Math.sin(da) * dr * 0.72;
-        ctx.fillStyle = d % 2 === 0 ? 'rgba(76, 247, 255, ' + (0.85 * intensity) + ')' : 'rgba(255, 232, 145, ' + (0.85 * intensity) + ')';
-        ctx.beginPath();
-        ctx.moveTo(dx, dy - 3.2);
-        ctx.lineTo(dx + 2.4, dy);
-        ctx.lineTo(dx, dy + 3.2);
-        ctx.lineTo(dx - 2.4, dy);
-        ctx.closePath();
+        _bbArc(ctx, 0, 0, bgR, 0, _bbTAU);
         ctx.fill();
+
+        // Twin helical glowing rings framing BEHIND the corkscrewing baboon
+        ctx.globalCompositeOperation = 'lighter';
+        for (var ring = 0; ring < 2; ring++) {
+          var rPhase = twist + ring * _bbPI;
+          ctx.save();
+          ctx.rotate(pose.bodyRot * 0.5 + (ring === 0 ? 0.35 : -0.35));
+          ctx.beginPath();
+          for (var s = 0; s <= 18; s++) {
+            var frac = s / 18;
+            var ang = rPhase + frac * _bbTAU;
+            var hx = Math.cos(ang) * (22 + ring * 4.5) * _bbVISUAL_SCALE;
+            var hy = ((frac - 0.5) * 48 + Math.sin(ang) * 5) * _bbVISUAL_SCALE;
+            if (s === 0) ctx.moveTo(hx, hy);
+            else ctx.lineTo(hx, hy);
+          }
+          ctx.strokeStyle = ring === 0
+            ? 'rgba(76, 247, 255, ' + (0.58 * intensity) + ')'
+            : 'rgba(255, 224, 125, ' + (0.55 * intensity) + ')';
+          ctx.lineWidth = ring === 0 ? 2.4 : 1.9;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else {
+        // Crisp outer-perimeter Animus Geometric Diamonds (framing outside body silhouette!)
+        ctx.globalCompositeOperation = 'lighter';
+        for (var d = 0; d < 4; d++) {
+          var da = twist * 1.4 + d * (_bbTAU / 4);
+          var dr = (28 + Math.sin(time * 14 + d) * 4) * _bbVISUAL_SCALE;
+          var dx = Math.cos(da) * dr;
+          var dy = Math.sin(da) * dr * 0.72;
+          ctx.fillStyle = d % 2 === 0
+            ? 'rgba(76, 247, 255, ' + (0.85 * intensity) + ')'
+            : 'rgba(255, 232, 145, ' + (0.85 * intensity) + ')';
+          ctx.beginPath();
+          ctx.moveTo(dx, dy - 3.6);
+          ctx.lineTo(dx + 2.6, dy);
+          ctx.lineTo(dx, dy + 3.6);
+          ctx.lineTo(dx - 2.6, dy);
+          ctx.closePath();
+          ctx.fill();
+        }
       }
-    } else if (pose.auraType === 'sync') {
+    } else if (pose.auraType === 'sync' && pass === 'behind') {
       // Subtle Animus Synchronization / Leap of Faith golden-cyan halo
       ctx.globalCompositeOperation = 'lighter';
-      var r = 24 + Math.sin(time * 4.5) * 3.5;
+      var r = (25 + Math.sin(time * 4.5) * 3.5) * _bbVISUAL_SCALE;
       ctx.strokeStyle = eagleVision > 0.3
-        ? 'rgba(76, 247, 255, ' + (0.38 * intensity) + ')'
-        : 'rgba(252, 226, 149, ' + (0.36 * intensity) + ')';
-      ctx.lineWidth = 1.4;
+        ? 'rgba(76, 247, 255, ' + (0.40 * intensity) + ')'
+        : 'rgba(252, 226, 149, ' + (0.38 * intensity) + ')';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       _bbArc(ctx, 0, -4, r, 0, _bbTAU);
       ctx.stroke();
@@ -2356,15 +2478,15 @@
       ctx.lineTo(r * 0.82, -4 + r * 0.56);
       ctx.lineTo(-r * 0.82, -4 + r * 0.56);
       ctx.closePath();
-      ctx.strokeStyle = 'rgba(76, 247, 255, ' + (0.24 * intensity) + ')';
-      ctx.lineWidth = 1.0;
+      ctx.strokeStyle = 'rgba(76, 247, 255, ' + (0.26 * intensity) + ')';
+      ctx.lineWidth = 1.1;
       ctx.stroke();
-    } else if (pose.auraType === 'vault') {
+    } else if (pose.auraType === 'vault' && pass === 'behind') {
       // Crisp Golden Perfect-Vault rim spark
       ctx.globalCompositeOperation = 'lighter';
-      var vr = 19 + intensity * 6;
-      ctx.strokeStyle = 'rgba(255, 228, 132, ' + (0.45 * intensity) + ')';
-      ctx.lineWidth = 1.6;
+      var vr = (21 + intensity * 6) * _bbVISUAL_SCALE;
+      ctx.strokeStyle = 'rgba(255, 228, 132, ' + (0.48 * intensity) + ')';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       _bbArc(ctx, 0, 2, vr, -_bbPI * 0.85, -_bbPI * 0.15);
       ctx.stroke();
@@ -2386,23 +2508,23 @@
     this._ikArmNear = { jx: 0, jy: 0, ex: 0, ey: 0 };
     this._ikArmFar = { jx: 0, jy: 0, ex: 0, ey: 0 };
 
-    // Verlet / spring chains:
+    // Verlet / spring chains scaled to match 1.22x visual hero scale:
     // - 6-segment curved baboon tail (7 points)
     // - 6-segment Assassin hood cape (7 points)
     // - Primary & secondary flowing crimson waist sashes
-    this.tail = _bbCreateChain(7, 6.6, 0, -25, -1, -0.4);
-    this.cape = _bbCreateChain(7, 7.4, 0, -43, -1, 0.2);
-    this.sashA = _bbCreateChain(7, 6.8, 0, -25, -1, 0.35);
-    this.sashB = _bbCreateChain(5, 6.0, 0, -25, -0.8, 0.55);
+    this.tail = _bbCreateChain(7, 6.6 * _bbVISUAL_SCALE, 0, -25 * _bbVISUAL_SCALE, -1, -0.4);
+    this.cape = _bbCreateChain(7, 7.2 * _bbVISUAL_SCALE, 0, -43 * _bbVISUAL_SCALE, -1, 0.25);
+    this.sashA = _bbCreateChain(7, 6.7 * _bbVISUAL_SCALE, 0, -25 * _bbVISUAL_SCALE, -1, 0.35);
+    this.sashB = _bbCreateChain(5, 5.8 * _bbVISUAL_SCALE, 0, -25 * _bbVISUAL_SCALE, -0.8, 0.55);
   }
 
   BaboonRenderer.prototype.reset = function (x, y) {
     var rx = isFinite(x) ? x : 0;
     var ry = isFinite(y) ? y : 0;
-    _bbSnapChain(this.tail, rx - 4, ry - 25, -0.85, -0.45);
-    _bbSnapChain(this.cape, rx - 2, ry - 43, -0.95, 0.25);
-    _bbSnapChain(this.sashA, rx - 2, ry - 25, -0.9, 0.4);
-    _bbSnapChain(this.sashB, rx + 1, ry - 24, -0.75, 0.55);
+    _bbSnapChain(this.tail, rx - 5, ry - 25 * _bbVISUAL_SCALE, -0.85, -0.45);
+    _bbSnapChain(this.cape, rx - 3, ry - 43 * _bbVISUAL_SCALE, -0.9, 0.35);
+    _bbSnapChain(this.sashA, rx - 3, ry - 25 * _bbVISUAL_SCALE, -0.85, 0.45);
+    _bbSnapChain(this.sashB, rx + 1, ry - 24 * _bbVISUAL_SCALE, -0.7, 0.6);
     this._initialized = true;
   };
 
@@ -2485,70 +2607,78 @@
     var pose = _bbComputePose(player, this._time, this._pose);
     var anchors = this._getAnchorsWorld(player, pose);
 
-    // Compute dynamic wind & move-specific cloth choreography!
-    var baseWind = isFinite(wind) ? wind : 45;
-    var airWindX = baseWind - vx * 0.55 - facing * 42;
-    var airWindY = -vy * 0.22;
+    // Dynamic wind anchored gracefully behind the Assassin + rich perpendicular S-wave ripple!
+    var baseWind = isFinite(wind) ? _bbClamp(wind, -65, 65) : 25;
+    var airWindX = -facing * 78 + baseWind * 0.28 - vx * 0.46;
+    var airWindY = -vy * 0.18;
     var flareX = 0;
     var flareY = 0;
     var swirl = 0;
-    var waveAmp = 55;
-    var waveFreq = 7.5;
-    var clothGrav = 340;
+    var waveAmp = 145;
+    var waveFreq = 7.8;
+    var clothGrav = 265;
 
     if (state === 'synchronize') {
-      // Dramatic high-altitude temple wind billowing the Assassin cape & crimson sash!
-      airWindX = -facing * (280 + Math.sin(this._time * 2.1) * 90);
-      airWindY = -55 + Math.cos(this._time * 3.4) * 35;
-      waveAmp = 145;
-      waveFreq = 10.5;
-      clothGrav = 160;
+      // Dramatic high-altitude temple wind billowing the Assassin cape & crimson sash in wide S-waves!
+      airWindX = -facing * (240 + Math.sin(this._time * 2.1) * 75);
+      airWindY = -50 + Math.cos(this._time * 3.4) * 35;
+      waveAmp = 240;
+      waveFreq = 10.0;
+      clothGrav = 135;
     } else if (state === 'leap_of_faith') {
-      // Cape & sash streaming straight skyward in the Eagle Dive!
-      airWindX = -facing * 95 - vx * 0.4;
-      airWindY = -480;
-      waveAmp = 160;
-      waveFreq = 15.0;
-      clothGrav = 110;
+      // Cape & sash streaming skyward in the Eagle Dive with dramatic silk whip!
+      airWindX = -facing * 95 - vx * 0.35;
+      airWindY = -430;
+      waveAmp = 260;
+      waveFreq = 14.0;
+      clothGrav = 95;
     } else if (state === 'sideflip' || state === 'cork') {
-      // Radial centrifugal flare during barrel-tuck & corkscrew!
-      swirl = state === 'cork' ? 42 * facing : 34 * facing;
-      flareX = Math.cos(p * _bbTAU) * 190 * facing;
-      flareY = Math.sin(p * _bbTAU) * 160 - 70;
-      waveAmp = 110;
-      clothGrav = 180;
+      // Radial centrifugal S-flare during barrel-tuck & corkscrew!
+      swirl = state === 'cork' ? 40 * facing : 34 * facing;
+      flareX = Math.cos(p * _bbTAU) * 185 * facing;
+      flareY = Math.sin(p * _bbTAU) * 160 - 65;
+      waveAmp = 215;
+      waveFreq = 11.5;
+      clothGrav = 155;
     } else if (state === 'reverse') {
       // Bold S-ribbon crimson sash sweep during 360 backward vault!
-      swirl = -38 * facing;
-      flareX = Math.sin(p * _bbTAU) * 240 * facing;
-      flareY = -120 * Math.sin(p * _bbPI);
-      waveAmp = 135;
+      swirl = -40 * facing;
+      flareX = Math.sin(p * _bbTAU) * 230 * facing;
+      flareY = -125 * Math.sin(p * _bbPI);
+      waveAmp = 245;
       waveFreq = 12.0;
-      clothGrav = 190;
+      clothGrav = 165;
     } else if (state === 'gainer') {
-      // Unfurls like wide crescent wings!
-      swirl = -26 * facing;
-      flareX = -facing * 170;
+      // Unfurls like flowing crescent wings!
+      swirl = -28 * facing;
+      flareX = -facing * 165;
       flareY = -140 * Math.sin(p * _bbPI);
-      waveAmp = 125;
-      clothGrav = 175;
+      waveAmp = 230;
+      waveFreq = 11.0;
+      clothGrav = 155;
     } else if (state === 'kong' || state === 'thief') {
-      // Sleek speed-streak streaming sharply behind!
-      airWindX = -facing * 260 - vx * 0.65;
-      airWindY = -30;
-      waveAmp = 85;
-      waveFreq = 13.0;
+      // Fluid sinuous speed-whip trailing cleanly behind the horizontal dive!
+      airWindX = -facing * 225 - vx * 0.52;
+      airWindY = -38;
+      waveAmp = 235;
+      waveFreq = 12.8;
+      clothGrav = 175;
     } else if (state === 'backflip' || state === 'frontflip') {
       swirl = (state === 'backflip' ? -28 : 28) * facing;
-      waveAmp = 105;
-      clothGrav = 200;
+      waveAmp = 205;
+      waveFreq = 11.0;
+      clothGrav = 180;
+    } else if (state === 'run' || state === 'sprint') {
+      waveAmp = state === 'sprint' ? 210 : 175;
+      waveFreq = state === 'sprint' ? 11.5 : 9.2;
+      clothGrav = 210;
     }
 
     // Step Assassin Hood Cape
     _bbStepClothChain(this.cape, anchors.cape.x, anchors.cape.y, safeDt, {
       damping: 0.90,
       gravity: clothGrav,
-      windX: airWindX * 1.15,
+      windX: airWindX * 1.12,
       windY: airWindY,
       waveAmp: waveAmp,
       waveFreq: waveFreq,
@@ -2558,41 +2688,41 @@
       flareY: flareY,
       swirl: swirl,
       snapDirX: -facing,
-      snapDirY: 0.25
+      snapDirY: 0.3
     });
 
-    // Step Primary Crimson Waist Sash (carves S-ribbons!)
+    // Step Primary Crimson Waist Sash (carves fluid S-ribbons!)
     _bbStepClothChain(this.sashA, anchors.sashA.x, anchors.sashA.y, safeDt, {
       damping: 0.91,
-      gravity: clothGrav * 0.92,
-      windX: airWindX * 1.25,
-      windY: airWindY + 15,
-      waveAmp: waveAmp * 1.15,
-      waveFreq: waveFreq * 1.15,
+      gravity: clothGrav * 0.9,
+      windX: airWindX * 1.22,
+      windY: airWindY + 12,
+      waveAmp: waveAmp * 1.18,
+      waveFreq: waveFreq * 1.12,
       time: this._time,
       phase: 1.7,
-      flareX: flareX * 1.25,
+      flareX: flareX * 1.22,
       flareY: flareY * 1.1,
       swirl: swirl * 1.25,
       snapDirX: -facing,
-      snapDirY: 0.35
+      snapDirY: 0.38
     });
 
     // Step Secondary Crimson Sash Tail
     _bbStepClothChain(this.sashB, anchors.sashB.x, anchors.sashB.y, safeDt, {
       damping: 0.89,
-      gravity: clothGrav * 1.05,
-      windX: airWindX * 0.95,
-      windY: airWindY + 25,
-      waveAmp: waveAmp * 0.9,
-      waveFreq: waveFreq * 1.3,
+      gravity: clothGrav * 1.04,
+      windX: airWindX * 0.92,
+      windY: airWindY + 22,
+      waveAmp: waveAmp * 0.95,
+      waveFreq: waveFreq * 1.25,
       time: this._time,
       phase: 3.1,
       flareX: flareX * 0.8,
       flareY: flareY * 0.8,
       swirl: swirl * 0.9,
       snapDirX: -facing * 0.8,
-      snapDirY: 0.5
+      snapDirY: 0.52
     });
 
     // Step 6-Segment Muscular Curved Baboon Tail
@@ -2636,37 +2766,44 @@
       ctx.globalAlpha *= invulnAlpha;
     }
 
-    // 1. Subtle Grounded Contact Shadow
+    // 1. Subtle Grounded Contact Shadow (anchored at feet py, scaled with _bbVISUAL_SCALE)
     if (player.grounded) {
       ctx.save();
-      ctx.fillStyle = ev > 0.35 ? 'rgba(6, 14, 34, 0.45)' : 'rgba(18, 13, 8, 0.36)';
+      ctx.fillStyle = ev > 0.35 ? 'rgba(6, 14, 34, 0.48)' : 'rgba(18, 13, 8, 0.38)';
       ctx.beginPath();
-      ctx.ellipse(px, py + 1.0, 15.5 * sqX, 3.6, 0, 0, _bbTAU);
+      ctx.ellipse(px, py + 1.0, 15.5 * sqX * _bbVISUAL_SCALE, 3.8 * _bbVISUAL_SCALE, 0, 0, _bbTAU);
       ctx.fill();
       ctx.restore();
     }
 
-    // 2. WORLD-SPACE FLOWING ASSASSIN CAPE & BACK CRIMSON SASH (behind body)
+    // 1b. Behind-body Animus Energy Aura (keeps Cork baboon hood & silhouette razor-sharp in foreground!)
+    _bbDrawAura(ctx, px, py, pose, t, ev, 'behind');
+
+    // 2. WORLD-SPACE FLOWING ASSASSIN CAPE & BACK CRIMSON SASH (behind body, smooth S-curve silk!)
     _bbDrawClothRibbon(
       ctx,
       this.cape,
-      5.8,
-      2.6,
+      4.9,
+      1.7,
       pal.ivoryMid,
       pal.crimsonMid, // Iconic crimson inner cape lining!
       pal.goldMid,
-      false
+      false,
+      t,
+      0.0
     );
 
     _bbDrawClothRibbon(
       ctx,
       this.sashB,
-      2.7,
-      1.5,
+      2.3,
+      1.1,
       pal.crimsonMid,
       pal.crimsonDark,
       null,
-      true
+      true,
+      t,
+      2.2
     );
 
     // 3. WORLD-SPACE 6-SEGMENT CURVED BABOON TAIL
@@ -2677,10 +2814,10 @@
       _bbDrawBaboonTail(ctx, this.tail, pal);
     }
 
-    // 4. ARTICULATED BABOON ASSASSIN BODY (local pose transform space)
+    // 4. ARTICULATED BABOON ASSASSIN BODY (1.22x visual hero scale anchored at feet (px, py)!)
     ctx.save();
     ctx.translate(px, py);
-    ctx.scale(facing * sqX, sqY);
+    ctx.scale(facing * sqX * _bbVISUAL_SCALE, sqY * _bbVISUAL_SCALE);
     ctx.translate(pose.pivotX, pose.pivotY);
     ctx.rotate(pose.bodyRot);
     ctx.translate(-pose.pivotX, -pose.pivotY);
@@ -2774,20 +2911,22 @@
       _bbDrawBaboonTail(ctx, this.tail, pal);
     }
 
-    // 5. WORLD-SPACE PRIMARY FLOWING CRIMSON WAIST SASH (carves vivid S-ribbons!)
+    // 5. WORLD-SPACE PRIMARY FLOWING CRIMSON WAIST SASH (carves fluid S-ribbons!)
     _bbDrawClothRibbon(
       ctx,
       this.sashA,
-      3.5,
-      2.0,
+      3.0,
+      1.5,
       pal.crimsonBright,
       pal.crimsonDark,
       pal.goldBright,
-      true
+      true,
+      t,
+      1.1
     );
 
-    // 6. Signature On-Character Animus Energy Aura (Cork / Synchronize / Perfect Vault)
-    _bbDrawAura(ctx, px, py, pose, t, ev);
+    // 6. Outer-perimeter Foreground Animus Diamond Sparks (frames Cork without obscuring face/hood!)
+    _bbDrawAura(ctx, px, py, pose, t, ev, 'front');
 
     ctx.restore();
   };

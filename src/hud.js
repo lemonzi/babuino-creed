@@ -1081,7 +1081,8 @@
       }
 
       // 7. Contextual Diegetic Prompt Pill (Viewpoint Sync or Vault Ready)
-      var nearViewpoint = !!p.nearViewpoint;
+      var hidePrompt = p.state === 'leap_of_faith' || p.state === 'hay_land' || p.state === 'synchronize';
+      var nearViewpoint = !hidePrompt && !!p.nearViewpoint;
       var vpSynced = !!(p.viewpointSynced || (level && level.viewpoint && level.viewpoint.synced));
       var promptKey = '';
       var promptMode = 'vault';
@@ -1096,7 +1097,7 @@
           promptKey = 'vp-sync';
           promptText = 'Press [F] to Synchronize · Leap of Faith';
         }
-      } else if (hasNearVault) {
+      } else if (!hidePrompt && hasNearVault) {
         var pref = p.nearVault && p.nearVault.preferred ? String(p.nearVault.preferred).toLowerCase() : '';
         promptMode = 'vault';
         promptKey = 'vault-' + pref;

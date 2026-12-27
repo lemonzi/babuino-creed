@@ -1000,10 +1000,12 @@
       ctx.rotate(bank);
       ctx.globalAlpha = alpha;
 
-      // Subtle radiant glow in Eagle Vision or sunlit sheen
+      // Fast lightweight translucent halo in Eagle Vision (zero shadowBlur!)
       if (ev > 0.2) {
-        ctx.shadowColor = '#a6f9ff';
-        ctx.shadowBlur = 8;
+        ctx.fillStyle = 'rgba(166, 249, 255, ' + (ev * 0.24).toFixed(3) + ')';
+        ctx.beginPath();
+        _vxSafeArc(ctx, 0, 0, s * 1.4, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       // Beating Assassin Dove wings
