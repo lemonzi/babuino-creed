@@ -184,19 +184,19 @@
     ];
 
     var waterfalls = [
-      _lvWaterfall(960, 320, 150, 1080),
-      _lvWaterfall(4330, 280, 190, 1120)
+      _lvWaterfall(960, 0, 150, 1400),
+      _lvWaterfall(4330, 0, 190, 1400)
     ];
 
     var cues = [
-      _lvCue(680, 880, 'kong', 'KONG VAULT [4 / K] — Dive over altar & launch chasm'),
-      _lvCue(1410, 910, 'thief', 'THIEF VAULT [8 / T] — Skim legs-first under lintel'),
-      _lvCue(2420, 875, 'frontflip', 'FRONT FLIP [2 / Z] — Flip cleanly past jungle thorns'),
-      _lvCue(3175, 865, 'backflip', 'BACKFLIP [1 / Q] — Coiled vertical leap to high ledge'),
-      _lvCue(3500, 850, 'reverse', 'REVERSE VAULT [5 / R] — 360° high pop onto bridge'),
-      _lvCue(3880, 710, 'sideflip', 'SIDE FLIP [3 / X] — Barrel-tuck over twin bronze spikes'),
-      _lvCue(4200, 705, 'gainer', 'GAINER [6 / G] — Moon-kick arc across sunlit gorge'),
-      _lvCue(4740, 745, 'cork', 'CORK [7 / C] — Twisting Animus leap onto Watchtower')
+      _lvCue(680, 880, 'kong', 'KONG VAULT — Dive over altar & launch chasm'),
+      _lvCue(1410, 910, 'thief', 'THIEF VAULT — Skim legs-first under lintel'),
+      _lvCue(2420, 875, 'frontflip', 'FRONT FLIP — Flip cleanly past jungle thorns'),
+      _lvCue(3175, 865, 'backflip', 'BACKFLIP — Coiled vertical leap to high ledge'),
+      _lvCue(3500, 850, 'reverse', 'REVERSE VAULT — 360° high pop onto bridge'),
+      _lvCue(3880, 710, 'sideflip', 'SIDE FLIP — Barrel-tuck over twin bronze spikes'),
+      _lvCue(4200, 705, 'gainer', 'GAINER — Moon-kick arc across sunlit gorge'),
+      _lvCue(4740, 745, 'cork', 'CORK — Twisting Animus leap onto Watchtower')
     ];
 
     var checkpoints = [
@@ -319,17 +319,17 @@
     ];
 
     var waterfalls = [
-      _lvWaterfall(540, 240, 170, 1160),
-      _lvWaterfall(2160, 250, 195, 1150),
-      _lvWaterfall(3410, 210, 260, 1190),
-      _lvWaterfall(5550, 340, 130, 1060)
+      _lvWaterfall(540, 0, 170, 1400),
+      _lvWaterfall(1890, 765, 160, 635),
+      _lvWaterfall(3410, 0, 260, 1400),
+      _lvWaterfall(3940, 765, 170, 635)
     ];
 
     var cues = [
-      _lvCue(1180, 880, 'reverse', 'REVERSE [5 / R] or BACKFLIP [1 / Q] — Take High Aqueduct!'),
-      _lvCue(3300, 835, 'gainer', 'GAINER [6 / G] or KONG [4 / K] — Soar the Emerald Cascade'),
-      _lvCue(3950, 855, 'thief', 'THIEF [8 / T] -> SIDE FLIP [3 / X] — Clear the Viaduct'),
-      _lvCue(4785, 780, 'cork', 'CORK [7 / C] — Spiral up to the Sunken Belltower')
+      _lvCue(1180, 880, 'reverse', 'REVERSE or BACKFLIP — Take the High Aqueduct'),
+      _lvCue(3300, 835, 'gainer', 'GAINER or KONG — Soar the Emerald Cascade'),
+      _lvCue(3950, 855, 'thief', 'THIEF -> SIDE FLIP — Flow under the Viaduct'),
+      _lvCue(4785, 780, 'cork', 'CORK — Spiral up to the Sunken Belltower')
     ];
 
     var checkpoints = [
@@ -465,14 +465,14 @@
     ];
 
     var waterfalls = [
-      _lvWaterfall(2760, 320, 180, 1080)
+      _lvWaterfall(2760, 0, 180, 1400)
     ];
 
     var cues = [
-      _lvCue(1240, 880, 'thief', 'THIEF [8 / T] -> SIDE FLIP [3 / X] — Flow the Sanctum'),
-      _lvCue(2640, 835, 'gainer', 'GAINER [6 / G] or CORK [7 / C] — Vault the Crimson Abyss'),
-      _lvCue(4800, 820, 'reverse', 'REVERSE VAULT [5 / R] — Ascend the High Gallery'),
-      _lvCue(5230, 680, 'cork', 'CORK [7 / C] — Reach the Grand Eagle Spire')
+      _lvCue(1240, 880, 'thief', 'THIEF -> SIDE FLIP — Flow the Sanctum Corridor'),
+      _lvCue(2640, 835, 'gainer', 'GAINER or CORK — Vault the Crimson Abyss'),
+      _lvCue(4800, 820, 'reverse', 'REVERSE VAULT — Ascend the High Gallery'),
+      _lvCue(5230, 680, 'cork', 'CORK — Reach the Grand Eagle Spire')
     ];
 
     var checkpoints = [
