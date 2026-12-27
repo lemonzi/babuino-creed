@@ -579,6 +579,13 @@
       pivotY: -31,
       // 2.5D longitudinal twist/yaw (radians, 0=profile right, PI/2=facing camera, PI=back/left)
       yaw: 0,
+      // Dedicated 2.5D view mode: 'profile' | 'front_sideflip' | 'cork_twist' | 'back_reverse'
+      viewMode: 'profile',
+      twistScaleX: 1,
+      twistGlint: 0,
+      backView: false,
+      wingFlare: 0,
+      moveProgress: 0,
       // Scale foreshortening for 2.5D turns (sideflip, reverse, cork)
       torsoWidthScale: 1,
       headPitch: 0,
@@ -600,7 +607,7 @@
       // Visual accents
       bracerGlintNear: 0,
       bracerGlintFar: 0,
-      auraType: null, // 'cork' | 'sync' | 'vault' | null
+      auraType: null, // 'cork' | 'sync' | 'vault' | 'sideflip' | 'kong' | 'reverse' | 'gainer' | null
       auraIntensity: 0,
       coattailFlare: 0,
       hoodFlutter: 0,
@@ -634,6 +641,12 @@
     pose.pivotX = 0;
     pose.pivotY = -30;
     pose.yaw = 0;
+    pose.viewMode = 'profile';
+    pose.twistScaleX = 1;
+    pose.twistGlint = 0;
+    pose.backView = false;
+    pose.wingFlare = 0;
+    pose.moveProgress = p;
     pose.torsoWidthScale = 1;
     pose.headPitch = -0.05 + breath * 0.02;
     pose.headLookCamera = 0;
@@ -909,48 +922,47 @@
     // -----------------------------------------------------------------------
 
     else if (state === 'backflip') {
-      // 1. BACKFLIP: Coiled explosive launch -> crisp backward -360 deg tucked somersault -> poised landing extension
+      // 1. BACKFLIP: Pure HIGH VERTICAL moon-arc tuck (-360 deg tight tucked side-profile ball)
+      pose.viewMode = 'profile';
       pose.pivotX = 0;
       pose.pivotY = -30;
-      if (p < 0.14) {
-        var t0 = _bbSmooth(p / 0.14);
-        pose.hipY = _bbLerp(-17.5, -28.0, t0);
-        pose.torsoLean = _bbLerp(0.42, -0.35, t0);
-        pose.bodyRot = _bbLerp(0, -0.35, t0);
-        pose.headPitch = -0.45 * t0;
+      if (p < 0.13) {
+        var t0 = _bbSmooth(p / 0.13);
+        pose.hipY = _bbLerp(-17.0, -28.5, t0);
+        pose.torsoLean = _bbLerp(0.42, -0.38, t0);
+        pose.bodyRot = _bbLerp(0, -0.38, t0);
+        pose.headPitch = -0.46 * t0;
         pose.footNearX = _bbLerp(7, 2, t0);
-        pose.footNearY = _bbLerp(0, -4, t0);
+        pose.footNearY = _bbLerp(0, -5, t0);
         pose.footFarX = _bbLerp(-6, -3, t0);
-        pose.footFarY = _bbLerp(0, -3, t0);
-        pose.handNearX = _bbLerp(-10, 8, t0);
-        pose.handNearY = _bbLerp(-18, -55, t0);
+        pose.footFarY = _bbLerp(0, -4, t0);
+        pose.handNearX = _bbLerp(-10, 9, t0);
+        pose.handNearY = _bbLerp(-18, -56, t0);
         pose.handFarX = _bbLerp(-12, 4, t0);
-        pose.handFarY = _bbLerp(-19, -54, t0);
-      } else if (p < 0.78) {
-        var t1 = (p - 0.14) / 0.64;
+        pose.handFarY = _bbLerp(-19, -55, t0);
+      } else if (p < 0.80) {
+        var t1 = (p - 0.13) / 0.67;
         var tuck = Math.sin(t1 * _bbPI);
-        pose.hipY = -27.5;
-        pose.torsoLean = 0.45 * tuck;
-        pose.bodyRot = -0.35 - _bbEaseInOutQuad(t1) * (_bbTAU - 0.55);
-        pose.headPitch = 0.25 * tuck;
-        // Tight tucked somersault knees pulled right to chest
+        pose.hipY = -28.0;
+        pose.torsoLean = 0.56 * tuck;
+        pose.bodyRot = -0.38 - _bbEaseInOutQuad(t1) * (_bbTAU - 0.56);
+        pose.headPitch = 0.34 * tuck;
+        // Tight compact tucked somersault knees hugged to chest (contrasts starkly with extended Cork!)
         pose.footNearX = _bbLerp(6, 10.5, tuck);
-        pose.footNearY = _bbLerp(-9, -20.5, tuck);
+        pose.footNearY = _bbLerp(-10, -23.5, tuck);
         pose.footFarX = _bbLerp(2, 7.5, tuck);
-        pose.footFarY = _bbLerp(-8, -22.5, tuck);
-        // Hands tuck tightly around shins
-        pose.handNearX = _bbLerp(12, 13.5, tuck);
-        pose.handNearY = _bbLerp(-38, -25.0, tuck);
-        pose.handFarX = _bbLerp(8, 10.5, tuck);
-        pose.handFarY = _bbLerp(-36, -27.0, tuck);
-        pose.coattailFlare = 0.95;
+        pose.footFarY = _bbLerp(-9, -25.0, tuck);
+        pose.handNearX = _bbLerp(12, 13.0, tuck);
+        pose.handNearY = _bbLerp(-36, -24.5, tuck);
+        pose.handFarX = _bbLerp(8, 10.0, tuck);
+        pose.handFarY = _bbLerp(-35, -26.5, tuck);
+        pose.coattailFlare = 0.85;
       } else {
-        var t2 = _bbSmooth((p - 0.78) / 0.22);
-        pose.hipY = _bbLerp(-27.5, -24.0, t2);
-        pose.torsoLean = _bbLerp(0.15, 0.28, t2);
-        pose.bodyRot = _bbLerp(-_bbTAU + 0.20, -_bbTAU, t2);
-        pose.headPitch = 0.1 * (1 - t2);
-        // Poised open landing extension
+        var t2 = _bbSmooth((p - 0.80) / 0.20);
+        pose.hipY = _bbLerp(-28.0, -24.0, t2);
+        pose.torsoLean = _bbLerp(0.16, 0.28, t2);
+        pose.bodyRot = _bbLerp(-_bbTAU + 0.18, -_bbTAU, t2);
+        pose.headPitch = 0.08 * (1 - t2);
         pose.footNearX = _bbLerp(8, 9.5, t2);
         pose.footNearY = _bbLerp(-10, -1, t2);
         pose.footFarX = _bbLerp(-3, -7.5, t2);
@@ -961,182 +973,162 @@
         pose.handFarY = _bbLerp(-32, -34, t2);
       }
     } else if (state === 'frontflip') {
-      // 2. FRONTFLIP: Punch takeoff -> tight forward +360 deg tucked somersault -> tucked shoulder-roll exit
+      // 2. FRONTFLIP: Tight forward +360 deg cannonball wheel -> landing shoulder-roll ready!
+      pose.viewMode = 'profile';
       pose.pivotX = 1;
-      pose.pivotY = -29;
-      if (p < 0.14) {
-        var f0 = _bbSmooth(p / 0.14);
-        pose.hipY = _bbLerp(-21.0, -28.0, f0);
-        pose.torsoLean = _bbLerp(0.35, 0.78, f0);
-        pose.bodyRot = _bbLerp(0, 0.42, f0);
-        pose.headPitch = 0.45 * f0;
-        pose.footNearX = _bbLerp(5, -6, f0);
-        pose.footNearY = _bbLerp(0, -6, f0);
-        pose.footFarX = _bbLerp(-5, -9, f0);
-        pose.footFarY = _bbLerp(0, -4, f0);
+      pose.pivotY = -28.5;
+      if (p < 0.12) {
+        var f0 = _bbSmooth(p / 0.12);
+        pose.hipY = _bbLerp(-20.5, -28.0, f0);
+        pose.torsoLean = _bbLerp(0.42, 0.92, f0);
+        pose.bodyRot = _bbLerp(0, 0.48, f0);
+        pose.headPitch = 0.62 * f0;
+        pose.footNearX = _bbLerp(5, -7, f0);
+        pose.footNearY = _bbLerp(0, -7, f0);
+        pose.footFarX = _bbLerp(-5, -10, f0);
+        pose.footFarY = _bbLerp(0, -5, f0);
         pose.handNearX = _bbLerp(14, 17, f0);
-        pose.handNearY = _bbLerp(-46, -24, f0);
+        pose.handNearY = _bbLerp(-46, -22, f0);
         pose.handFarX = _bbLerp(10, 14, f0);
-        pose.handFarY = _bbLerp(-44, -26, f0);
-      } else if (p < 0.78) {
-        var f1 = (p - 0.14) / 0.64;
+        pose.handFarY = _bbLerp(-44, -24, f0);
+      } else if (p < 0.80) {
+        var f1 = (p - 0.12) / 0.68;
         var fTuck = Math.sin(f1 * _bbPI);
-        pose.hipY = -27.0;
-        pose.torsoLean = 0.65;
-        pose.bodyRot = 0.42 + _bbEaseInOutQuad(f1) * (_bbTAU - 0.58);
-        pose.headPitch = 0.62;
-        // Tight chin-tucked forward somersault ball
-        pose.footNearX = _bbLerp(4, 9.5, fTuck);
-        pose.footNearY = _bbLerp(-10, -21.5, fTuck);
-        pose.footFarX = _bbLerp(1, 6.5, fTuck);
-        pose.footFarY = _bbLerp(-9, -23.0, fTuck);
-        pose.handNearX = _bbLerp(12, 12.5, fTuck);
-        pose.handNearY = _bbLerp(-26, -24.5, fTuck);
-        pose.handFarX = _bbLerp(9, 9.5, fTuck);
-        pose.handFarY = _bbLerp(-28, -26.5, fTuck);
-        pose.coattailFlare = 0.9;
+        pose.hipY = -27.5;
+        pose.torsoLean = 0.86;
+        pose.bodyRot = 0.48 + _bbEaseInOutQuad(f1) * (_bbTAU - 0.62);
+        pose.headPitch = 0.78; // Chin buried tight to knees for unmistakable cannonball wheel!
+        pose.footNearX = _bbLerp(5, 10.0, fTuck);
+        pose.footNearY = _bbLerp(-12, -24.0, fTuck);
+        pose.footFarX = _bbLerp(2, 7.0, fTuck);
+        pose.footFarY = _bbLerp(-11, -25.5, fTuck);
+        pose.handNearX = _bbLerp(11, 11.5, fTuck);
+        pose.handNearY = _bbLerp(-24, -22.5, fTuck);
+        pose.handFarX = _bbLerp(8, 8.5, fTuck);
+        pose.handFarY = _bbLerp(-26, -24.5, fTuck);
+        pose.coattailFlare = 0.85;
       } else {
-        var f2 = _bbSmooth((p - 0.78) / 0.22);
-        pose.hipY = _bbLerp(-26.5, -22.5, f2);
-        pose.torsoLean = _bbLerp(0.65, 0.48, f2);
-        pose.bodyRot = _bbLerp(_bbTAU - 0.16, _bbTAU, f2);
-        pose.headPitch = _bbLerp(0.45, -0.05, f2);
-        // Clean forward-flow shoulder-roll ready landing
-        pose.footNearX = _bbLerp(7, 12.0, f2);
+        var f2 = _bbSmooth((p - 0.80) / 0.20);
+        pose.hipY = _bbLerp(-26.5, -21.5, f2);
+        pose.torsoLean = _bbLerp(0.76, 0.56, f2);
+        pose.bodyRot = _bbLerp(_bbTAU - 0.14, _bbTAU, f2);
+        pose.headPitch = _bbLerp(0.55, 0.10, f2);
+        // Clean forward shoulder-roll entry posture
+        pose.footNearX = _bbLerp(7, 12.5, f2);
         pose.footNearY = _bbLerp(-11, -1.5, f2);
         pose.footFarX = _bbLerp(-2, -9.0, f2);
         pose.footFarY = _bbLerp(-9, -2.5, f2);
-        pose.handNearX = _bbLerp(12, 16.0, f2);
-        pose.handNearY = _bbLerp(-25, -20.0, f2);
+        pose.handNearX = _bbLerp(12, 16.5, f2);
+        pose.handNearY = _bbLerp(-24, -18.0, f2);
         pose.handFarX = _bbLerp(4, -10.0, f2);
-        pose.handFarY = _bbLerp(-26, -28.0, f2);
+        pose.handFarY = _bbLerp(-26, -26.0, f2);
       }
     } else if (state === 'sideflip') {
-      // 3. SIDEFLIP: Unmistakable 2.5D sideways barrel-tuck using horizontal foreshortening cos(p*PI*2)
-      var sfYaw = p * _bbTAU;
-      var sfCos = Math.cos(sfYaw);
-      var sfSin = Math.sin(sfYaw);
-      var tuckEnv = Math.sin(_bbClamp(p, 0, 1) * _bbPI);
-
+      // 3. SIDEFLIP: 100% UNMISTAKABLY FRONT-FACING TOWARD CAMERA!
+      // Symmetrical pointed hood + BOTH glowing eyes + flaring left/right cape wings rolling cleanly sideways!
+      var sfEnv = Math.sin(_bbClamp(p, 0, 1) * _bbPI);
+      pose.viewMode = (p >= 0.05 && p <= 0.95) ? 'front_sideflip' : 'profile';
       pose.pivotX = 0;
-      pose.pivotY = -29.5;
+      pose.pivotY = -29.0;
       pose.hipX = 0;
-      pose.hipY = -28.0;
-      pose.yaw = sfYaw;
-      // Sideways 2.5D barrel-tuck rotation!
-      pose.bodyRot = _bbEaseInOutQuad(p) * _bbTAU * 0.96;
-      pose.torsoLean = 0.28 * tuckEnv;
-      // Broad front/back torso when sideways to camera (`abs(sfSin)` peaks!)
-      pose.torsoWidthScale = 0.75 + 0.55 * Math.abs(sfSin) + 0.2 * Math.abs(sfCos);
-      pose.headLookCamera = Math.abs(sfSin) * tuckEnv;
-      pose.headPitch = 0.25 * tuckEnv;
+      pose.hipY = -27.5;
+      pose.yaw = _bbPI * 0.5;
+      pose.bodyRot = _bbEaseInOutQuad(p) * _bbTAU;
+      pose.torsoLean = 0.04;
+      pose.torsoWidthScale = 1.32;
+      pose.headLookCamera = 1.0;
+      pose.headPitch = 0.08 * sfEnv;
+      pose.wingFlare = sfEnv;
 
-      // Knees hugged tightly SIDEWAYS (flanking left & right of torso!)
-      var spread = 8.5 * tuckEnv;
-      pose.footNearX = _bbLerp(5, spread, tuckEnv);
-      pose.footNearY = _bbLerp(-3, -21.5, tuckEnv);
-      pose.footFarX = _bbLerp(-5, -spread, tuckEnv);
-      pose.footFarY = _bbLerp(-2, -21.5, tuckEnv);
+      // Symmetrical sideways-pulled knees & arms for anchor coherence
+      var spread = 11.5 * sfEnv;
+      pose.footNearX = _bbLerp(5, spread, sfEnv);
+      pose.footNearY = _bbLerp(-3, -21.0, sfEnv);
+      pose.footFarX = _bbLerp(-5, -spread, sfEnv);
+      pose.footFarY = _bbLerp(-2, -21.0, sfEnv);
       pose.kneeNearBend = 1;
-      pose.kneeFarBend = -1; // Opposite knee flares outward in 2.5D frontal barrel tuck!
+      pose.kneeFarBend = -1;
 
-      // Both arms wrap symmetrically around the tucked knees!
-      pose.handNearX = _bbLerp(12, spread + 2.5, tuckEnv);
-      pose.handNearY = _bbLerp(-36, -23.5, tuckEnv);
-      pose.handFarX = _bbLerp(-10, -spread - 2.5, tuckEnv);
-      pose.handFarY = _bbLerp(-36, -23.5, tuckEnv);
+      pose.handNearX = _bbLerp(12, spread + 2.5, sfEnv);
+      pose.handNearY = _bbLerp(-36, -23.0, sfEnv);
+      pose.handFarX = _bbLerp(-10, -spread - 2.5, sfEnv);
+      pose.handFarY = _bbLerp(-36, -23.0, sfEnv);
       pose.elbowNearBend = -1;
       pose.elbowFarBend = 1;
 
-      pose.coattailFlare = 1.25 * tuckEnv;
-      pose.hoodFlutter = 1.1 * tuckEnv;
+      pose.auraType = 'sideflip';
+      pose.auraIntensity = 0.85 * sfEnv;
+      pose.coattailFlare = 1.45 * sfEnv;
+      pose.hoodFlutter = 1.25 * sfEnv;
     } else if (state === 'kong') {
-      // 4. KONG VAULT: Bold horizontal Superman dive -> firm hand-plant onto vaultAnchor -> explosive push-through with arms whipped back & knees shooting forward!
+      // 4. KONG VAULT: HEAD-FIRST FLAT HORIZONTAL SUPERMAN DIVE (+88 deg)!
+      // Both arms plant forward onto altar -> explosive push whipping arms backward -> HIGH catapult arc!
+      pose.viewMode = 'profile';
       pose.pivotX = 0;
       pose.pivotY = -31;
       var hasAnchor = !!player.vaultAnchor;
 
-      if (p < 0.28) {
-        // Bold Horizontal Superman Dive toward vault!
-        var k0 = _bbSmooth(p / 0.28);
-        pose.hipX = _bbLerp(-2, -10, k0);
-        pose.hipY = _bbLerp(-27, -34, k0);
-        pose.torsoLean = _bbLerp(0.75, 1.50, k0); // Stretched flat horizontal parallel to altar!
-        pose.bodyRot = _bbLerp(0.05, 0.12, k0);
-        pose.headPitch = -0.96 * k0; // Proud eyes locked straight forward across chasm!
-        // Legs kicked straight back horizontally like a diving panther!
-        pose.footNearX = _bbLerp(-6, -34, k0);
-        pose.footNearY = _bbLerp(-10, -35, k0);
-        pose.footFarX = _bbLerp(-10, -36, k0);
-        pose.footFarY = _bbLerp(-6, -31, k0);
-        // Both hands reach straight down-forward to plant onto vault!
-        pose.handNearX = _bbLerp(16, 24, k0);
-        pose.handNearY = _bbLerp(-32, -14, k0);
-        pose.handFarX = _bbLerp(12, 20, k0);
-        pose.handFarY = _bbLerp(-31, -15, k0);
-        pose.bracerGlintNear = 0.35 + k0 * 0.65;
-        pose.bracerGlintFar = 0.25 + k0 * 0.65;
-      } else if (p < 0.60) {
-        // Horizontal Superman Hand-Plant & Explosive Through-Tuck!
-        var k1 = _bbSmooth((p - 0.28) / 0.32);
-        pose.hipX = _bbLerp(-10, 0, k1);
-        pose.hipY = _bbLerp(-34, -37, k1);
-        pose.torsoLean = _bbLerp(1.50, 1.24, k1); // Stays boldly horizontal right across the altar!
-        pose.bodyRot = _bbLerp(0.12, 0.06, k1);
-        pose.headPitch = _bbLerp(-0.96, -0.78, k1);
-        // Knees whip cleanly forward through the arms while staying sleekly elevated!
-        pose.footNearX = _bbLerp(-34, 12, k1);
-        pose.footNearY = _bbLerp(-35, -24, k1);
-        pose.footFarX = _bbLerp(-36, 8, k1);
-        pose.footFarY = _bbLerp(-31, -26, k1);
-        // Hands drive down & back off vault surface!
-        pose.handNearX = _bbLerp(24, -4, k1);
-        pose.handNearY = _bbLerp(-14, -13, k1);
-        pose.handFarX = _bbLerp(20, -7, k1);
-        pose.handFarY = _bbLerp(-15, -14, k1);
-        pose.bracerGlintNear = 1.0;
-        pose.bracerGlintFar = 0.9;
-        pose.auraType = player.perfectVault ? 'vault' : null;
-        pose.auraIntensity = player.perfectVault ? 0.95 : 0;
-      } else if (p < 0.86) {
-        // Horizontal Vault Surge Flight: arms swept far back behind hips, legs shooting cleanly forward!
-        var k2 = _bbSmooth((p - 0.60) / 0.26);
-        pose.hipX = _bbLerp(0, 3, k2);
-        pose.hipY = _bbLerp(-37, -30, k2);
-        pose.torsoLean = _bbLerp(1.24, 0.82, k2); // Unmistakable predatory forward horizontal glide!
-        pose.bodyRot = _bbLerp(0.06, 0, k2);
-        pose.headPitch = _bbLerp(-0.78, -0.42, k2);
-        // Lead leg shoots cleanly forward ahead of torso while trail leg tucks sleekly!
-        pose.footNearX = _bbLerp(12, 22.0, k2);
-        pose.footNearY = _bbLerp(-24, -10, k2);
-        pose.footFarX = _bbLerp(8, 12.0, k2);
-        pose.footFarY = _bbLerp(-26, -14, k2);
-        // Both arms whipped dramatically BACKWARD behind hips!
-        pose.handNearX = _bbLerp(-4, -22.5, k2);
-        pose.handNearY = _bbLerp(-13, -36, k2);
-        pose.handFarX = _bbLerp(-7, -19.5, k2);
-        pose.handFarY = _bbLerp(-14, -34, k2);
-        pose.bracerGlintNear = Math.max(0, 1 - k2 * 1.8);
+      if (p < 0.34) {
+        // FULL FLAT HORIZONTAL HEAD-FIRST SUPERMAN DIVE!
+        var k0 = _bbSmooth(p / 0.34);
+        pose.hipX = _bbLerp(-3, -12, k0);
+        pose.hipY = _bbLerp(-27, -36, k0);
+        pose.torsoLean = _bbLerp(0.88, 1.54, k0); // +88 deg completely flat horizontal!
+        pose.bodyRot = _bbLerp(0.06, 0.10, k0);
+        pose.headPitch = -1.04 * k0; // Head craned proudly forward!
+        // BOTH legs kicked STRAIGHT BACK horizontally behind hips!
+        pose.footNearX = _bbLerp(-10, -39, k0);
+        pose.footNearY = _bbLerp(-14, -37, k0);
+        pose.footFarX = _bbLerp(-13, -41, k0);
+        pose.footFarY = _bbLerp(-10, -33, k0);
+        // BOTH arms reach straight down-forward planting firmly onto vault altar!
+        pose.handNearX = _bbLerp(18, 26, k0);
+        pose.handNearY = _bbLerp(-30, -11, k0);
+        pose.handFarX = _bbLerp(14, 22, k0);
+        pose.handFarY = _bbLerp(-29, -12, k0);
+        pose.bracerGlintNear = 0.45 + k0 * 0.55;
+        pose.bracerGlintFar = 0.35 + k0 * 0.65;
+      } else if (p < 0.66) {
+        // EXPLOSIVE DOUBLE-ARM CATAPULT PUSH-OFF: arms whip far back as legs shoot powerfully forward!
+        var k1 = _bbSmooth((p - 0.34) / 0.32);
+        pose.hipX = _bbLerp(-12, 2, k1);
+        pose.hipY = _bbLerp(-36, -38, k1);
+        pose.torsoLean = _bbLerp(1.54, 1.06, k1);
+        pose.bodyRot = _bbLerp(0.10, -0.04, k1);
+        pose.headPitch = _bbLerp(-1.04, -0.62, k1);
+        // Knees drive explosively through arms!
+        pose.footNearX = _bbLerp(-39, 14, k1);
+        pose.footNearY = _bbLerp(-37, -23, k1);
+        pose.footFarX = _bbLerp(-41, 8, k1);
+        pose.footFarY = _bbLerp(-33, -25, k1);
+        // Both arms punch off altar and whip explosively backward!
+        pose.handNearX = _bbLerp(26, -18, k1);
+        pose.handNearY = _bbLerp(-11, -28, k1);
+        pose.handFarX = _bbLerp(22, -21, k1);
+        pose.handFarY = _bbLerp(-12, -26, k1);
+        pose.bracerGlintNear = Math.max(0, 1 - k1 * 1.4);
+        pose.bracerGlintFar = Math.max(0, 1 - k1 * 1.4);
       } else {
-        // Poised cheetah landing extension
-        var k3 = _bbSmooth((p - 0.86) / 0.14);
-        pose.hipX = _bbLerp(3, 2, k3);
-        pose.hipY = _bbLerp(-30, -24, k3);
-        pose.torsoLean = _bbLerp(0.82, 0.36, k3);
-        pose.headPitch = _bbLerp(-0.42, -0.1, k3);
-        pose.footNearX = _bbLerp(22.0, 15.0, k3);
-        pose.footNearY = _bbLerp(-10, -1, k3);
-        pose.footFarX = _bbLerp(12.0, -5.0, k3);
-        pose.footFarY = _bbLerp(-14, -3, k3);
-        pose.handNearX = _bbLerp(-22.5, -10.0, k3);
-        pose.handNearY = _bbLerp(-36, -30, k3);
-        pose.handFarX = _bbLerp(-19.5, -8.0, k3);
-        pose.handFarY = _bbLerp(-34, -29, k3);
+        // HIGH SUPERMAN CATAPULT FLIGHT -> athletic landing
+        var k2 = _bbSmooth((p - 0.66) / 0.34);
+        pose.hipX = _bbLerp(2, 2, k2);
+        pose.hipY = _bbLerp(-38, -25, k2);
+        pose.torsoLean = _bbLerp(1.06, 0.38, k2);
+        pose.bodyRot = _bbLerp(-0.04, 0, k2);
+        pose.headPitch = _bbLerp(-0.62, -0.10, k2);
+        pose.footNearX = _bbLerp(14, 16.0, k2);
+        pose.footNearY = _bbLerp(-23, -2, k2);
+        pose.footFarX = _bbLerp(8, -6.0, k2);
+        pose.footFarY = _bbLerp(-25, -2, k2);
+        pose.handNearX = _bbLerp(-18, -14.0, k2);
+        pose.handNearY = _bbLerp(-28, -34, k2);
+        pose.handFarX = _bbLerp(-21, -11.0, k2);
+        pose.handFarY = _bbLerp(-26, -32, k2);
       }
 
-      // World-space vaultAnchor hand-plant IK blend during plant window [0.06..0.52]
-      if (hasAnchor && p >= 0.06 && p <= 0.52) {
-        var plantW = p < 0.18 ? _bbSmooth((p - 0.06) / 0.12) : p > 0.42 ? 1 - _bbSmooth((p - 0.42) / 0.10) : 1;
+      // World-space vaultAnchor hand-plant IK lock during plant window [0.05..0.46]
+      if (hasAnchor && p >= 0.05 && p <= 0.46) {
+        var plantW = p < 0.16 ? _bbSmooth((p - 0.05) / 0.11) : p > 0.36 ? 1 - _bbSmooth((p - 0.36) / 0.10) : 1;
         var aLoc = _bbWorldToLocal(
           player.vaultAnchor.x,
           player.vaultAnchor.y,
@@ -1149,48 +1141,57 @@
           pose.pivotY,
           pose.bodyRot
         );
-        // Clamp anchor within realistic reach of shoulders so arms never disconnect
-        var aX = _bbClamp(aLoc.x, -16, 26);
+        var aX = _bbClamp(aLoc.x, -12, 28);
         var aY = _bbClamp(aLoc.y, -26, 4);
-        pose.handNearX = _bbLerp(pose.handNearX, aX + 2.5, plantW * 0.88);
+        pose.handNearX = _bbLerp(pose.handNearX, aX + 3.0, plantW * 0.88);
         pose.handNearY = _bbLerp(pose.handNearY, aY, plantW * 0.88);
-        pose.handFarX = _bbLerp(pose.handFarX, aX - 2.5, plantW * 0.88);
+        pose.handFarX = _bbLerp(pose.handFarX, aX - 3.0, plantW * 0.88);
         pose.handFarY = _bbLerp(pose.handFarY, aY - 1, plantW * 0.88);
       }
-      pose.coattailFlare = 1.05;
+      pose.auraType = 'kong';
+      pose.auraIntensity = (player.perfectVault ? 1.0 : 0.72) * Math.sin(p * _bbPI);
+      pose.coattailFlare = 1.2;
     } else if (state === 'reverse') {
-      // 5. REVERSE VAULT: Hands plant -> hips & legs sweep HIGH OVERHEAD while body twists 180->360 deg facing backward!
+      // 5. REVERSE VAULT: HAND-PLANTED 360 VERTICAL-AXIS PIROUETTE TWISTING 180 BACK-TO-CAMERA!
+      // Shows full flowing white-and-crimson back cape & hood back while legs sweep wide in a helicopter flair!
       pose.pivotX = 0;
       pose.pivotY = -31;
-      var revTwist = _bbSmooth((p - 0.08) / 0.82) * _bbTAU;
-      var sweepArc = Math.sin(_bbClamp((p - 0.06) / 0.78, 0, 1) * _bbPI);
-      pose.yaw = revTwist;
-      pose.torsoWidthScale = 0.78 + 0.48 * Math.abs(Math.sin(revTwist));
-      pose.headLookCamera = Math.abs(Math.sin(revTwist));
+      var revEnv = Math.sin(_bbClamp(p, 0, 1) * _bbPI);
+      var revSpin = _bbSmooth((p - 0.06) / 0.86) * _bbTAU;
+      var isBackPhase = p >= 0.14 && p <= 0.84;
+      pose.viewMode = isBackPhase ? 'back_reverse' : 'profile';
+      pose.backView = isBackPhase;
+      pose.yaw = revSpin;
+      pose.torsoWidthScale = isBackPhase ? 1.28 : 0.92;
+      pose.headLookCamera = 0;
 
-      // Body tilts inverted as hips & legs whip high over the vault!
-      pose.hipX = _bbLerp(-4, 4, _bbSmooth(p));
-      pose.hipY = -26 - sweepArc * 13;
-      pose.torsoLean = _bbLerp(0.35, -0.55, sweepArc);
-      pose.bodyRot = -sweepArc * 1.18;
-      pose.headPitch = -0.25 * sweepArc;
+      // Upright/slightly-inverted vertical pirouette pop off planted hands!
+      pose.hipX = _bbLerp(-3, 3, _bbSmooth(p));
+      pose.hipY = -27 - revEnv * 11;
+      pose.torsoLean = isBackPhase ? -0.18 * revEnv : _bbLerp(0.32, 0.18, p);
+      pose.bodyRot = -revEnv * 0.42;
+      pose.headPitch = -0.15 * revEnv;
 
-      // Legs sweep dramatically HIGH OVERHEAD in a wide scissored fan!
-      pose.footNearX = _bbLerp(6, 17, sweepArc) * Math.cos(revTwist * 0.5);
-      pose.footNearY = _bbLerp(-2, -56, sweepArc);
-      pose.footFarX = _bbLerp(-6, -15, sweepArc) * Math.cos(revTwist * 0.5);
-      pose.footFarY = _bbLerp(-1, -48, sweepArc);
+      // DRAMATIC HELICOPTER / FLAIR LEG SWEEP wide left & right overhead!
+      var heliAng = (p - 0.12) * _bbTAU * 1.15;
+      var heliSpan = 22.0 * revEnv;
+      pose.footNearX = Math.cos(heliAng) * heliSpan + 6 * revEnv;
+      pose.footNearY = _bbLerp(-4, -46, revEnv) + Math.sin(heliAng) * 10 * revEnv;
+      pose.footFarX = -Math.cos(heliAng) * heliSpan - 6 * revEnv;
+      pose.footFarY = _bbLerp(-2, -38, revEnv) - Math.sin(heliAng) * 10 * revEnv;
+      pose.kneeNearBend = 1;
+      pose.kneeFarBend = -1;
 
-      // Hands plant down during first half, then pop off into triumphant spiral
-      var revPlant = p < 0.52 ? Math.sin(_bbClamp(p / 0.52, 0, 1) * _bbPI) : 0;
-      pose.handNearX = _bbLerp(12, 4, revPlant);
-      pose.handNearY = _bbLerp(-36, -10, revPlant);
-      pose.handFarX = _bbLerp(-11, -3, revPlant);
-      pose.handFarY = _bbLerp(-38, -11, revPlant);
+      // Hands plant firmly down onto obstacle during first half, then flair out cleanly!
+      var revPlant = p < 0.48 ? Math.sin(_bbClamp(p / 0.48, 0, 1) * _bbPI) : 0;
+      pose.handNearX = _bbLerp(16, 4, revPlant);
+      pose.handNearY = _bbLerp(-36, -6, revPlant);
+      pose.handFarX = _bbLerp(-16, -4, revPlant);
+      pose.handFarY = _bbLerp(-36, -7, revPlant);
       pose.bracerGlintNear = revPlant;
-      pose.bracerGlintFar = revPlant * 0.8;
+      pose.bracerGlintFar = revPlant * 0.85;
 
-      if (player.vaultAnchor && p >= 0.05 && p <= 0.50) {
+      if (player.vaultAnchor && p >= 0.04 && p <= 0.46) {
         var rAnchor = _bbWorldToLocal(
           player.vaultAnchor.x,
           player.vaultAnchor.y,
@@ -1203,185 +1204,200 @@
           pose.pivotY,
           pose.bodyRot
         );
-        var rX = _bbClamp(rAnchor.x, -18, 22);
-        var rY = _bbClamp(rAnchor.y, -26, 4);
-        pose.handNearX = _bbLerp(pose.handNearX, rX + 2, revPlant * 0.85);
+        var rX = _bbClamp(rAnchor.x, -16, 20);
+        var rY = _bbClamp(rAnchor.y, -24, 6);
+        pose.handNearX = _bbLerp(pose.handNearX, rX + 2.5, revPlant * 0.85);
         pose.handNearY = _bbLerp(pose.handNearY, rY, revPlant * 0.85);
-        pose.handFarX = _bbLerp(pose.handFarX, rX - 2, revPlant * 0.85);
+        pose.handFarX = _bbLerp(pose.handFarX, rX - 2.5, revPlant * 0.85);
         pose.handFarY = _bbLerp(pose.handFarY, rY - 1, revPlant * 0.85);
       }
-      pose.auraType = player.perfectVault ? 'vault' : null;
-      pose.auraIntensity = player.perfectVault ? 0.85 * sweepArc : 0;
-      pose.coattailFlare = 1.1;
+      pose.auraType = 'reverse';
+      pose.auraIntensity = (player.perfectVault ? 1.0 : 0.78) * revEnv;
+      pose.coattailFlare = 1.4;
+      pose.hoodFlutter = 1.2;
     } else if (state === 'gainer') {
-      // 6. GAINER ("MOON KICK"): Lead leg kicks dramatically skyward while torso arches back & glides forward through an open -360 deg crescent somersault!
+      // 6. GAINER: ZERO-HAND-PLANT WIDE FORWARD-FLYING LAID-OUT MOON-KICK!
+      // Lead leg kicks straight SKYWARD, open chest-up arched backbend layout soaring far forward across chasms!
+      pose.viewMode = 'profile';
       pose.pivotX = 0;
       pose.pivotY = -31;
-      if (p < 0.24) {
-        // Dramatic skyward Moon Kick!
-        var g0 = _bbSmooth(p / 0.24);
-        pose.hipY = _bbLerp(-23, -30, g0);
-        pose.torsoLean = _bbLerp(0.15, -0.58, g0); // Chest arches open to sky!
-        pose.bodyRot = _bbLerp(0, -0.55, g0);
-        pose.headPitch = -0.52 * g0;
-        // Lead leg kicks DRAMATICALLY SKYWARD straight up in front!
-        pose.footNearX = _bbLerp(9, 17.5, g0);
-        pose.footNearY = _bbLerp(-4, -46.0, g0);
-        // Take-off leg drives cleanly downward
-        pose.footFarX = _bbLerp(-7, -11.0, g0);
-        pose.footFarY = _bbLerp(0, -3.5, g0);
-        // Arms sweep wide like crescent wings!
-        pose.handNearX = _bbLerp(12, 18.0, g0);
-        pose.handNearY = _bbLerp(-32, -55.0, g0);
-        pose.handFarX = _bbLerp(-10, -18.5, g0);
-        pose.handFarY = _bbLerp(-30, -45.0, g0);
-      } else if (p < 0.82) {
-        // Sculptural laid-out OPEN backward crescent somersault (-360 deg)
-        var g1 = (p - 0.24) / 0.58;
+      if (p < 0.28) {
+        // Explosive Skyward Moon-Kick! Lead leg rockets straight UP toward the sky!
+        var g0 = _bbSmooth(p / 0.28);
+        pose.hipY = _bbLerp(-23, -31, g0);
+        pose.torsoLean = _bbLerp(0.10, -0.74, g0); // Dramatic open chest-up backbend arch!
+        pose.bodyRot = _bbLerp(0, -0.62, g0);
+        pose.headPitch = -0.66 * g0;
+        // Lead leg kicks STRAIGHT SKYWARD overhead!
+        pose.footNearX = _bbLerp(10, 16.5, g0);
+        pose.footNearY = _bbLerp(-4, -56.0, g0);
+        // Trail leg extends straight back-down in massive wide scissor!
+        pose.footFarX = _bbLerp(-8, -16.0, g0);
+        pose.footFarY = _bbLerp(0, 2.0, g0);
+        // BOTH arms throw wide like soaring eagle wings!
+        pose.handNearX = _bbLerp(12, 22.0, g0);
+        pose.handNearY = _bbLerp(-32, -58.0, g0);
+        pose.handFarX = _bbLerp(-10, -22.5, g0);
+        pose.handFarY = _bbLerp(-30, -44.0, g0);
+        pose.wingFlare = g0;
+      } else if (p < 0.84) {
+        // WIDE LAID-OUT ARCHED BACKBEND LAYOUT (-360 deg backward while soaring far forward!)
+        var g1 = (p - 0.28) / 0.56;
         var arch = Math.sin(g1 * _bbPI);
-        pose.hipY = -30.0;
-        pose.torsoLean = -0.45 * arch; // Laid-out back arch (totally distinct from tucked backflip!)
-        pose.bodyRot = -0.55 - _bbEaseInOutQuad(g1) * (_bbTAU - 0.72);
-        pose.headPitch = -0.48 * arch;
-        // Wide sculptural moon-kick scissor legs!
-        pose.footNearX = _bbLerp(17.5, 11.0, g1);
-        pose.footNearY = _bbLerp(-46.0, -14.0, g1) - arch * 8;
-        pose.footFarX = _bbLerp(-11.0, -13.0, g1);
-        pose.footFarY = _bbLerp(-3.5, -18.0, g1);
-        // Wide soaring wing arms!
-        pose.handNearX = 18.5;
-        pose.handNearY = -51.0 + g1 * 8;
-        pose.handFarX = -19.0;
-        pose.handFarY = -44.0 - arch * 6;
-        pose.coattailFlare = 1.25;
+        pose.hipY = -31.0;
+        pose.torsoLean = -0.62 * (0.45 + 0.55 * arch); // Wide open backbend arch — NEVER tucked!
+        pose.bodyRot = -0.62 - _bbEaseInOutQuad(g1) * (_bbTAU - 0.78);
+        pose.headPitch = -0.60 * arch;
+        // Huge wide scissored moon-kick legs soaring open!
+        pose.footNearX = _bbLerp(16.5, 14.0, g1);
+        pose.footNearY = _bbLerp(-56.0, -18.0, g1) - arch * 10;
+        pose.footFarX = _bbLerp(-16.0, -16.5, g1);
+        pose.footFarY = _bbLerp(2.0, -14.0, g1);
+        // Arms wide like soaring eagle wings!
+        pose.handNearX = 22.5;
+        pose.handNearY = -54.0 + g1 * 8;
+        pose.handFarX = -22.5;
+        pose.handFarY = -44.0 - arch * 8;
+        pose.wingFlare = 0.75 + 0.25 * arch;
+        pose.coattailFlare = 1.6;
       } else {
-        var g2 = _bbSmooth((p - 0.82) / 0.18);
-        pose.hipY = _bbLerp(-29, -24.5, g2);
-        pose.torsoLean = _bbLerp(-0.1, 0.25, g2);
-        pose.bodyRot = _bbLerp(-_bbTAU + 0.17, -_bbTAU, g2);
-        pose.headPitch = -0.1;
-        pose.footNearX = _bbLerp(11, 10.5, g2);
-        pose.footNearY = _bbLerp(-10, -1, g2);
-        pose.footFarX = _bbLerp(-10, -8.5, g2);
+        var g2 = _bbSmooth((p - 0.84) / 0.16);
+        pose.hipY = _bbLerp(-30, -24.5, g2);
+        pose.torsoLean = _bbLerp(-0.18, 0.24, g2);
+        pose.bodyRot = _bbLerp(-_bbTAU + 0.16, -_bbTAU, g2);
+        pose.headPitch = -0.12;
+        pose.footNearX = _bbLerp(14, 11.0, g2);
+        pose.footNearY = _bbLerp(-12, -1, g2);
+        pose.footFarX = _bbLerp(-12, -8.5, g2);
         pose.footFarY = _bbLerp(-10, 0, g2);
-        pose.handNearX = _bbLerp(16, 14, g2);
-        pose.handNearY = _bbLerp(-44, -34, g2);
-        pose.handFarX = _bbLerp(-16, -12, g2);
+        pose.handNearX = _bbLerp(19, 14, g2);
+        pose.handNearY = _bbLerp(-46, -34, g2);
+        pose.handFarX = _bbLerp(-19, -12, g2);
         pose.handFarY = _bbLerp(-40, -32, g2);
+        pose.wingFlare = 1 - g2;
       }
-      pose.hoodFlutter = 1.0;
+      pose.auraType = 'gainer';
+      pose.auraIntensity = 0.90 * Math.sin(p * _bbPI);
+      pose.hoodFlutter = 1.25;
     } else if (state === 'cork') {
-      // 7. CORK: Angled J-step whip into combined off-axis backward flip + 360 deg longitudinal twist + 2.5D depth-swapping + Animus cyan-gold aura!
+      // 7. CORK: DIAGONAL FORWARD-UPWARD LONG FULLY-EXTENDED TWISTING LAYOUT!
+      // NOT a tuck — arms crossed tightly over chest, rapid 2.5D front-to-back scaleX body-twist shimmer
+      // alternating bright ivory front tunic & swirling crimson back cape + golden glint on every 180° twist!
       pose.pivotX = 0;
       pose.pivotY = -31;
-      if (p < 0.15) {
-        // Coiled J-step whip launch
-        var c0 = _bbSmooth(p / 0.15);
-        pose.hipY = _bbLerp(-20, -29, c0);
-        pose.torsoLean = _bbLerp(0.32, -0.35, c0);
-        pose.bodyRot = -0.32 * c0;
-        pose.yaw = 0.55 * c0;
-        pose.torsoWidthScale = 0.9 + 0.25 * c0;
-        pose.footNearX = _bbLerp(8, 16, c0);
-        pose.footNearY = _bbLerp(-2, -30, c0);
-        pose.footFarX = _bbLerp(-7, -8, c0);
-        pose.footFarY = _bbLerp(0, -3, c0);
-        pose.handNearX = _bbLerp(-10, 15, c0);
-        pose.handNearY = _bbLerp(-24, -54, c0);
-        pose.handFarX = _bbLerp(8, -12, c0);
-        pose.handFarY = _bbLerp(-28, -42, c0);
+      if (p < 0.12) {
+        // Diagonal forward-upward whip launch into straight extended body!
+        var c0 = _bbSmooth(p / 0.12);
+        pose.viewMode = 'profile';
+        pose.hipY = _bbLerp(-20, -30, c0);
+        pose.torsoLean = _bbLerp(0.32, -0.18, c0);
+        pose.bodyRot = -0.35 * c0;
+        pose.yaw = 0.45 * c0;
+        pose.footNearX = _bbLerp(8, 12, c0);
+        pose.footNearY = _bbLerp(-2, -10, c0);
+        pose.footFarX = _bbLerp(-7, -6, c0);
+        pose.footFarY = _bbLerp(0, 1, c0);
+        pose.handNearX = _bbLerp(-8, 4, c0);
+        pose.handNearY = _bbLerp(-24, -40, c0);
+        pose.handFarX = _bbLerp(8, -4, c0);
+        pose.handFarY = _bbLerp(-28, -38, c0);
         pose.auraType = 'cork';
-        pose.auraIntensity = c0 * 0.7;
-      } else if (p < 0.86) {
-        // Off-axis corkscrew! Combined backward tilt-flip + full 360 longitudinal twist
-        var c1 = (p - 0.15) / 0.71;
+        pose.auraIntensity = 0.55 + c0 * 0.4;
+      } else if (p < 0.88) {
+        // LONG FULLY-EXTENDED CORKSCREW LAYOUT with rapid 2 full longitudinal 360° twists!
+        var c1 = (p - 0.12) / 0.76;
         var wrap = Math.sin(c1 * _bbPI);
-        var twist = 0.55 + _bbSmoother(c1) * _bbTAU;
-        var sinT = Math.sin(twist);
+        var twist = _bbSmoother(c1) * _bbTAU * 2.0; // Two rapid crisp 360 twists (4 shimmering 180 flips!)
         var cosT = Math.cos(twist);
+        var sinT = Math.sin(twist);
 
-        pose.hipY = -30.5;
-        pose.torsoLean = -0.12;
-        // Off-axis backward flip angle
-        pose.bodyRot = -0.32 - _bbEaseInOutQuad(c1) * (_bbTAU - 0.50);
+        pose.viewMode = 'cork_twist';
+        pose.hipY = -31.0;
+        pose.torsoLean = -0.04; // Straight locked aerodynamic torpedo body!
+        // Off-axis diagonal backward layout flip
+        pose.bodyRot = -0.35 - _bbEaseInOutQuad(c1) * (_bbTAU - 0.55);
         pose.yaw = twist;
-        // Helical foreshortening: torso breathes smoothly between profile & front/back as it corkscrews!
-        pose.torsoWidthScale = 0.72 + 0.58 * Math.abs(sinT);
-        pose.headLookCamera = Math.abs(sinT);
-        pose.headPitch = -0.18;
+        pose.backView = cosT < 0;
+        // Dramatic 2.5D front-to-back scaleX body-twist shimmer!
+        pose.twistScaleX = (cosT >= 0 ? 1 : -1) * (0.26 + 0.74 * Math.abs(cosT));
+        // Blazing golden-cyan glint flash on every 180° edge-on half-twist!
+        pose.twistGlint = _bbClamp(1 - Math.abs(cosT) / 0.30, 0, 1);
+        pose.torsoWidthScale = 1.05;
+        pose.headLookCamera = cosT >= 0 ? 1 : 0;
+        pose.headPitch = -0.06;
 
-        // Aerodynamic crossed corkscrew legs oscillating with twist
-        var legSep = sinT * 6.5;
-        pose.footNearX = legSep + 2.5;
-        pose.footNearY = -6.0 - wrap * 5.0;
-        pose.footFarX = -legSep - 2.5;
-        pose.footFarY = -2.5 - wrap * 6.5;
-
-        // Tight wrapped trickster arms across chest (wrapping with cos/sin of twist!)
-        pose.handNearX = cosT * 8.5 + 3.0;
-        pose.handNearY = -36.5 + sinT * 3.0;
-        pose.handFarX = -cosT * 8.5 - 3.0;
-        pose.handFarY = -39.5 - sinT * 3.0;
+        // Long extended ankles crossed slightly for anchor math
+        pose.footNearX = sinT * 3.5 + 1.5;
+        pose.footNearY = 3.0;
+        pose.footFarX = -sinT * 3.5 - 1.5;
+        pose.footFarY = 1.5;
+        pose.handNearX = -2.5;
+        pose.handNearY = -36.5;
+        pose.handFarX = 2.5;
+        pose.handFarY = -39.0;
 
         pose.auraType = 'cork';
-        pose.auraIntensity = 0.65 + 0.35 * wrap;
-        pose.coattailFlare = 1.2;
-        pose.hoodFlutter = 1.1;
+        pose.auraIntensity = 0.78 + 0.22 * wrap;
+        pose.coattailFlare = 1.35;
+        pose.hoodFlutter = 1.2;
       } else {
-        // Dominant untwist & wide-stance landing!
-        var c2 = _bbSmooth((p - 0.86) / 0.14);
+        // Crisp untwist into dominant wide-stance landing!
+        var c2 = _bbSmooth((p - 0.88) / 0.12);
+        pose.viewMode = 'profile';
         pose.hipY = _bbLerp(-29, -24, c2);
-        pose.torsoLean = _bbLerp(0, 0.25, c2);
-        pose.bodyRot = _bbLerp(-_bbTAU + 0.18, -_bbTAU, c2);
-        pose.yaw = _bbLerp(0.55, 0, c2);
-        pose.footNearX = _bbLerp(6, 11.5, c2);
-        pose.footNearY = _bbLerp(-7, 0, c2);
-        pose.footFarX = _bbLerp(-6, -10.5, c2);
-        pose.footFarY = _bbLerp(-5, 0, c2);
-        pose.handNearX = _bbLerp(10, 17, c2);
+        pose.torsoLean = _bbLerp(-0.04, 0.26, c2);
+        pose.bodyRot = _bbLerp(-_bbTAU + 0.20, -_bbTAU, c2);
+        pose.yaw = 0;
+        pose.footNearX = _bbLerp(4, 11.5, c2);
+        pose.footNearY = _bbLerp(-4, 0, c2);
+        pose.footFarX = _bbLerp(-4, -10.5, c2);
+        pose.footFarY = _bbLerp(-3, 0, c2);
+        pose.handNearX = _bbLerp(8, 17, c2);
         pose.handNearY = _bbLerp(-36, -34, c2);
-        pose.handFarX = _bbLerp(-10, -16, c2);
+        pose.handFarX = _bbLerp(-8, -16, c2);
         pose.handFarY = _bbLerp(-36, -32, c2);
         pose.auraType = 'cork';
-        pose.auraIntensity = (1 - c2) * 0.6;
+        pose.auraIntensity = (1 - c2) * 0.65;
       }
     } else if (state === 'thief') {
-      // 8. THIEF VAULT: Unmistakable LEGS-FIRST slick speed vault!
-      // Both legs shoot cleanly forward AHEAD of hips over barrier while trailing arm reaches behind hip & switches hands!
+      // 8. THIEF VAULT: FEET-FIRST RECLINED -40° HURDLE SLIDE (literally the exact opposite of Kong!)
+      // Torso leans sharply BACKWARD (-40°), BOTH legs extended STRAIGHT FORWARD ahead of hips,
+      // ONE trailing arm reaching behind hip to tap the obstacle & switching hands cleanly!
+      pose.viewMode = 'profile';
       pose.pivotX = 0;
-      pose.pivotY = -28;
+      pose.pivotY = -27;
       var glide = Math.sin(_bbClamp(p, 0, 1) * _bbPI);
 
-      // Torso leans sleekly BACKWARD (-22 deg) so legs shoot well AHEAD of the hips!
-      pose.hipX = _bbLerp(-3, 3, _bbSmooth(p));
-      pose.hipY = -25.5 - glide * 7.5;
-      pose.torsoLean = _bbLerp(0.28, -0.44, glide); // Classic laid-back thief vault posture!
-      pose.headPitch = 0.22 * glide; // Eyes locked ahead down the track!
+      // Sharp -41 deg reclined seated hurdle posture!
+      pose.hipX = _bbLerp(-2, 4, _bbSmooth(p));
+      pose.hipY = -23.5 - glide * 5.0; // Stays razor-low skimming flat over the stone!
+      pose.torsoLean = _bbLerp(0.16, -0.72, glide); // -41 deg reclined backward!
+      pose.bodyRot = -0.10 * glide;
+      pose.headPitch = 0.48 * glide; // Chin tucked forward eyes locked down the track!
 
-      // BOTH LEGS SHOOT FORWARD AHEAD OF HIPS!
-      // Lead leg extended cleanly forward horizontally; trail leg hurdles smoothly right behind it
-      var leadExt = Math.sin(_bbClamp(p / 0.85, 0, 1) * _bbPI);
-      pose.footNearX = _bbLerp(8, 25.5, leadExt);
-      pose.footNearY = _bbLerp(-2, -16.5, leadExt);
-      pose.footFarX = _bbLerp(-5, 19.0, glide);
-      pose.footFarY = _bbLerp(-1, -11.5, glide);
+      // BOTH LEGS EXTENDED STRAIGHT FORWARD AHEAD OF BODY!
+      var leadExt = Math.sin(_bbClamp(p / 0.88, 0, 1) * _bbPI);
+      pose.footNearX = _bbLerp(10, 30.0, leadExt);
+      pose.footNearY = _bbLerp(-2, -18.5, leadExt);
+      pose.footFarX = _bbLerp(2, 25.0, glide);
+      pose.footFarY = _bbLerp(-1, -14.0, glide);
 
-      // SMOOTH HAND-SWITCH behind the hip!
-      // Phase A (0.08..0.46): Far hand plants behind hip while near arm balances forward
-      // Phase B (0.38..0.76): Near hand reaches behind hip to push off while far arm swings forward!
-      var hand1 = p < 0.48 ? Math.sin(_bbClamp((p - 0.05) / 0.43, 0, 1) * _bbPI) : 0;
-      var hand2 = p > 0.34 && p < 0.82 ? Math.sin(_bbClamp((p - 0.34) / 0.48, 0, 1) * _bbPI) : 0;
+      // ONE TRAILING ARM TAPPING BEHIND HIP & CLEANLY SWITCHING HANDS!
+      // Phase A (0.04..0.46): Far hand taps behind hip while near arm lifts high ahead for balance
+      // Phase B (0.38..0.84): Near hand drops behind hip to push off while far arm sweeps forward!
+      var hand1 = p < 0.48 ? Math.sin(_bbClamp((p - 0.04) / 0.44, 0, 1) * _bbPI) : 0;
+      var hand2 = p > 0.36 && p < 0.86 ? Math.sin(_bbClamp((p - 0.36) / 0.50, 0, 1) * _bbPI) : 0;
 
-      pose.handFarX = _bbLerp(-10, -14.5, hand1) + (p > 0.48 ? (p - 0.48) * 38 : 0);
-      pose.handFarY = _bbLerp(-30, -8.5, hand1);
-      pose.handNearX = _bbLerp(15, -13.5, hand2);
-      pose.handNearY = _bbLerp(-38, -8.5, hand2);
+      pose.handFarX = _bbLerp(-10, -17.5, hand1) + (p > 0.46 ? Math.min(1, (p - 0.46) / 0.35) * 32 : 0);
+      pose.handFarY = _bbLerp(-32, -4.5, hand1) - (p > 0.46 ? Math.min(1, (p - 0.46) / 0.35) * 10 : 0);
+      pose.handNearX = _bbLerp(17, -16.5, hand2);
+      pose.handNearY = _bbLerp(-44, -4.5, hand2);
 
-      pose.bracerGlintFar = hand1 * 0.95;
-      pose.bracerGlintNear = hand2 * 0.95;
+      pose.bracerGlintFar = hand1 * 1.0;
+      pose.bracerGlintNear = hand2 * 1.0;
 
-      // Lock planting hand onto world vaultAnchor when present!
-      if (player.vaultAnchor && p >= 0.06 && p <= 0.72) {
+      // Lock active trailing hand onto world vaultAnchor behind hip!
+      if (player.vaultAnchor && p >= 0.05 && p <= 0.76) {
         var tAnchor = _bbWorldToLocal(
           player.vaultAnchor.x,
           player.vaultAnchor.y,
@@ -1394,8 +1410,8 @@
           pose.pivotY,
           pose.bodyRot
         );
-        var tx = _bbClamp(tAnchor.x, -22, 8);
-        var ty = _bbClamp(tAnchor.y, -24, 4);
+        var tx = _bbClamp(tAnchor.x, -24, 4);
+        var ty = _bbClamp(tAnchor.y, -22, 6);
         if (hand1 > 0.05) {
           pose.handFarX = _bbLerp(pose.handFarX, tx, hand1 * 0.85);
           pose.handFarY = _bbLerp(pose.handFarY, ty, hand1 * 0.85);
@@ -1407,7 +1423,7 @@
       }
       pose.auraType = player.perfectVault ? 'vault' : null;
       pose.auraIntensity = player.perfectVault ? 0.85 * glide : 0;
-      pose.coattailFlare = 0.85;
+      pose.coattailFlare = 1.0;
     }
 
     // Compute shoulder, head & tail root from hip + torsoLean
@@ -2390,10 +2406,591 @@
     ctx.restore();
   }
 
+  // ---------------------------------------------------------------------------
+  // Dedicated 2.5D Camera-Facing & Back-Facing Pose Renderers (Sideflip, Cork, Reverse)
+  // ---------------------------------------------------------------------------
+
   /**
-   * Draws signature on-character Animus energy auras for Cork, Viewpoint Sync,
-   * and Perfect Vaults! pass = 'behind' | 'front' keeps the baboon hood/silhouette
-   * crisp and foregrounded during Corkscrew spins.
+   * Symmetrical FRONT-FACING pointed Assassin hood with BOTH glowing eyes,
+   * foreshortened baboon muzzle & cheek tufts staring straight at the camera.
+   */
+  function _bbDrawFrontFacingHead(ctx, hx, hy, pal, time, eagleVision) {
+    ctx.save();
+    ctx.translate(hx, hy);
+
+    // 1. Symmetrical Pointed Ivory Hood Outer Shell
+    ctx.beginPath();
+    ctx.moveTo(0, -14.2); // Sharp crown peak
+    ctx.quadraticCurveTo(9.8, -10.2, 11.4, 2.2);
+    ctx.quadraticCurveTo(9.2, 6.2, 5.4, 6.4);
+    ctx.lineTo(-5.4, 6.4);
+    ctx.quadraticCurveTo(-9.2, 6.2, -11.4, 2.2);
+    ctx.quadraticCurveTo(-9.8, -10.2, 0, -14.2);
+    ctx.closePath();
+    var hGrad = ctx.createLinearGradient(-10, -14, 10, 6);
+    hGrad.addColorStop(0, pal.ivoryBright);
+    hGrad.addColorStop(0.55, pal.ivoryMid);
+    hGrad.addColorStop(1, pal.ivoryShadow);
+    ctx.fillStyle = hGrad;
+    ctx.fill();
+
+    // 2. Deep Crimson Inner Hood Cavity (symmetrical V-frame!)
+    ctx.beginPath();
+    ctx.moveTo(0, -7.8);
+    ctx.quadraticCurveTo(7.4, -5.8, 7.6, 2.2);
+    ctx.quadraticCurveTo(4.2, 6.2, 0, 6.4);
+    ctx.quadraticCurveTo(-4.2, 6.2, -7.6, 2.2);
+    ctx.quadraticCurveTo(-7.4, -5.8, 0, -7.8);
+    ctx.closePath();
+    ctx.fillStyle = pal.crimsonDark;
+    ctx.fill();
+
+    // 3. Symmetrical Baboon Cheek Hair Tufts flaring left & right
+    ctx.fillStyle = pal.furLight;
+    ctx.beginPath();
+    ctx.moveTo(-4.8, -1.0);
+    ctx.lineTo(-8.2, 2.2);
+    ctx.lineTo(-5.6, 4.8);
+    ctx.lineTo(0, 5.6);
+    ctx.lineTo(5.6, 4.8);
+    ctx.lineTo(8.2, 2.2);
+    ctx.lineTo(4.8, -1.0);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. Foreshortened Symmetrical Baboon Snout / Muzzle
+    ctx.fillStyle = pal.muzzleBase;
+    ctx.beginPath();
+    ctx.moveTo(-3.4, -0.5);
+    ctx.lineTo(3.4, -0.5);
+    ctx.quadraticCurveTo(4.6, 3.2, 2.4, 5.2);
+    ctx.lineTo(-2.4, 5.2);
+    ctx.quadraticCurveTo(-4.6, 3.2, -3.4, -0.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Dark nose bridge & twin symmetrical nostrils
+    ctx.fillStyle = pal.noseBridge;
+    ctx.beginPath();
+    ctx.moveTo(-1.8, -0.4);
+    ctx.lineTo(1.8, -0.4);
+    ctx.lineTo(1.2, 2.6);
+    ctx.lineTo(-1.2, 2.6);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    _bbArc(ctx, -1.3, 2.9, 0.75, 0, _bbTAU);
+    _bbArc(ctx, 1.3, 2.9, 0.75, 0, _bbTAU);
+    ctx.fill();
+
+    // 5. BOTH GLOWING EYES STARING STRAIGHT AT CAMERA!
+    var eyeGlowCol = eagleVision > 0.25 ? _bbPAL.evCyan : '#ffcf48';
+    for (var side = -1; side <= 1; side += 2) {
+      var ex = side * 3.5;
+      var ey = -2.0;
+
+      // Soft luminous glow behind each eye so BOTH eyes read unmistakably at game scale
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = eagleVision > 0.25 ? 'rgba(88, 248, 255, 0.55)' : 'rgba(255, 212, 82, 0.45)';
+      ctx.beginPath();
+      _bbArc(ctx, ex, ey, 3.0, 0, _bbTAU);
+      ctx.fill();
+      ctx.restore();
+
+      // Fierce almond predator eye
+      ctx.fillStyle = eyeGlowCol;
+      ctx.beginPath();
+      ctx.moveTo(ex - side * 2.2, ey - 0.5);
+      ctx.quadraticCurveTo(ex, ey - 1.8, ex + side * 2.0, ey + 0.1);
+      ctx.quadraticCurveTo(ex, ey + 1.3, ex - side * 2.2, ey - 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp pupil glint
+      ctx.fillStyle = eagleVision > 0.5 ? '#ffffff' : _bbPAL.eyePupil;
+      ctx.beginPath();
+      _bbArc(ctx, ex, ey - 0.1, 0.72, 0, _bbTAU);
+      ctx.fill();
+    }
+
+    // 6. Iconic Symmetrical Pointed EAGLE-BEAK Hood Brow dipping between the two eyes!
+    ctx.beginPath();
+    ctx.moveTo(-10.8, 1.8);
+    ctx.quadraticCurveTo(-9.2, -9.8, 0, -14.0);
+    ctx.quadraticCurveTo(9.2, -9.8, 10.8, 1.8);
+    ctx.quadraticCurveTo(6.4, -5.0, 0, -2.6); // Sharp central Eagle-Beak point right between BOTH eyes!
+    ctx.quadraticCurveTo(-6.4, -5.0, -10.8, 1.8);
+    ctx.closePath();
+    ctx.fillStyle = pal.ivoryBright;
+    ctx.fill();
+
+    // Sunlit rim highlight around crown
+    ctx.beginPath();
+    ctx.moveTo(-10.8, 1.4);
+    ctx.quadraticCurveTo(-9.2, -9.8, 0, -14.0);
+    ctx.quadraticCurveTo(9.2, -9.8, 10.8, 1.4);
+    ctx.strokeStyle = pal.rimColor;
+    ctx.lineWidth = 1.65;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Fine Gold-Filigree + Crimson V-edge framing the Eagle Beak!
+    ctx.beginPath();
+    ctx.moveTo(-9.4, 1.8);
+    ctx.quadraticCurveTo(-5.6, -4.8, 0, -2.6);
+    ctx.quadraticCurveTo(5.6, -4.8, 9.4, 1.8);
+    ctx.strokeStyle = pal.goldBright;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-7.6, 1.2);
+    ctx.quadraticCurveTo(-4.6, -4.0, 0, -1.9);
+    ctx.quadraticCurveTo(4.6, -4.0, 7.6, 1.2);
+    ctx.strokeStyle = pal.crimsonBright;
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  /**
+   * 180° BACK-TO-CAMERA Pointed Assassin Hood (zero face/snout visible;
+   * sculpted ivory hood back, central gold back-seam & crimson inner collar).
+   */
+  function _bbDrawBackFacingHead(ctx, hx, hy, pal, time, eagleVision) {
+    ctx.save();
+    ctx.translate(hx, hy);
+    var wave = Math.sin(time * 11) * 1.4;
+
+    // Crimson inner collar rim peeking at neck base
+    ctx.beginPath();
+    ctx.moveTo(-9.5, 4.8);
+    ctx.quadraticCurveTo(0, 8.2, 9.5, 4.8);
+    ctx.lineTo(7.5, 1.2);
+    ctx.lineTo(-7.5, 1.2);
+    ctx.closePath();
+    ctx.fillStyle = pal.crimsonBright;
+    ctx.fill();
+
+    // Full Back of Pointed Ivory Assassin Hood
+    ctx.beginPath();
+    ctx.moveTo(0 + wave * 0.4, -14.4);
+    ctx.quadraticCurveTo(10.5, -9.5, 11.2, 3.8);
+    ctx.quadraticCurveTo(0, 7.2, -11.2, 3.8);
+    ctx.quadraticCurveTo(-10.5, -9.5, 0 + wave * 0.4, -14.4);
+    ctx.closePath();
+    var bGrad = ctx.createLinearGradient(-10, -14, 10, 6);
+    bGrad.addColorStop(0, pal.ivoryBright);
+    bGrad.addColorStop(0.5, pal.ivoryMid);
+    bGrad.addColorStop(1, pal.ivoryShadow);
+    ctx.fillStyle = bGrad;
+    ctx.fill();
+
+    // Sculpted shadow fold on right side of hood back
+    ctx.beginPath();
+    ctx.moveTo(0 + wave * 0.4, -14.0);
+    ctx.quadraticCurveTo(4.5, -4.0, 3.2, 5.8);
+    ctx.quadraticCurveTo(8.5, 5.2, 10.8, 3.6);
+    ctx.quadraticCurveTo(10.0, -9.0, 0 + wave * 0.4, -14.0);
+    ctx.closePath();
+    ctx.fillStyle = pal.ivoryShadow;
+    ctx.fill();
+
+    // Central vertical Gold-Filigree back seam running down hood spine
+    ctx.beginPath();
+    ctx.moveTo(0 + wave * 0.4, -13.8);
+    ctx.quadraticCurveTo(wave * 0.2, -4.0, 0, 6.0);
+    ctx.strokeStyle = pal.goldMid;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    // Sunlit outer rim
+    ctx.beginPath();
+    ctx.moveTo(-10.8, 3.4);
+    ctx.quadraticCurveTo(-10.0, -9.2, 0 + wave * 0.4, -14.2);
+    ctx.quadraticCurveTo(10.0, -9.2, 10.8, 3.4);
+    ctx.strokeStyle = pal.rimColor;
+    ctx.lineWidth = 1.65;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  /**
+   * SIDEFLIP: 100% FRONT-FACING TOWARD CAMERA!
+   * Symmetrical pointed hood + BOTH glowing eyes + WIDE FLARING CAPE WINGS left & right +
+   * sideways-tucked knees rolling cleanly in the screen plane!
+   */
+  function _bbDrawSideflipFrontFacing(ctx, pose, pal, time, eagleVision) {
+    var wf = _bbClamp(pose.wingFlare || 1, 0.25, 1);
+    var flutter = Math.sin(time * 16) * 2.4;
+    var wingW = 14 + wf * 14.5;
+
+    // 1. WIDE FLARING SYMMETRICAL CAPE WINGS (billowing out LEFT & RIGHT!)
+    for (var s = -1; s <= 1; s += 2) {
+      // Deep crimson inner lining wing
+      ctx.beginPath();
+      ctx.moveTo(s * 6.5, -43);
+      ctx.quadraticCurveTo(s * (wingW + 3), -41 + flutter * s, s * (wingW + 1), -21 + flutter * 0.6);
+      ctx.quadraticCurveTo(s * (wingW * 0.55), -17, s * 6.0, -22);
+      ctx.closePath();
+      ctx.fillStyle = pal.crimsonMid;
+      ctx.fill();
+
+      // Bright ivory outer cape wing sweeping symmetrically outward
+      ctx.beginPath();
+      ctx.moveTo(s * 6.0, -44);
+      ctx.quadraticCurveTo(s * (wingW + 4.5), -45 - flutter * 0.5, s * (wingW + 2.5), -26 + flutter * 0.4);
+      ctx.quadraticCurveTo(s * (wingW * 0.68), -22, s * 6.2, -25);
+      ctx.closePath();
+      ctx.fillStyle = s < 0 ? pal.ivoryBright : pal.ivoryMid;
+      ctx.fill();
+
+      // Gold filigree edge along each flaring wing
+      ctx.beginPath();
+      ctx.moveTo(s * 6.2, -44);
+      ctx.quadraticCurveTo(s * (wingW + 4.5), -45 - flutter * 0.5, s * (wingW + 2.5), -26 + flutter * 0.4);
+      ctx.strokeStyle = pal.goldBright;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    }
+
+    // 2. Symmetrical Broad Front Assassin Chest Tunic
+    ctx.beginPath();
+    ctx.moveTo(-9.5, -43.5);
+    ctx.lineTo(9.5, -43.5);
+    ctx.lineTo(7.2, -23.5);
+    ctx.lineTo(-7.2, -23.5);
+    ctx.closePath();
+    var cGrad = ctx.createLinearGradient(-9, -43, 9, -23);
+    cGrad.addColorStop(0, pal.ivoryBright);
+    cGrad.addColorStop(0.55, pal.ivoryMid);
+    cGrad.addColorStop(1, pal.ivoryShadow);
+    ctx.fillStyle = cGrad;
+    ctx.fill();
+
+    // Centered Crimson V-Lapel & X-crossed Leather Bandoliers
+    ctx.strokeStyle = pal.crimsonBright;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-5.8, -43.0);
+    ctx.lineTo(0, -27.0);
+    ctx.lineTo(5.8, -43.0);
+    ctx.stroke();
+
+    ctx.strokeStyle = pal.leatherDark;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-7.8, -42.5);
+    ctx.lineTo(6.2, -25.0);
+    ctx.moveTo(7.8, -42.5);
+    ctx.lineTo(-6.2, -25.0);
+    ctx.stroke();
+
+    // Symmetrical Crimson Waist Sash + Centered Brass Assassin A-Crest Buckle
+    ctx.fillStyle = pal.crimsonBright;
+    ctx.fillRect(-7.8, -26.8, 15.6, 4.4);
+    ctx.fillStyle = pal.goldBright;
+    ctx.beginPath();
+    ctx.moveTo(0, -28.0);
+    ctx.lineTo(3.6, -24.5);
+    ctx.lineTo(0, -21.8);
+    ctx.lineTo(-3.6, -24.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Fluffy Symmetrical Baboon Shoulder Mane Ruff
+    ctx.fillStyle = pal.maneDark;
+    ctx.beginPath();
+    ctx.ellipse(0, -43.5, 12.2, 4.6, 0, 0, _bbTAU);
+    ctx.fill();
+    ctx.fillStyle = pal.maneMid;
+    ctx.beginPath();
+    ctx.ellipse(0, -43.8, 9.6, 3.4, 0, 0, _bbTAU);
+    ctx.fill();
+
+    // 4. BOTH KNEES PULLED SYMMETRICALLY SIDEWAYS (flanking left & right of belly!)
+    for (var ls = -1; ls <= 1; ls += 2) {
+      var hx = ls * 4.2;
+      var hy = -23.0;
+      var kx = ls * (12.8 + wf * 2.2);
+      var ky = -20.5;
+      var fx = ls * 4.8;
+      var fy = -14.2;
+      // Muscular thigh out to side
+      _bbDrawTaperedSegment(ctx, hx, hy, kx, ky, 4.4, 3.4, pal.furMid, pal.furLight, pal.furDark);
+      // Leather knee cap
+      ctx.beginPath();
+      _bbArc(ctx, kx, ky, 3.2, 0, _bbTAU);
+      ctx.fillStyle = pal.leatherMid;
+      ctx.fill();
+      // Wrapped leather shin folding inward across belly
+      _bbDrawTaperedSegment(ctx, kx, ky, fx, fy, 3.2, 2.3, pal.leatherMid, pal.leatherLight, pal.leatherDark);
+      // Grasping monkey foot
+      ctx.fillStyle = pal.handSkin;
+      ctx.beginPath();
+      _bbArc(ctx, fx, fy, 2.5, 0, _bbTAU);
+      ctx.fill();
+    }
+
+    // 5. BOTH ARMS WRAPPED SYMMETRICALLY AROUND THE SIDEWAYS KNEES!
+    for (var as = -1; as <= 1; as += 2) {
+      var sx = as * 9.2;
+      var sy = -41.5;
+      var ex = as * (14.5 + wf * 2.5);
+      var ey = -31.5;
+      var hnx = as * 10.2;
+      var hny = -21.5;
+      _bbDrawTaperedSegment(ctx, sx, sy, ex, ey, 3.7, 2.9, pal.ivoryMid, pal.ivoryBright, pal.ivoryShadow);
+      _bbDrawTaperedSegment(ctx, ex, ey, hnx, hny, 3.0, 2.4, pal.leatherMid, pal.leatherLight, pal.leatherDark);
+      // Gold bracer cuff
+      ctx.strokeStyle = pal.goldBright;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(hnx - as * 1.5, hny - 2.2);
+      ctx.lineTo(hnx + as * 1.5, hny + 0.8);
+      ctx.stroke();
+      // Monkey hand gripping knee
+      ctx.fillStyle = pal.handSkin;
+      ctx.beginPath();
+      _bbArc(ctx, hnx, hny, 2.4, 0, _bbTAU);
+      ctx.fill();
+    }
+
+    // 6. FRONT-FACING SYMMETRICAL HOOD & BOTH GLOWING EYES!
+    _bbDrawFrontFacingHead(ctx, 0, -49.5, pal, time, eagleVision);
+  }
+
+  /**
+   * CORK: DIAGONAL LONG FULLY-EXTENDED TWISTING LAYOUT!
+   * Arms crossed tightly over chest, long straight locked legs, rapid 2.5D scaleX twist
+   * shimmer alternating bright ivory front chest & swirling crimson back cape + 180° glint!
+   */
+  function _bbDrawCorkTwistingLayout(ctx, pose, pal, time, eagleVision) {
+    var scaleX = pose.twistScaleX || 1;
+    var isBack = !!pose.backView;
+    var glint = _bbClamp(pose.twistGlint || 0, 0, 1);
+
+    ctx.save();
+    ctx.translate(0, -31);
+    ctx.scale(scaleX, 1);
+
+    // 1. LONG FULLY-EXTENDED STRAIGHT LEGS (aerodynamic torpedo — ZERO tuck!)
+    for (var ls = -1; ls <= 1; ls += 2) {
+      var hipX = ls * 3.4;
+      var kneeX = ls * 2.6;
+      var footX = ls * 1.8;
+      // Long straight muscular thigh
+      _bbDrawTaperedSegment(ctx, hipX, 3.5, kneeX, 17.5, 4.3, 3.2, isBack ? pal.furDark : pal.furMid, pal.furLight, pal.furDark);
+      // Leather knee guard
+      ctx.beginPath();
+      _bbArc(ctx, kneeX, 17.5, 2.9, 0, _bbTAU);
+      ctx.fillStyle = pal.leatherMid;
+      ctx.fill();
+      // Long straight wrapped shin all the way to pointed foot!
+      _bbDrawTaperedSegment(ctx, kneeX, 17.5, footX, 31.5, 3.1, 2.1, pal.leatherMid, pal.leatherLight, pal.leatherDark);
+      // Pointed outstretched primate foot
+      ctx.fillStyle = pal.handSkin;
+      ctx.beginPath();
+      ctx.ellipse(footX, 33.8, 2.4, 4.0, 0, 0, _bbTAU);
+      ctx.fill();
+    }
+
+    if (isBack) {
+      // BACK HALF OF 180° TWIST: DEEP CRIMSON-LINED SWIRLING BACK CAPE + HOOD BACK!
+      var swirl = Math.sin(time * 22) * 3.5;
+      // Swirling bright crimson cape interior
+      ctx.beginPath();
+      ctx.moveTo(-9.5, -13);
+      ctx.quadraticCurveTo(-15.5 + swirl, 4, -10.5 + swirl, 20);
+      ctx.lineTo(10.5 + swirl, 18);
+      ctx.quadraticCurveTo(15.5 + swirl, 2, 9.5, -13);
+      ctx.closePath();
+      ctx.fillStyle = pal.crimsonBright;
+      ctx.fill();
+
+      // Flowing ivory cape back panel with gold trim
+      ctx.beginPath();
+      ctx.moveTo(-8.5, -13.5);
+      ctx.quadraticCurveTo(-11.0 + swirl * 0.6, 2, -7.2 + swirl * 0.7, 16.5);
+      ctx.lineTo(7.2 + swirl * 0.7, 15.5);
+      ctx.quadraticCurveTo(11.0 + swirl * 0.6, 1, 8.5, -13.5);
+      ctx.closePath();
+      var bkGrad = ctx.createLinearGradient(-8, -13, 8, 16);
+      bkGrad.addColorStop(0, pal.ivoryBright);
+      bkGrad.addColorStop(0.55, pal.ivoryMid);
+      bkGrad.addColorStop(1, pal.crimsonMid);
+      ctx.fillStyle = bkGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = pal.goldBright;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // Shoulder mane across upper back
+      ctx.fillStyle = pal.maneDark;
+      ctx.beginPath();
+      ctx.ellipse(0, -13.5, 10.5, 4.2, 0, 0, _bbTAU);
+      ctx.fill();
+
+      // Back-facing pointed hood
+      _bbDrawBackFacingHead(ctx, 0, -21.0, pal, time, eagleVision);
+    } else {
+      // FRONT HALF OF 180° TWIST: BRIGHT IVORY CHEST + ARMS CROSSED TIGHTLY OVER CHEST!
+      ctx.beginPath();
+      ctx.moveTo(-9.0, -13.5);
+      ctx.lineTo(9.0, -13.5);
+      ctx.lineTo(6.5, 5.5);
+      ctx.lineTo(-6.5, 5.5);
+      ctx.closePath();
+      var frGrad = ctx.createLinearGradient(-9, -13, 9, 5);
+      frGrad.addColorStop(0, pal.ivoryBright);
+      frGrad.addColorStop(0.6, pal.ivoryMid);
+      frGrad.addColorStop(1, pal.ivoryShadow);
+      ctx.fillStyle = frGrad;
+      ctx.fill();
+
+      // Crimson waist sash + gleaming brass A-Crest buckle
+      ctx.fillStyle = pal.crimsonBright;
+      ctx.fillRect(-7.2, 1.5, 14.4, 4.2);
+      ctx.fillStyle = pal.goldBright;
+      ctx.beginPath();
+      ctx.moveTo(0, 0.2);
+      ctx.lineTo(3.4, 3.6);
+      ctx.lineTo(0, 6.4);
+      ctx.lineTo(-3.4, 3.6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shoulder mane collar
+      ctx.fillStyle = pal.maneMid;
+      ctx.beginPath();
+      ctx.ellipse(0, -13.5, 10.2, 3.8, 0, 0, _bbTAU);
+      ctx.fill();
+
+      // ARMS CROSSED TIGHTLY IN AN X OVER CHEST (aerodynamic trickster wrap!)
+      // Arm 1: left shoulder -> right chest rib
+      _bbDrawTaperedSegment(ctx, -8.8, -11.5, -10.2, -3.5, 3.4, 2.7, pal.ivoryMid, pal.ivoryBright, pal.ivoryShadow);
+      _bbDrawTaperedSegment(ctx, -10.2, -3.5, 6.2, -7.2, 2.9, 2.3, pal.leatherMid, pal.leatherLight, pal.leatherDark);
+      // Arm 2: right shoulder -> left chest rib
+      _bbDrawTaperedSegment(ctx, 8.8, -11.5, 10.2, -3.0, 3.4, 2.7, pal.ivoryBright, pal.ivoryBright, pal.ivoryShadow);
+      _bbDrawTaperedSegment(ctx, 10.2, -3.0, -6.2, -6.5, 2.9, 2.3, pal.leatherMid, pal.goldMid, pal.leatherDark);
+
+      // Gleaming crossed gold bracer bands right on chest X
+      ctx.strokeStyle = pal.goldBright;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-4.5, -6.8);
+      ctx.lineTo(4.5, -6.8);
+      ctx.stroke();
+
+      // Front-facing pointed hood with BOTH glowing eyes!
+      _bbDrawFrontFacingHead(ctx, 0, -21.0, pal, time, eagleVision);
+    }
+
+    ctx.restore();
+
+    // BLAZING 180° HALF-TWIST GOLDEN-CYAN SHIMMER GLINT FLASH!
+    if (glint > 0.08) {
+      ctx.save();
+      ctx.translate(0, -31);
+      ctx.globalCompositeOperation = 'lighter';
+      var gH = 34 + glint * 14;
+      var gW = 4.5 + glint * 7.0;
+      var shGrad = ctx.createLinearGradient(0, -gH, 0, gH);
+      shGrad.addColorStop(0, 'rgba(62, 244, 255, 0)');
+      shGrad.addColorStop(0.35, 'rgba(62, 244, 255, ' + (glint * 0.72).toFixed(3) + ')');
+      shGrad.addColorStop(0.5, 'rgba(255, 242, 168, ' + (glint * 0.95).toFixed(3) + ')');
+      shGrad.addColorStop(0.65, 'rgba(255, 212, 71, ' + (glint * 0.72).toFixed(3) + ')');
+      shGrad.addColorStop(1, 'rgba(255, 212, 71, 0)');
+      ctx.fillStyle = shGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, -gH);
+      ctx.quadraticCurveTo(gW, 0, 0, gH);
+      ctx.quadraticCurveTo(-gW, 0, 0, -gH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /**
+   * REVERSE VAULT: 180° BACK-TO-CAMERA TORSO, FLOWING BACK CAPE & HOOD BACK!
+   * Drawn cleanly over the planted hands and sweeping overhead helicopter legs.
+   */
+  function _bbDrawBackReverseTorsoAndHead(ctx, pose, pal, time, eagleVision) {
+    var hx = pose.hipX;
+    var hy = pose.hipY;
+    var sx = pose.shX;
+    var sy = pose.shY;
+    var swirl = Math.sin(time * 15) * 4.2;
+
+    // 1. Wide Flowing BACK CAPE billowing off shoulders (iconic white outer + vibrant crimson inner!)
+    ctx.save();
+    // Crimson inner cape flare peeking wide along edges
+    ctx.beginPath();
+    ctx.moveTo(sx - 11.5, sy + 1);
+    ctx.quadraticCurveTo(hx - 18.5 + swirl, hy + 8, hx - 12.5 + swirl, hy + 20);
+    ctx.lineTo(hx + 12.5 + swirl, hy + 18);
+    ctx.quadraticCurveTo(hx + 18.5 + swirl, hy + 6, sx + 11.5, sy + 1);
+    ctx.closePath();
+    ctx.fillStyle = pal.crimsonBright;
+    ctx.fill();
+
+    // Flowing ivory Assassin back cape draping full torso
+    ctx.beginPath();
+    ctx.moveTo(sx - 10.5, sy - 1);
+    ctx.quadraticCurveTo(hx - 14.5 + swirl * 0.7, hy + 5, hx - 9.5 + swirl * 0.8, hy + 16);
+    ctx.lineTo(hx + 0.5 + swirl * 0.7, hy + 11); // Iconic Assassin split-V cape tail!
+    ctx.lineTo(hx + 10.5 + swirl * 0.8, hy + 16);
+    ctx.quadraticCurveTo(hx + 14.5 + swirl * 0.7, hy + 4, sx + 10.5, sy - 1);
+    ctx.closePath();
+    var cGrad = ctx.createLinearGradient(sx - 10, sy, hx + 10, hy + 16);
+    cGrad.addColorStop(0, pal.ivoryBright);
+    cGrad.addColorStop(0.6, pal.ivoryMid);
+    cGrad.addColorStop(1, pal.ivoryShadow);
+    ctx.fillStyle = cGrad;
+    ctx.fill();
+
+    // Gold-filigree hem along the flowing back cape!
+    ctx.strokeStyle = pal.goldBright;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(hx - 9.5 + swirl * 0.8, hy + 16);
+    ctx.lineTo(hx + 0.5 + swirl * 0.7, hy + 11);
+    ctx.lineTo(hx + 10.5 + swirl * 0.8, hy + 16);
+    ctx.stroke();
+
+    // Crimson waist sash knot across the back
+    ctx.strokeStyle = pal.crimsonDark;
+    ctx.lineWidth = 3.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(hx - 7.5, hy + 1);
+    ctx.lineTo(hx + 7.5, hy + 1);
+    ctx.stroke();
+
+    // Fluffy dark olive-russet baboon shoulder mane across upper back
+    ctx.fillStyle = pal.maneDark;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 12.0, 4.8, 0, 0, _bbTAU);
+    ctx.fill();
+    ctx.fillStyle = pal.maneMid;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy - 0.5, 9.2, 3.4, 0, 0, _bbTAU);
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Full 180° BACK-TO-CAMERA Pointed Assassin Hood!
+    _bbDrawBackFacingHead(ctx, pose.headX, pose.headY, pal, time, eagleVision);
+  }
+
+  /**
+   * Draws signature on-character Animus energy auras for Cork, Sideflip, Kong,
+   * Reverse, Gainer, Viewpoint Sync, and Perfect Vaults!
    */
   function _bbDrawAura(ctx, px, py, pose, time, eagleVision, pass) {
     if (!pose.auraType || pose.auraIntensity <= 0.04) return;
@@ -2407,59 +3004,132 @@
 
       if (pass === 'behind') {
         // Subtle dark obsidian backing halo so white Assassin hood & body pop razor-sharp against bright VFX helix!
-        var bgR = 26 * _bbVISUAL_SCALE;
+        var bgR = 30 * _bbVISUAL_SCALE;
         var bgGrad = ctx.createRadialGradient(0, 0, bgR * 0.15, 0, 0, bgR);
-        bgGrad.addColorStop(0, 'rgba(8, 12, 22, ' + (0.48 * intensity) + ')');
-        bgGrad.addColorStop(0.65, 'rgba(8, 14, 28, ' + (0.22 * intensity) + ')');
+        bgGrad.addColorStop(0, 'rgba(8, 12, 22, ' + (0.50 * intensity) + ')');
+        bgGrad.addColorStop(0.65, 'rgba(8, 14, 28, ' + (0.24 * intensity) + ')');
         bgGrad.addColorStop(1, 'rgba(8, 14, 28, 0)');
         ctx.fillStyle = bgGrad;
         ctx.beginPath();
         _bbArc(ctx, 0, 0, bgR, 0, _bbTAU);
         ctx.fill();
 
-        // Twin helical glowing rings framing BEHIND the corkscrewing baboon
+        // HUGE twin helical cyan + gold DNA rings framing BEHIND the corkscrewing baboon
         ctx.globalCompositeOperation = 'lighter';
         for (var ring = 0; ring < 2; ring++) {
           var rPhase = twist + ring * _bbPI;
           ctx.save();
           ctx.rotate(pose.bodyRot * 0.5 + (ring === 0 ? 0.35 : -0.35));
           ctx.beginPath();
-          for (var s = 0; s <= 18; s++) {
-            var frac = s / 18;
-            var ang = rPhase + frac * _bbTAU;
-            var hx = Math.cos(ang) * (22 + ring * 4.5) * _bbVISUAL_SCALE;
-            var hy = ((frac - 0.5) * 48 + Math.sin(ang) * 5) * _bbVISUAL_SCALE;
+          for (var s = 0; s <= 20; s++) {
+            var frac = s / 20;
+            var ang = rPhase + frac * _bbTAU * 1.2;
+            var hx = Math.cos(ang) * (26 + ring * 5.5) * _bbVISUAL_SCALE;
+            var hy = ((frac - 0.5) * 56 + Math.sin(ang) * 6) * _bbVISUAL_SCALE;
             if (s === 0) ctx.moveTo(hx, hy);
             else ctx.lineTo(hx, hy);
           }
           ctx.strokeStyle = ring === 0
-            ? 'rgba(76, 247, 255, ' + (0.58 * intensity) + ')'
-            : 'rgba(255, 224, 125, ' + (0.55 * intensity) + ')';
-          ctx.lineWidth = ring === 0 ? 2.4 : 1.9;
+            ? 'rgba(40, 243, 255, ' + (0.72 * intensity) + ')'
+            : 'rgba(255, 212, 71, ' + (0.68 * intensity) + ')';
+          ctx.lineWidth = ring === 0 ? 3.0 : 2.5;
           ctx.lineCap = 'round';
           ctx.stroke();
           ctx.restore();
         }
       } else {
-        // Crisp outer-perimeter Animus Geometric Diamonds (framing outside body silhouette!)
+        // Crisp outer-perimeter Animus Geometric Diamonds framing the twisting rocket!
         ctx.globalCompositeOperation = 'lighter';
-        for (var d = 0; d < 4; d++) {
-          var da = twist * 1.4 + d * (_bbTAU / 4);
-          var dr = (28 + Math.sin(time * 14 + d) * 4) * _bbVISUAL_SCALE;
+        for (var d = 0; d < 6; d++) {
+          var da = twist * 1.5 + d * (_bbTAU / 6);
+          var dr = (31 + Math.sin(time * 16 + d) * 4.5) * _bbVISUAL_SCALE;
           var dx = Math.cos(da) * dr;
           var dy = Math.sin(da) * dr * 0.72;
           ctx.fillStyle = d % 2 === 0
-            ? 'rgba(76, 247, 255, ' + (0.85 * intensity) + ')'
-            : 'rgba(255, 232, 145, ' + (0.85 * intensity) + ')';
+            ? 'rgba(40, 243, 255, ' + (0.90 * intensity) + ')'
+            : 'rgba(255, 224, 96, ' + (0.90 * intensity) + ')';
           ctx.beginPath();
-          ctx.moveTo(dx, dy - 3.6);
-          ctx.lineTo(dx + 2.6, dy);
-          ctx.lineTo(dx, dy + 3.6);
-          ctx.lineTo(dx - 2.6, dy);
+          ctx.moveTo(dx, dy - 4.2);
+          ctx.lineTo(dx + 3.0, dy);
+          ctx.lineTo(dx, dy + 4.2);
+          ctx.lineTo(dx - 3.0, dy);
           ctx.closePath();
           ctx.fill();
         }
       }
+    } else if (pose.auraType === 'sideflip') {
+      // TWIN OPPOSING CROSS-VORTEX WIND RINGS around the front-facing rolling Sideflip!
+      ctx.globalCompositeOperation = 'lighter';
+      var spinA = pose.bodyRot * 1.4;
+      var rx = 28 * _bbVISUAL_SCALE;
+      var ry = 11 * _bbVISUAL_SCALE;
+      if (pass === 'behind') {
+        ctx.save();
+        ctx.rotate(0.55 + spinA * 0.25);
+        ctx.strokeStyle = 'rgba(60, 242, 216, ' + (0.68 * intensity) + ')';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, _bbTAU);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.rotate(-0.55 - spinA * 0.25);
+        ctx.strokeStyle = 'rgba(255, 224, 112, ' + (0.66 * intensity) + ')';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.94, ry * 0.9, 0, 0.2, _bbPI * 1.35);
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (pose.auraType === 'kong' && pass === 'behind') {
+      // Emerald-Gold Superman catapult launch halo!
+      ctx.globalCompositeOperation = 'lighter';
+      var kr = (24 + intensity * 8) * _bbVISUAL_SCALE;
+      ctx.strokeStyle = 'rgba(30, 240, 138, ' + (0.58 * intensity) + ')';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      _bbArc(ctx, 0, -2, kr, -_bbPI * 0.78, _bbPI * 0.12);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 216, 77, ' + (0.52 * intensity) + ')';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      _bbArc(ctx, 0, -2, kr * 0.78, -_bbPI * 0.65, _bbPI * 0.2);
+      ctx.stroke();
+    } else if (pose.auraType === 'reverse' && pass === 'behind') {
+      // Swirling Crimson-Amber Vertical Pirouette Ribbon Halo!
+      ctx.globalCompositeOperation = 'lighter';
+      var rvR = 26 * _bbVISUAL_SCALE;
+      ctx.save();
+      ctx.rotate(time * 8);
+      ctx.strokeStyle = 'rgba(232, 41, 72, ' + (0.68 * intensity) + ')';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rvR, rvR * 0.42, 0.25, 0, _bbPI * 1.55);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 170, 51, ' + (0.62 * intensity) + ')';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(0, -8, rvR * 0.85, rvR * 0.36, -0.35, _bbPI * 0.3, _bbPI * 1.8);
+      ctx.stroke();
+      ctx.restore();
+    } else if (pose.auraType === 'gainer' && pass === 'behind') {
+      // Wide Fiery Crimson-Gold Crescent Plume behind the arched Moon-Kick!
+      ctx.globalCompositeOperation = 'lighter';
+      var gr = (30 + intensity * 7) * _bbVISUAL_SCALE;
+      ctx.save();
+      ctx.rotate(pose.bodyRot * 0.65);
+      ctx.strokeStyle = 'rgba(255, 42, 60, ' + (0.64 * intensity) + ')';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      _bbArc(ctx, 0, 0, gr, -_bbPI * 0.85, _bbPI * 0.35);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 208, 66, ' + (0.72 * intensity) + ')';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      _bbArc(ctx, 0, 0, gr * 0.86, -_bbPI * 0.78, _bbPI * 0.28);
+      ctx.stroke();
+      ctx.restore();
     } else if (pose.auraType === 'sync' && pass === 'behind') {
       // Subtle Animus Synchronization / Leap of Faith golden-cyan halo
       ctx.globalCompositeOperation = 'lighter';
@@ -2807,9 +3477,9 @@
     );
 
     // 3. WORLD-SPACE 6-SEGMENT CURVED BABOON TAIL
-    // During Cork/Sideflip/Reverse, when cos(yaw) < 0, tail can gracefully layer in front later
+    // During back-facing Reverse or back-half of Cork twist, layer tail in front of back cape!
     var yawCos = Math.cos(pose.yaw || 0);
-    var swapDepth = yawCos < 0; // True during back-half of 2.5D Cork / Sideflip / Reverse twist!
+    var swapDepth = (yawCos < 0) || !!pose.backView;
     if (!swapDepth) {
       _bbDrawBaboonTail(ctx, this.tail, pal);
     }
@@ -2822,87 +3492,131 @@
     ctx.rotate(pose.bodyRot);
     ctx.translate(-pose.pivotX, -pose.pivotY);
 
-    // Compute analytical 2-bone IK for all 4 limbs
-    var hipSep = Math.sin(pose.yaw || 0) * 3.8;
-    var shSep = Math.sin(pose.yaw || 0) * 5.2;
+    if (pose.viewMode === 'front_sideflip') {
+      // SIDEFLIP: 100% FRONT-FACING TOWARD CAMERA with symmetrical pointed hood, BOTH glowing eyes & flaring cape wings!
+      _bbDrawSideflipFrontFacing(ctx, pose, pal, t, ev);
+    } else if (pose.viewMode === 'cork_twist') {
+      // CORK: LONG FULLY-EXTENDED TWISTING LAYOUT with arms crossed over chest & rapid 2.5D scaleX front/back shimmer!
+      _bbDrawCorkTwistingLayout(ctx, pose, pal, t, ev);
+    } else {
+      // Compute analytical 2-bone IK for all 4 limbs (profile & back_reverse modes)
+      var hipSep = pose.viewMode === 'back_reverse' ? 8.5 : Math.sin(pose.yaw || 0) * 3.8;
+      var shSep = pose.viewMode === 'back_reverse' ? 11.5 : Math.sin(pose.yaw || 0) * 5.2;
 
-    var hipNearX = pose.hipX + hipSep * 0.5;
-    var hipFarX = pose.hipX - hipSep * 0.5;
-    var shNearX = pose.shX + shSep * 0.6;
-    var shFarX = pose.shX - shSep * 0.6;
+      var hipNearX = pose.hipX + hipSep * 0.5;
+      var hipFarX = pose.hipX - hipSep * 0.5;
+      var shNearX = pose.shX + shSep * 0.6;
+      var shFarX = pose.shX - shSep * 0.6;
 
-    _bbSolveIK(
-      hipNearX,
-      pose.hipY,
-      pose.footNearX,
-      pose.footNearY,
-      _bbTHIGH,
-      _bbSHIN,
-      pose.kneeNearBend,
-      this._ikLegNear
-    );
-    _bbSolveIK(
-      hipFarX,
-      pose.hipY,
-      pose.footFarX,
-      pose.footFarY,
-      _bbTHIGH,
-      _bbSHIN,
-      pose.kneeFarBend,
-      this._ikLegFar
-    );
-    _bbSolveIK(
-      shNearX,
-      pose.shY,
-      pose.handNearX,
-      pose.handNearY,
-      _bbUARM,
-      _bbFARM,
-      pose.elbowNearBend,
-      this._ikArmNear
-    );
-    _bbSolveIK(
-      shFarX,
-      pose.shY,
-      pose.handFarX,
-      pose.handFarY,
-      _bbUARM,
-      _bbFARM,
-      pose.elbowFarBend,
-      this._ikArmFar
-    );
+      _bbSolveIK(
+        hipNearX,
+        pose.hipY,
+        pose.footNearX,
+        pose.footNearY,
+        _bbTHIGH,
+        _bbSHIN,
+        pose.kneeNearBend,
+        this._ikLegNear
+      );
+      _bbSolveIK(
+        hipFarX,
+        pose.hipY,
+        pose.footFarX,
+        pose.footFarY,
+        _bbTHIGH,
+        _bbSHIN,
+        pose.kneeFarBend,
+        this._ikLegFar
+      );
+      _bbSolveIK(
+        shNearX,
+        pose.shY,
+        pose.handNearX,
+        pose.handNearY,
+        _bbUARM,
+        _bbFARM,
+        pose.elbowNearBend,
+        this._ikArmNear
+      );
+      _bbSolveIK(
+        shFarX,
+        pose.shY,
+        pose.handFarX,
+        pose.handFarY,
+        _bbUARM,
+        _bbFARM,
+        pose.elbowFarBend,
+        this._ikArmFar
+      );
 
-    // 2.5D Depth-Swapping Layer Order (critical for Cork, Sideflip, Reverse!)
-    var backLegIK = swapDepth ? this._ikLegNear : this._ikLegFar;
-    var frontLegIK = swapDepth ? this._ikLegFar : this._ikLegNear;
-    var backHipX = swapDepth ? hipNearX : hipFarX;
-    var frontHipX = swapDepth ? hipFarX : hipNearX;
+      if (pose.viewMode === 'back_reverse') {
+        // REVERSE VAULT: 180° BACK-TO-CAMERA pirouette showing full flowing back cape & hood back + helicopter leg sweep!
+        _bbDrawArm(ctx, shFarX, pose.shY, this._ikArmFar, pal, true, pose.bracerGlintFar);
+        _bbDrawArm(ctx, shNearX, pose.shY, this._ikArmNear, pal, false, pose.bracerGlintNear);
+        _bbDrawLeg(ctx, hipFarX, pose.hipY, this._ikLegFar, pal, true);
+        _bbDrawLeg(ctx, hipNearX, pose.hipY, this._ikLegNear, pal, false);
+        _bbDrawBackReverseTorsoAndHead(ctx, pose, pal, t, ev);
+      } else {
+        // Standard profile mode (with billowing eagle-wing cape flare for Gainer!)
+        if (player.state === 'gainer' && pose.wingFlare > 0.1) {
+          var gw = pose.wingFlare;
+          var gWave = Math.sin(t * 14) * 3.0;
+          ctx.save();
+          // Dramatic crimson-lined soaring cape billowing beneath the arched Moon-Kick backbend!
+          ctx.beginPath();
+          ctx.moveTo(pose.shX - 2, pose.shY + 2);
+          ctx.quadraticCurveTo(pose.hipX - 24 * gw, pose.hipY + 18 * gw + gWave, pose.hipX - 30 * gw, pose.hipY - 4 + gWave);
+          ctx.quadraticCurveTo(pose.hipX - 10, pose.hipY + 12 * gw, pose.hipX + 8 * gw, pose.hipY + 14 * gw);
+          ctx.closePath();
+          ctx.fillStyle = pal.crimsonBright;
+          ctx.fill();
 
-    var backArmIK = swapDepth ? this._ikArmNear : this._ikArmFar;
-    var frontArmIK = swapDepth ? this._ikArmFar : this._ikArmNear;
-    var backShX = swapDepth ? shNearX : shFarX;
-    var frontShX = swapDepth ? shFarX : shNearX;
-    var backGlint = swapDepth ? pose.bracerGlintNear : pose.bracerGlintFar;
-    var frontGlint = swapDepth ? pose.bracerGlintFar : pose.bracerGlintNear;
+          ctx.beginPath();
+          ctx.moveTo(pose.shX - 1, pose.shY + 1);
+          ctx.quadraticCurveTo(pose.hipX - 21 * gw, pose.hipY + 13 * gw + gWave * 0.7, pose.hipX - 26 * gw, pose.hipY - 7 + gWave * 0.7);
+          ctx.quadraticCurveTo(pose.hipX - 8, pose.hipY + 8 * gw, pose.hipX + 5 * gw, pose.hipY + 9 * gw);
+          ctx.closePath();
+          ctx.fillStyle = pal.ivoryBright;
+          ctx.fill();
+          ctx.strokeStyle = pal.goldBright;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+          ctx.restore();
+        }
 
-    // Layer A: Back Split Coattail
-    _bbDrawTorsoAndTunic(ctx, pose, pal, t, true);
+        // 2.5D Depth-Swapping Layer Order
+        var backLegIK = swapDepth ? this._ikLegNear : this._ikLegFar;
+        var frontLegIK = swapDepth ? this._ikLegFar : this._ikLegNear;
+        var backHipX = swapDepth ? hipNearX : hipFarX;
+        var frontHipX = swapDepth ? hipFarX : hipNearX;
 
-    // Layer B: Far-side Arm & Leg (depth-darkened)
-    _bbDrawArm(ctx, backShX, pose.shY, backArmIK, pal, true, backGlint);
-    _bbDrawLeg(ctx, backHipX, pose.hipY, backLegIK, pal, true);
+        var backArmIK = swapDepth ? this._ikArmNear : this._ikArmFar;
+        var frontArmIK = swapDepth ? this._ikArmFar : this._ikArmNear;
+        var backShX = swapDepth ? shNearX : shFarX;
+        var frontShX = swapDepth ? shFarX : shNearX;
+        var backGlint = swapDepth ? pose.bracerGlintNear : pose.bracerGlintFar;
+        var frontGlint = swapDepth ? pose.bracerGlintFar : pose.bracerGlintNear;
 
-    // Layer C: Torso, Layered Ivory Tunic, Leather Bandolier, Brass Buckle, Shoulder Mane
-    _bbDrawTorsoAndTunic(ctx, pose, pal, t, false);
+        // Layer A: Back Split Coattail
+        _bbDrawTorsoAndTunic(ctx, pose, pal, t, true);
 
-    // Layer D: Expressive Baboon Head & Pointed Eagle-Beak Ivory Hood
-    _bbDrawBaboonHeadAndHood(ctx, pose, pal, t, ev);
+        // Layer B: Far-side Arm & Leg (depth-darkened)
+        _bbDrawArm(ctx, backShX, pose.shY, backArmIK, pal, true, backGlint);
+        _bbDrawLeg(ctx, backHipX, pose.hipY, backLegIK, pal, true);
 
-    // Layer E: Near-side Leg (full lighting, wrapped greave, opposable toe)
-    _bbDrawLeg(ctx, frontHipX, pose.hipY, frontLegIK, pal, false);
+        // Layer C: Torso, Layered Ivory Tunic, Leather Bandolier, Brass Buckle, Shoulder Mane
+        _bbDrawTorsoAndTunic(ctx, pose, pal, t, false);
 
-    // Layer F: Near-side Arm (full lighting, leather bracer + gold plates + vault glint!)
-    _bbDrawArm(ctx, frontShX, pose.shY, frontArmIK, pal, false, frontGlint);
+        // Layer D: Expressive Baboon Head & Pointed Eagle-Beak Ivory Hood
+        _bbDrawBaboonHeadAndHood(ctx, pose, pal, t, ev);
+
+        // Layer E: Near-side Leg (full lighting, wrapped greave, opposable toe)
+        _bbDrawLeg(ctx, frontHipX, pose.hipY, frontLegIK, pal, false);
+
+        // Layer F: Near-side Arm (full lighting, leather bracer + gold plates + vault glint!)
+        _bbDrawArm(ctx, frontShX, pose.shY, frontArmIK, pal, false, frontGlint);
+      }
+    }
 
     ctx.restore();
 

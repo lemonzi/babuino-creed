@@ -106,6 +106,12 @@
       _mnEngine.setInput('jump', false);
       _mnEngine.setInput('vault', false);
     }
+    if (_mnEngine && typeof _mnEngine.setJoystick === 'function') {
+      _mnEngine.setJoystick(0, 0);
+    }
+    if (_mnHud && typeof _mnHud.resetTouchControls === 'function') {
+      _mnHud.resetTouchControls();
+    }
   }
 
   function _mnGetCurrentState() {
@@ -724,6 +730,13 @@
         } else {
           _mnEngine.setInput(action, !!pressed);
         }
+      },
+      onJoystick: function (x, y) {
+        _mnUnlockAudio();
+        if (_mnScreenMode !== 'playing' || !_mnEngine) return;
+        if (typeof _mnEngine.setJoystick === 'function') {
+          _mnEngine.setJoystick(x, y);
+        }
       }
     };
 
@@ -731,6 +744,10 @@
 
     _mnResize();
     global.addEventListener('resize', _mnResize);
+    global.addEventListener('orientationchange', function () {
+      _mnResize();
+      setTimeout(_mnResize, 120);
+    });
     global.addEventListener('keydown', _mnOnKeyDown, { passive: false });
     global.addEventListener('keyup', _mnOnKeyUp);
     global.addEventListener('blur', _mnClearInputs);

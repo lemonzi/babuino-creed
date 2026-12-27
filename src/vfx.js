@@ -41,71 +41,71 @@
     return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + _vxClamp(alpha, 0, 1).toFixed(3) + ')';
   }
 
-  // Distinct visual styling per parkour move
+  // Distinct visual styling per parkour move (v1.1 sharply contrasting pair signatures)
   var _vxMoveStyles = {
     cork: {
-      c1: '#3bf0ff',
-      c2: '#ffd452',
+      c1: '#28f3ff',
+      c2: '#ffd447',
       core: '#ffffff',
-      width: 14,
-      life: 0.48,
+      width: 16,
+      life: 0.56,
       kind: 'helix'
     },
     gainer: {
-      c1: '#ff3452',
-      c2: '#ffbe42',
-      core: '#fff2cc',
-      width: 16,
-      life: 0.44,
-      kind: 'crescent'
+      c1: '#ff2a3c',
+      c2: '#ffd042',
+      core: '#fff5d1',
+      width: 22,
+      life: 0.52,
+      kind: 'gainer_arc'
     },
     kong: {
-      c1: '#2ae88a',
-      c2: '#ffe066',
+      c1: '#1ef08a',
+      c2: '#ffd84d',
       core: '#f4fff4',
-      width: 15,
-      life: 0.38,
-      kind: 'chevron'
+      width: 19,
+      life: 0.44,
+      kind: 'kong_surge'
     },
     thief: {
       c1: '#ffffff',
-      c2: '#bfefff',
+      c2: '#c4ecff',
       core: '#ffffff',
-      width: 11,
+      width: 9,
       life: 0.34,
-      kind: 'wind'
+      kind: 'thief_skim'
     },
     reverse: {
-      c1: '#e6334c',
-      c2: '#ff9c38',
+      c1: '#e82948',
+      c2: '#ffaa33',
       core: '#ffe9cc',
-      width: 14,
-      life: 0.42,
-      kind: 'whip'
+      width: 15,
+      life: 0.46,
+      kind: 's_ribbon'
     },
     backflip: {
-      c1: '#fff7db',
-      c2: '#f4c149',
+      c1: '#fff8de',
+      c2: '#f0b840',
       core: '#ffffff',
       width: 12,
-      life: 0.36,
-      kind: 'ribbon'
+      life: 0.40,
+      kind: 'moon_crescent'
     },
     frontflip: {
-      c1: '#fff0c2',
-      c2: '#ffaa44',
+      c1: '#6beeff',
+      c2: '#d8eeff',
       core: '#ffffff',
-      width: 12,
-      life: 0.36,
-      kind: 'ribbon'
+      width: 13,
+      life: 0.40,
+      kind: 'wheel'
     },
     sideflip: {
-      c1: '#7cf2ff',
-      c2: '#edf9ff',
+      c1: '#3cf2d8',
+      c2: '#ffe070',
       core: '#ffffff',
-      width: 12,
-      life: 0.38,
-      kind: 'ribbon'
+      width: 11,
+      life: 0.42,
+      kind: 'vortex'
     },
     leap_of_faith: {
       c1: '#fff6d6',
@@ -119,11 +119,9 @@
 
   function _vxGetMoveStyle(moveId) {
     var base = _vxMoveStyles[moveId] || _vxMoveStyles.backflip;
-    var cfg = BC.MOVES && BC.MOVES[moveId];
-    if (!cfg) return base;
     return {
-      c1: base.c1 || cfg.trailColor || '#ffe082',
-      c2: base.c2 || cfg.trailColor2 || '#ffffff',
+      c1: base.c1,
+      c2: base.c2,
       core: base.core,
       width: base.width,
       life: base.life,
@@ -264,19 +262,80 @@
       });
       if (pts.length > 36) pts.shift();
 
-      // Emit occasional sparkling trail embers for Cork & Gainer
-      if ((moveId === 'cork' || moveId === 'gainer') && Math.random() < 0.45) {
+      // Per-move sparkling trail accents
+      if (moveId === 'cork' && Math.random() < 0.70) {
+        this._pushParticle({
+          kind: 'diamond',
+          x: px + _vxRand(-16, 16),
+          y: py + _vxRand(-16, 16),
+          vx: -(player.vx || 0) * 0.14 + _vxRand(-55, 55),
+          vy: -(player.vy || 0) * 0.14 + _vxRand(-55, 55),
+          size: _vxRand(3.2, 6.2),
+          age: 0,
+          maxAge: _vxRand(0.28, 0.50),
+          color: Math.random() < 0.5 ? style.c1 : style.c2,
+          drag: 2.2,
+          gravity: 0,
+          front: true
+        });
+      } else if (moveId === 'gainer' && Math.random() < 0.62) {
+        this._pushParticle({
+          kind: Math.random() < 0.55 ? 'streak' : 'diamond',
+          x: px + _vxRand(-14, 14),
+          y: py + _vxRand(-14, 14),
+          vx: -(player.vx || 0) * 0.22 + _vxRand(-45, 45),
+          vy: -(player.vy || 0) * 0.18 + _vxRand(-35, 35),
+          size: _vxRand(3.5, 6.5),
+          age: 0,
+          maxAge: _vxRand(0.26, 0.48),
+          color: Math.random() < 0.55 ? style.c1 : style.c2,
+          drag: 2.4,
+          gravity: 40,
+          front: true
+        });
+      } else if (moveId === 'thief' && Math.random() < 0.65) {
+        // Razor-white low horizontal skim sparks shooting straight backward!
+        this._pushParticle({
+          kind: 'streak',
+          x: px + _vxRand(-8, 8),
+          y: py + _vxRand(-6, 12),
+          vx: -(player.facing || 1) * _vxRand(220, 420),
+          vy: _vxRand(-22, 18),
+          size: _vxRand(2.6, 4.4),
+          age: 0,
+          maxAge: _vxRand(0.16, 0.28),
+          color: Math.random() < 0.7 ? '#ffffff' : '#c4ecff',
+          drag: 3.5,
+          gravity: 0,
+          front: true
+        });
+      } else if (moveId === 'kong' && Math.random() < 0.52) {
         this._pushParticle({
           kind: 'diamond',
           x: px + _vxRand(-10, 10),
           y: py + _vxRand(-10, 10),
-          vx: -(player.vx || 0) * 0.12 + _vxRand(-35, 35),
-          vy: -(player.vy || 0) * 0.12 + _vxRand(-35, 35),
-          size: _vxRand(2.5, 5.0),
+          vx: -(player.vx || 0) * 0.18 + _vxRand(-40, 40),
+          vy: _vxRand(-60, 20),
+          size: _vxRand(3.0, 5.5),
           age: 0,
           maxAge: _vxRand(0.24, 0.42),
-          color: Math.random() < 0.5 ? style.c1 : style.c2,
-          drag: 2.5,
+          color: Math.random() < 0.5 ? '#1ef08a' : '#ffd84d',
+          drag: 2.6,
+          gravity: 30,
+          front: true
+        });
+      } else if (moveId === 'sideflip' && Math.random() < 0.48) {
+        this._pushParticle({
+          kind: 'diamond',
+          x: px + _vxRand(-14, 14),
+          y: py + _vxRand(-14, 14),
+          vx: _vxRand(-65, 65),
+          vy: _vxRand(-65, 65),
+          size: _vxRand(2.4, 4.6),
+          age: 0,
+          maxAge: _vxRand(0.22, 0.36),
+          color: Math.random() < 0.5 ? '#3cf2d8' : '#ffe070',
+          drag: 3.0,
           gravity: 0,
           front: true
         });
@@ -299,19 +358,79 @@
     var style = _vxGetMoveStyle(moveId);
     var bx = (player.vaultAnchor && perfect) ? player.vaultAnchor.x : player.x;
     var by = (player.vaultAnchor && perfect) ? player.vaultAnchor.y : player.y - 24;
+    var facing = player.facing || 1;
 
-    // 1. Expanding shockwave ring
-    this.rings.push({
-      x: bx,
-      y: by,
-      r: 8,
-      maxR: perfect ? 88 : 56,
-      age: 0,
-      maxAge: perfect ? 0.42 : 0.30,
-      color: perfect ? '#ffd85c' : style.c1,
-      lineWidth: perfect ? 4.2 : 2.8,
-      hex: !!perfect
-    });
+    // 1. Move-Specific Signature Shockwave / Vortex Rings!
+    if (moveId === 'sideflip') {
+      // TWIN OPPOSING CROSS-VORTEX WIND RINGS!
+      this.rings.push({
+        x: bx, y: by, r: 8, maxR: perfect ? 88 : 68, age: 0, maxAge: 0.38,
+        color: '#3cf2d8', lineWidth: 3.4, hex: false, scaleY: 0.38, tilt: 0.58
+      });
+      this.rings.push({
+        x: bx, y: by, r: 8, maxR: perfect ? 88 : 68, age: 0, maxAge: 0.38,
+        color: '#ffe070', lineWidth: 3.0, hex: false, scaleY: 0.38, tilt: -0.58
+      });
+    } else if (moveId === 'kong') {
+      // EXPLOSIVE EMERALD-GOLD CATAPULT SHOCKWAVE!
+      this.rings.push({
+        x: bx, y: by, r: 10, maxR: perfect ? 116 : 84, age: 0, maxAge: 0.44,
+        color: '#1ef08a', lineWidth: 4.8, hex: true
+      });
+      this.rings.push({
+        x: bx, y: by, r: 6, maxR: perfect ? 142 : 102, age: 0, maxAge: 0.52,
+        color: '#ffd84d', lineWidth: 3.0, hex: false
+      });
+    } else if (moveId === 'thief') {
+      // ULTRA-LOW FLAT HORIZONTAL RAZOR-WHITE SLIPSTREAM RING!
+      this.rings.push({
+        x: bx, y: by + 6, r: 10, maxR: perfect ? 105 : 80, age: 0, maxAge: 0.30,
+        color: '#ffffff', lineWidth: 3.2, hex: false, scaleY: 0.24, tilt: 0
+      });
+    } else if (moveId === 'cork') {
+      // TWIN COUNTER-ROTATING CYAN + GOLD ANIMUS DNA HEX RINGS!
+      this.rings.push({
+        x: bx, y: by, r: 10, maxR: perfect ? 112 : 86, age: 0, maxAge: 0.48,
+        color: '#28f3ff', lineWidth: 3.8, hex: true, rot: 0.2
+      });
+      this.rings.push({
+        x: bx, y: by, r: 6, maxR: perfect ? 132 : 100, age: 0, maxAge: 0.54,
+        color: '#ffd447', lineWidth: 2.8, hex: true, rot: -0.6
+      });
+    } else if (moveId === 'reverse') {
+      // SWIRLING CRIMSON-AMBER VERTICAL PIROUETTE RING!
+      this.rings.push({
+        x: bx, y: by, r: 8, maxR: perfect ? 96 : 74, age: 0, maxAge: 0.44,
+        color: '#e82948', lineWidth: 3.8, hex: false, scaleY: 0.42, tilt: 0.12
+      });
+      this.rings.push({
+        x: bx, y: by - 14, r: 6, maxR: perfect ? 78 : 58, age: 0, maxAge: 0.40,
+        color: '#ffaa33', lineWidth: 2.6, hex: false, scaleY: 0.38, tilt: -0.18
+      });
+    } else if (moveId === 'gainer') {
+      // HUGE FIERY CRIMSON-GOLD PARABOLIC BURST!
+      this.rings.push({
+        x: bx, y: by, r: 10, maxR: perfect ? 118 : 92, age: 0, maxAge: 0.48,
+        color: '#ff2a3c', lineWidth: 4.5, hex: false
+      });
+      this.rings.push({
+        x: bx, y: by, r: 6, maxR: perfect ? 136 : 108, age: 0, maxAge: 0.54,
+        color: '#ffd042', lineWidth: 2.6, hex: false
+      });
+    } else {
+      // Frontflip (cyan-silver wheel) & Backflip (ivory-gold vertical moon halo)
+      this.rings.push({
+        x: bx,
+        y: by,
+        r: 8,
+        maxR: perfect ? 88 : 58,
+        age: 0,
+        maxAge: perfect ? 0.42 : 0.32,
+        color: perfect ? '#ffd85c' : style.c1,
+        lineWidth: perfect ? 4.2 : 3.0,
+        hex: !!perfect
+      });
+    }
 
     if (perfect) {
       // Secondary radiant white-gold ring on Perfect Vault!
@@ -319,7 +438,7 @@
         x: bx,
         y: by,
         r: 4,
-        maxR: 118,
+        maxR: 124,
         age: 0,
         maxAge: 0.54,
         color: '#fff9d6',
@@ -328,29 +447,49 @@
       });
     }
 
-    // 2. Animus geometric diamond sparks & directional velocity streaks
-    var sparkCount = perfect ? 22 : 12;
+    // 2. Move-Directional Sparks & Velocity Streaks
+    var sparkCount = perfect ? 24 : (moveId === 'kong' || moveId === 'cork' || moveId === 'gainer' ? 18 : 13);
     for (var i = 0; i < sparkCount; i++) {
       var ang = (i / sparkCount) * Math.PI * 2 + _vxRand(-0.22, 0.22);
-      var spd = perfect ? _vxRand(110, 320) : _vxRand(70, 220);
+      var spd = perfect ? _vxRand(120, 340) : _vxRand(80, 240);
+      var svx = Math.cos(ang) * spd + (player.vx || 0) * 0.15;
+      var svy = Math.sin(ang) * spd - (perfect ? 45 : 20);
+      var kind = i % 3 === 0 ? 'streak' : 'diamond';
+
+      if (moveId === 'thief') {
+        // Razor-white horizontal speed lines blasting straight backward!
+        svx = -facing * _vxRand(220, 480);
+        svy = _vxRand(-45, 35);
+        kind = 'streak';
+      } else if (moveId === 'kong') {
+        // Explosive upward-forward catapult surge streaks!
+        svx = facing * _vxRand(140, 380) + _vxRand(-60, 60);
+        svy = -_vxRand(110, 320);
+        kind = i % 2 === 0 ? 'streak' : 'diamond';
+      } else if (moveId === 'reverse') {
+        // Steep upward whirlwind sparks!
+        svx = _vxRand(-130, 130);
+        svy = -_vxRand(160, 360);
+      }
+
       this._pushParticle({
-        kind: i % 3 === 0 ? 'streak' : 'diamond',
+        kind: kind,
         x: bx + _vxRand(-6, 6),
         y: by + _vxRand(-6, 6),
-        vx: Math.cos(ang) * spd + (player.vx || 0) * 0.15,
-        vy: Math.sin(ang) * spd - (perfect ? 45 : 20),
-        size: perfect ? _vxRand(3.5, 7.2) : _vxRand(2.5, 5.2),
+        vx: svx,
+        vy: svy,
+        size: perfect ? _vxRand(3.5, 7.2) : _vxRand(2.6, 5.6),
         age: 0,
-        maxAge: perfect ? _vxRand(0.32, 0.62) : _vxRand(0.22, 0.44),
-        color: perfect ? (i % 2 === 0 ? '#ffe066' : '#ffffff') : (i % 2 === 0 ? style.c1 : style.c2),
-        drag: 3.2,
-        gravity: 120,
+        maxAge: perfect ? _vxRand(0.32, 0.62) : _vxRand(0.22, 0.46),
+        color: perfect ? (i % 2 === 0 ? style.c1 : '#fff8cc') : (i % 2 === 0 ? style.c1 : style.c2),
+        drag: moveId === 'thief' ? 3.8 : 3.0,
+        gravity: moveId === 'thief' ? 0 : 110,
         front: true
       });
     }
 
     // 3. Dust & leaf puff at launch/anchor point
-    this.emitDust(bx, player.y, perfect ? 9 : 5, -(player.facing || 1));
+    this.emitDust(bx, player.y, perfect ? 9 : 5, -facing);
     this.emitLeaves(bx, by, perfect ? 7 : 3);
   };
 
@@ -693,24 +832,49 @@
       var style = rb.style;
 
       if (style.kind === 'helix') {
-        // CORK: TWIN HELICAL CYAN + GOLD DNA DOUBLE-HELIX RIBBON!
+        // CORK: HUGE TWIN CYAN + GOLD DNA DOUBLE-HELIX RIBBON!
         this._drawDoubleHelixRibbon(ctx, pts, style, rb.phase, t);
+      } else if (style.kind === 'vortex') {
+        // SIDEFLIP: TWIN OPPOSING CROSS-VORTEX WIND RINGS along nimble lateral trail!
+        this._drawSideflipCrossVortex(ctx, pts, style, rb.phase, t);
+      } else if (style.kind === 'wheel') {
+        // FRONTFLIP: Clean forward cyan-silver wheel arc!
+        this._drawTaperedStrip(ctx, pts, style.c2, style.width * 1.4, 0.34);
+        this._drawTaperedStrip(ctx, pts, style.c1, style.width * 0.85, 0.82);
+        this._drawTaperedStrip(ctx, pts, style.core, style.width * 0.32, 0.92);
+        this._drawFrontflipWheelArcs(ctx, pts, style.c1);
+      } else if (style.kind === 'kong_surge') {
+        // KONG: Thick bold emerald-gold Superman catapult launch streak + double chevrons!
+        this._drawTaperedStrip(ctx, pts, style.c1, style.width * 1.55, 0.42);
+        this._drawTaperedStrip(ctx, pts, style.c2, style.width * 0.92, 0.78);
+        this._drawTaperedStrip(ctx, pts, style.core, style.width * 0.36, 0.92);
+        this._drawKongChevrons(ctx, pts, style.c2);
+      } else if (style.kind === 'thief_skim') {
+        // THIEF: Razor-white low horizontal speed lines!
+        this._drawTaperedStrip(ctx, pts, style.c2, style.width * 1.05, 0.30);
+        this._drawTaperedStrip(ctx, pts, style.c1, style.width * 0.46, 0.95);
+        this._drawParallelSlipstreams(ctx, pts, '#ffffff', 7.5);
+        this._drawParallelSlipstreams(ctx, pts, style.c2, 15.5);
+      } else if (style.kind === 's_ribbon') {
+        // REVERSE: Swirling crimson-amber S-ribbon!
+        this._drawReverseSRibbon(ctx, pts, style, rb.phase, t);
+      } else if (style.kind === 'gainer_arc') {
+        // GAINER: Huge fiery crimson-gold parabolic crescent arc!
+        this._drawGainerParabolicArc(ctx, pts, style);
+      } else if (style.kind === 'moon_crescent') {
+        // BACKFLIP: Clean single ivory-gold vertical moon-arc crescent trail!
+        this._drawTaperedStrip(ctx, pts, style.c2, style.width * 1.38, 0.36);
+        this._drawTaperedStrip(ctx, pts, style.c1, style.width * 0.82, 0.78);
+        this._drawTaperedStrip(ctx, pts, style.core, style.width * 0.30, 0.92);
       } else if (style.kind === 'wind') {
-        // THIEF / LEAP: Razor-white speed wind-streak + twin slipstream lines
+        // LEAP OF FAITH: Razor-white speed wind-streak + twin slipstream lines
         this._drawTaperedStrip(ctx, pts, style.c2, style.width * 1.15, 0.35);
         this._drawTaperedStrip(ctx, pts, style.c1, style.width * 0.52, 0.85);
         this._drawParallelSlipstreams(ctx, pts, style.c1, 11);
       } else {
-        // Standard rich layered tapered ribbon (glow outer + vibrant body + bright core)
         this._drawTaperedStrip(ctx, pts, style.c2, style.width * 1.45, 0.32);
         this._drawTaperedStrip(ctx, pts, style.c1, style.width * 0.88, 0.72);
         this._drawTaperedStrip(ctx, pts, style.core, style.width * 0.32, 0.88);
-
-        if (style.kind === 'chevron') {
-          this._drawKongChevrons(ctx, pts, style.c2);
-        } else if (style.kind === 'whip') {
-          this._drawReverseWhipCurl(ctx, pts, style.c2);
-        }
       }
     }
 
@@ -789,8 +953,9 @@
       var lifeFrac = _vxClamp(1 - p.age / p.maxAge, 0, 1);
       var posFrac = i / (n - 1);
       var envelope = Math.sin(posFrac * Math.PI) * lifeFrac;
-      var amp = (9 + 11 * envelope);
-      var wave = Math.sin(p.dist * 0.085 - t * 14 + phase);
+      // HUGE unmistakable spiraling DNA double-helix amplitude!
+      var amp = (14 + 17 * envelope);
+      var wave = Math.sin(p.dist * 0.078 - t * 15 + phase);
 
       strandA.push({
         x: p.x + nx * wave * amp,
@@ -809,31 +974,141 @@
     }
 
     // Glowing Animus DNA cross-rungs connecting Cyan & Gold strands
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.8;
     for (var r = 1; r < n - 1; r += 2) {
       var lf = _vxClamp(1 - pts[r].age / pts[r].maxAge, 0, 1);
-      ctx.strokeStyle = 'rgba(220, 252, 255, ' + (lf * 0.55).toFixed(3) + ')';
+      ctx.strokeStyle = 'rgba(225, 253, 255, ' + (lf * 0.68).toFixed(3) + ')';
       ctx.beginPath();
       ctx.moveTo(strandA[r].x, strandA[r].y);
       ctx.lineTo(strandB[r].x, strandB[r].y);
       ctx.stroke();
     }
 
-    // Strand A: Radiant Animus Cyan
-    this._drawTaperedStrip(ctx, strandA, style.c1, 11, 0.42);
-    this._drawTaperedStrip(ctx, strandA, '#ccfaff', 4.6, 0.92);
+    // Strand A: Blazing Animus Cyan
+    this._drawTaperedStrip(ctx, strandA, style.c1, 14.5, 0.52);
+    this._drawTaperedStrip(ctx, strandA, '#d4fbff', 5.8, 0.96);
 
     // Strand B: Blazing Assassin Gold
-    this._drawTaperedStrip(ctx, strandB, style.c2, 11, 0.42);
-    this._drawTaperedStrip(ctx, strandB, '#fff6cc', 4.6, 0.92);
+    this._drawTaperedStrip(ctx, strandB, style.c2, 14.5, 0.52);
+    this._drawTaperedStrip(ctx, strandB, '#fff6cc', 5.8, 0.96);
+  };
+
+  VFX.prototype._drawSideflipCrossVortex = function (ctx, pts, style, phase, t) {
+    var n = pts.length;
+    if (n < 2) return;
+
+    // Nimble twin lateral slipstream ribbons
+    this._drawTaperedStrip(ctx, pts, style.c1, style.width * 0.78, 0.58);
+    this._drawTaperedStrip(ctx, pts, style.c2, style.width * 0.42, 0.72);
+
+    // TWIN OPPOSING CROSS-VORTEX WIND RINGS spaced along the nimble lateral arc!
+    for (var i = 2; i < n; i += 5) {
+      var p = pts[i];
+      var life = _vxClamp(1 - p.age / p.maxAge, 0, 1);
+      if (life <= 0.05) continue;
+      var rx = 18 + (1 - life) * 14;
+      var ry = 6.5 + (1 - life) * 5;
+      var spin = t * 9 + i * 0.7 + phase;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      // Ring 1 (+tilt cyan-teal)
+      ctx.save();
+      ctx.rotate(0.55 + Math.sin(spin) * 0.12);
+      ctx.strokeStyle = _vxRgba(style.c1, life * 0.82);
+      ctx.lineWidth = 2.0 * life + 0.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Ring 2 (-tilt opposing gold)
+      ctx.save();
+      ctx.rotate(-0.55 - Math.sin(spin) * 0.12);
+      ctx.strokeStyle = _vxRgba(style.c2, life * 0.80);
+      ctx.lineWidth = 1.8 * life + 0.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.94, ry * 0.92, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+    }
+  };
+
+  VFX.prototype._drawFrontflipWheelArcs = function (ctx, pts, hexColor) {
+    var n = pts.length;
+    if (n < 4) return;
+    // Crisp curved forward wheel speed-arcs tracing the tight +360 cannonball spin
+    for (var i = 2; i < n - 1; i += 4) {
+      var p = pts[i];
+      var prev = pts[i - 1];
+      var ang = Math.atan2(p.y - prev.y, p.x - prev.x);
+      var life = _vxClamp(1 - p.age / p.maxAge, 0, 1);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(ang);
+      ctx.strokeStyle = _vxRgba(hexColor, life * 0.75);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      _vxSafeArc(ctx, 0, 0, 12 + (1 - life) * 6, -Math.PI * 0.45, Math.PI * 0.45);
+      ctx.stroke();
+      ctx.restore();
+    }
+  };
+
+  VFX.prototype._drawReverseSRibbon = function (ctx, pts, style, phase, t) {
+    var n = pts.length;
+    if (n < 2) return;
+    var sCurve = [];
+    for (var i = 0; i < n; i++) {
+      var p = pts[i];
+      var pPrev = pts[Math.max(0, i - 1)];
+      var pNext = pts[Math.min(n - 1, i + 1)];
+      var dx = pNext.x - pPrev.x;
+      var dy = pNext.y - pPrev.y;
+      var len = Math.hypot(dx, dy) || 1;
+      var nx = -dy / len;
+      var ny = dx / len;
+      var posFrac = i / (n - 1);
+      var sWave = Math.sin(posFrac * Math.PI * 3.0 - t * 10 + phase) * 14.5 * Math.sin(posFrac * Math.PI);
+      sCurve.push({
+        x: p.x + nx * sWave,
+        y: p.y + ny * sWave,
+        age: p.age,
+        maxAge: p.maxAge,
+        dist: p.dist
+      });
+    }
+    this._drawTaperedStrip(ctx, sCurve, style.c2, style.width * 1.45, 0.42);
+    this._drawTaperedStrip(ctx, sCurve, style.c1, style.width * 0.92, 0.85);
+    this._drawTaperedStrip(ctx, sCurve, style.core, style.width * 0.32, 0.90);
+    this._drawReverseWhipCurl(ctx, sCurve, style.c2);
+  };
+
+  VFX.prototype._drawGainerParabolicArc = function (ctx, pts, style) {
+    var n = pts.length;
+    if (n < 2) return;
+    // Huge fiery crimson-gold parabolic crescent arc!
+    this._drawTaperedStrip(ctx, pts, style.c1, style.width * 1.65, 0.48);
+    this._drawTaperedStrip(ctx, pts, style.c2, style.width * 1.05, 0.82);
+    this._drawTaperedStrip(ctx, pts, style.core, style.width * 0.42, 0.95);
+    // Offset outer fiery crest edge accentuating the soaring crescent arch!
+    var crest = [];
+    for (var i = 0; i < n; i++) {
+      var p = pts[i];
+      var posFrac = i / (n - 1);
+      var lift = Math.sin(posFrac * Math.PI) * 14;
+      crest.push({ x: p.x, y: p.y - lift, age: p.age, maxAge: p.maxAge, dist: p.dist });
+    }
+    this._drawTaperedStrip(ctx, crest, style.c2, style.width * 0.45, 0.65);
   };
 
   VFX.prototype._drawParallelSlipstreams = function (ctx, pts, hexColor, offset) {
     var n = pts.length;
     if (n < 3) return;
     for (var side = -1; side <= 1; side += 2) {
-      ctx.strokeStyle = _vxRgba(hexColor, 0.52);
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = _vxRgba(hexColor, 0.62);
+      ctx.lineWidth = 1.45;
       ctx.beginPath();
       for (var i = 0; i < n; i++) {
         var p = pts[i];
@@ -856,9 +1131,9 @@
   VFX.prototype._drawKongChevrons = function (ctx, pts, hexColor) {
     var n = pts.length;
     if (n < 4) return;
-    ctx.strokeStyle = _vxRgba(hexColor, 0.78);
-    ctx.lineWidth = 2;
-    for (var i = 2; i < n - 1; i += 4) {
+    ctx.strokeStyle = _vxRgba(hexColor, 0.88);
+    ctx.lineWidth = 2.4;
+    for (var i = 2; i < n - 1; i += 3) {
       var p = pts[i];
       var prev = pts[i - 1];
       var ang = Math.atan2(p.y - prev.y, p.x - prev.x);
@@ -866,11 +1141,15 @@
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(ang);
-      ctx.globalAlpha = life * 0.85;
+      ctx.globalAlpha = life * 0.90;
+      // Bold double emerald-gold Superman catapult chevrons!
       ctx.beginPath();
-      ctx.moveTo(-7, -8);
-      ctx.lineTo(4, 0);
-      ctx.lineTo(-7, 8);
+      ctx.moveTo(-9, -11);
+      ctx.lineTo(5, 0);
+      ctx.lineTo(-9, 11);
+      ctx.moveTo(-16, -8);
+      ctx.lineTo(-4, 0);
+      ctx.lineTo(-16, 8);
       ctx.stroke();
       ctx.restore();
     }
@@ -879,13 +1158,16 @@
   VFX.prototype._drawReverseWhipCurl = function (ctx, pts, hexColor) {
     var n = pts.length;
     if (n < 3) return;
-    var tail = pts[0];
-    var life = _vxClamp(1 - tail.age / tail.maxAge, 0, 1);
-    ctx.strokeStyle = _vxRgba(hexColor, life * 0.7);
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    _vxSafeArc(ctx, tail.x, tail.y, 9 + (1 - life) * 14, 0, Math.PI * 1.4);
-    ctx.stroke();
+    for (var idx = 0; idx < n; idx += 6) {
+      var pt = pts[idx];
+      var life = _vxClamp(1 - pt.age / pt.maxAge, 0, 1);
+      if (life <= 0.05) continue;
+      ctx.strokeStyle = _vxRgba(hexColor, life * 0.78);
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      _vxSafeArc(ctx, pt.x, pt.y, 10 + (1 - life) * 15, idx * 0.6, idx * 0.6 + Math.PI * 1.45);
+      ctx.stroke();
+    }
   };
 
   // ---------------------------------------------------------------------------
@@ -899,7 +1181,7 @@
     for (var i = 0; i < this.rings.length; i++) {
       var rg = this.rings[i];
       var alpha = _vxClamp(1 - rg.age / rg.maxAge, 0, 1);
-      ctx.strokeStyle = _vxRgba(rg.color, alpha * 0.85);
+      ctx.strokeStyle = _vxRgba(rg.color, alpha * 0.88);
       ctx.lineWidth = Math.max(0.6, rg.lineWidth * alpha);
 
       if (rg.hex) {
@@ -915,6 +1197,14 @@
           else ctx.lineTo(rx, ry);
         }
         ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      } else if (rg.scaleY && rg.scaleY !== 1) {
+        ctx.save();
+        ctx.translate(rg.x, rg.y);
+        if (rg.tilt) ctx.rotate(rg.tilt);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, Math.max(0.5, rg.r), Math.max(0.5, rg.r * rg.scaleY), 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       } else {

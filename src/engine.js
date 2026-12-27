@@ -45,14 +45,26 @@
   };
 
   var _enDefaultMoves = {
-    backflip:  { id: 'backflip',  name: 'Backflip',      creedTitle: 'Shadow Ascent',   category: 'flip',  duration: 0.56, vx: -170, vy: -760, vaultBonusVx: -210, vaultBonusVy: -820, score: 220, trailColor: '#f6ecd7', trailColor2: '#e8b959' },
-    frontflip: { id: 'frontflip', name: 'Front Flip',    creedTitle: 'Crimson Roll',    category: 'flip',  duration: 0.52, vx:  440, vy: -610, vaultBonusVx:  500, vaultBonusVy: -655, score: 200, trailColor: '#fbf3e4', trailColor2: '#d9383a' },
-    sideflip:  { id: 'sideflip',  name: 'Side Flip',     creedTitle: 'Canopy Barrel',   category: 'flip',  duration: 0.54, vx:  400, vy: -650, vaultBonusVx:  455, vaultBonusVy: -695, score: 240, trailColor: '#e2f9ff', trailColor2: '#4cd8f0' },
-    kong:      { id: 'kong',      name: 'Kong Vault',    creedTitle: 'Primate Surge',   category: 'vault', duration: 0.46, vx:  540, vy: -480, vaultBonusVx:  660, vaultBonusVy: -540, score: 280, trailColor: '#4be39c', trailColor2: '#f2c96b' },
-    reverse:   { id: 'reverse',   name: 'Reverse Vault', creedTitle: 'Whirlwind Feint', category: 'vault', duration: 0.54, vx:  260, vy: -720, vaultBonusVx:  320, vaultBonusVy: -790, score: 310, trailColor: '#e8433e', trailColor2: '#f7b749' },
-    gainer:    { id: 'gainer',    name: 'Gainer',        creedTitle: 'Moon-Kick Arc',   category: 'trick', duration: 0.62, vx:  490, vy: -700, vaultBonusVx:  555, vaultBonusVy: -745, score: 360, trailColor: '#f24b4b', trailColor2: '#ffd566' },
-    cork:      { id: 'cork',      name: 'Cork',          creedTitle: 'Animus Helix',    category: 'trick', duration: 0.68, vx:  460, vy: -750, vaultBonusVx:  525, vaultBonusVy: -795, score: 450, trailColor: '#3ef0ff', trailColor2: '#ffd86b' },
-    thief:     { id: 'thief',     name: 'Thief Vault',   creedTitle: 'Phantom Stride',  category: 'vault', duration: 0.42, vx:  560, vy: -410, vaultBonusVx:  650, vaultBonusVy: -440, score: 260, trailColor: '#fffaf0', trailColor2: '#d6c29b' }
+    backflip:  { id: 'backflip',  name: 'Backflip',      creedTitle: 'Shadow Ascent',   category: 'flip',  duration: 0.56, vx: -105, vy: -840, vaultBonusVx: -135, vaultBonusVy: -895, score: 220, trailColor: '#fff8de', trailColor2: '#f0b840' },
+    frontflip: { id: 'frontflip', name: 'Front Flip',    creedTitle: 'Crimson Roll',    category: 'flip',  duration: 0.50, vx:  475, vy: -670, vaultBonusVx:  535, vaultBonusVy: -715, score: 200, trailColor: '#6beeff', trailColor2: '#d8eeff' },
+    sideflip:  { id: 'sideflip',  name: 'Side Flip',     creedTitle: 'Canopy Barrel',   category: 'flip',  duration: 0.48, vx:  530, vy: -515, vaultBonusVx:  590, vaultBonusVy: -560, score: 240, trailColor: '#3cf2d8', trailColor2: '#ffe070' },
+    kong:      { id: 'kong',      name: 'Kong Vault',    creedTitle: 'Primate Surge',   category: 'vault', duration: 0.54, vx:  565, vy: -665, vaultBonusVx:  670, vaultBonusVy: -745, score: 280, trailColor: '#1ef08a', trailColor2: '#ffd84d' },
+    reverse:   { id: 'reverse',   name: 'Reverse Vault', creedTitle: 'Whirlwind Feint', category: 'vault', duration: 0.56, vx:  175, vy: -845, vaultBonusVx:  220, vaultBonusVy: -910, score: 310, trailColor: '#e82948', trailColor2: '#ffaa33' },
+    gainer:    { id: 'gainer',    name: 'Gainer',        creedTitle: 'Moon-Kick Arc',   category: 'trick', duration: 0.64, vx:  600, vy: -690, vaultBonusVx:  660, vaultBonusVy: -740, score: 360, trailColor: '#ff2a3c', trailColor2: '#ffd042' },
+    cork:      { id: 'cork',      name: 'Cork',          creedTitle: 'Animus Helix',    category: 'trick', duration: 0.70, vx:  530, vy: -785, vaultBonusVx:  590, vaultBonusVy: -840, score: 450, trailColor: '#28f3ff', trailColor2: '#ffd447' },
+    thief:     { id: 'thief',     name: 'Thief Vault',   creedTitle: 'Phantom Stride',  category: 'vault', duration: 0.42, vx:  650, vy: -330, vaultBonusVx:  760, vaultBonusVy: -360, score: 260, trailColor: '#ffffff', trailColor2: '#c4ecff' }
+  };
+
+  // Authoritative v2 kinematic profiles so every pair contrasts sharply in height, speed, and arc
+  var _enMoveKinematics = {
+    backflip:  { duration: 0.56, vx: -105, vy: -840, vaultBonusVx: -135, vaultBonusVy: -895, trailColor: '#fff8de', trailColor2: '#f0b840' },
+    frontflip: { duration: 0.50, vx:  475, vy: -670, vaultBonusVx:  535, vaultBonusVy: -715, trailColor: '#6beeff', trailColor2: '#d8eeff' },
+    sideflip:  { duration: 0.48, vx:  530, vy: -515, vaultBonusVx:  590, vaultBonusVy: -560, trailColor: '#3cf2d8', trailColor2: '#ffe070' },
+    kong:      { duration: 0.54, vx:  565, vy: -665, vaultBonusVx:  670, vaultBonusVy: -745, trailColor: '#1ef08a', trailColor2: '#ffd84d' },
+    reverse:   { duration: 0.56, vx:  175, vy: -845, vaultBonusVx:  220, vaultBonusVy: -910, trailColor: '#e82948', trailColor2: '#ffaa33' },
+    gainer:    { duration: 0.64, vx:  600, vy: -690, vaultBonusVx:  660, vaultBonusVy: -740, trailColor: '#ff2a3c', trailColor2: '#ffd042' },
+    cork:      { duration: 0.70, vx:  530, vy: -785, vaultBonusVx:  590, vaultBonusVy: -840, trailColor: '#28f3ff', trailColor2: '#ffd447' },
+    thief:     { duration: 0.42, vx:  650, vy: -330, vaultBonusVx:  760, vaultBonusVy: -360, trailColor: '#ffffff', trailColor2: '#c4ecff' }
   };
 
   var _enVaultMoveSet = { kong: true, reverse: true, thief: true };
@@ -65,6 +77,10 @@
   function _enGetMove(moveId) {
     if (BC.MOVES && BC.MOVES[moveId]) return BC.MOVES[moveId];
     return _enDefaultMoves[moveId] || null;
+  }
+
+  function _enGetKinematics(moveId, move) {
+    return _enMoveKinematics[moveId] || move || _enDefaultMoves[moveId];
   }
 
   function _enClamp(v, lo, hi) {
@@ -129,18 +145,18 @@
     var h = baseH;
     var bottomLift = 0;
 
-    if (player.state === 'sideflip' && player.moveProgress >= 0.10 && player.moveProgress <= 0.88) {
-      w = Math.round(baseW * 0.65);
-      h = Math.round(baseH * 0.62);
-      bottomLift = 10;
-    } else if (player.state === 'frontflip' && player.moveProgress >= 0.12 && player.moveProgress <= 0.86) {
-      h = Math.round(baseH * 0.72);
-      bottomLift = 22;
+    if (player.state === 'sideflip' && player.moveProgress >= 0.08 && player.moveProgress <= 0.90) {
+      w = Math.round(baseW * 0.60);
+      h = Math.round(baseH * 0.58);
+      bottomLift = 12;
+    } else if (player.state === 'frontflip' && player.moveProgress >= 0.10 && player.moveProgress <= 0.88) {
+      h = Math.round(baseH * 0.68);
+      bottomLift = 20;
     } else if (player.state === 'roll') {
       h = Math.round(baseH * 0.58);
-    } else if (player.state === 'thief' && player.moveProgress >= 0.10 && player.moveProgress <= 0.80) {
-      h = Math.round(baseH * 0.72);
-      bottomLift = 12;
+    } else if (player.state === 'thief' && player.moveProgress >= 0.08 && player.moveProgress <= 0.84) {
+      h = Math.round(baseH * 0.66);
+      bottomLift = 10;
     }
 
     return {
@@ -321,7 +337,9 @@
       left: false,
       right: false,
       jump: false,
-      vault: false
+      vault: false,
+      joyX: 0,
+      joyY: 0
     };
 
     this.camera = {
@@ -401,6 +419,8 @@
     this.input.right = false;
     this.input.jump = false;
     this.input.vault = false;
+    this.input.joyX = 0;
+    this.input.joyY = 0;
 
     // Snap camera cleanly onto spawn vista
     this.camera.zoom = 1;
@@ -417,6 +437,34 @@
     return this.getState();
   };
 
+  Engine.prototype._getMoveAxis = function () {
+    var digital = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    if (digital !== 0) return digital;
+    var jx = this.input.joyX || 0;
+    if (Math.abs(jx) < 0.14) return 0;
+    return _enClamp(jx, -1, 1);
+  };
+
+  Engine.prototype._getInputDir = function () {
+    var ax = this._getMoveAxis();
+    if (ax > 0.14) return 1;
+    if (ax < -0.14) return -1;
+    return 0;
+  };
+
+  Engine.prototype.setJoystick = function (x, y) {
+    var cx = typeof x === 'number' && !isNaN(x) ? _enClamp(x, -1, 1) : 0;
+    var cy = typeof y === 'number' && !isNaN(y) ? _enClamp(y, -1, 1) : 0;
+    this.input.joyX = cx;
+    this.input.joyY = cy;
+
+    var p = this.player;
+    if (!p) return;
+    if (Math.abs(cx) >= 0.14 && p.state !== 'synchronize' && p.state !== 'hay_land' && p.state !== 'mantle' && !p.activeMove) {
+      p.facing = cx > 0 ? 1 : -1;
+    }
+  };
+
   Engine.prototype.setInput = function (action, pressed) {
     var down = Boolean(pressed);
     var p = this.player;
@@ -424,17 +472,13 @@
 
     if (action === 'left') {
       this.input.left = down;
-      if (down && !this.input.right && p.state !== 'synchronize' && p.state !== 'hay_land' && p.state !== 'mantle') {
-        if (p.state === 'idle' || p.state === 'run' || p.state === 'sprint') {
-          p.facing = -1;
-        }
+      if (down && !this.input.right && p.state !== 'synchronize' && p.state !== 'hay_land' && p.state !== 'mantle' && !p.activeMove) {
+        p.facing = -1;
       }
     } else if (action === 'right') {
       this.input.right = down;
-      if (down && !this.input.left && p.state !== 'synchronize' && p.state !== 'hay_land' && p.state !== 'mantle') {
-        if (p.state === 'idle' || p.state === 'run' || p.state === 'sprint') {
-          p.facing = 1;
-        }
+      if (down && !this.input.left && p.state !== 'synchronize' && p.state !== 'hay_land' && p.state !== 'mantle' && !p.activeMove) {
+        p.facing = 1;
       }
     } else if (action === 'jump') {
       var wasDown = this.input.jump;
@@ -476,7 +520,7 @@
     if (!p) return false;
     p.nearVault = _enFindNearVault(p, this.level);
     var v = p.nearVault;
-    var inputDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    var inputDir = this._getInputDir();
     var chosen = 'kong';
 
     if (v) {
@@ -568,7 +612,8 @@
     var p = this.player;
     if (!move || !p) return false;
 
-    var inputDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    var kin = _enGetKinematics(moveId, move);
+    var inputDir = this._getInputDir();
     var isVaultMove = Boolean(_enVaultMoveSet[moveId]);
     var nearVault = p.nearVault;
     var onSupport = p.grounded || p.coyoteTimer > 0 || p.state === 'wallslide' || p.state === 'ledge_hang' || p.state === 'mantle';
@@ -594,7 +639,7 @@
       perfectVault = true;
       vaultAnchor = { x: nearVault.x + nearVault.w * 0.5, y: nearVault.y };
       p.vaultIgnoreObj = nearVault;
-      p.vaultIgnoreTimer = 0.44;
+      p.vaultIgnoreTimer = 0.46;
       p.airMovesUsed = 0;
 
       // Ensure baboon faces toward/across the vault if approaching from the side
@@ -611,81 +656,103 @@
       p.vaultIgnoreObj = nearVault;
       p.vaultIgnoreTimer = 0.34;
     } else if (moveId === 'kong') {
-      // Ground/ledge Kong flourish hand-plant reference
-      vaultAnchor = { x: p.x + p.facing * 24, y: p.y };
+      // Ground/ledge Kong Superman hand-plant reference ahead of body
+      vaultAnchor = { x: p.x + p.facing * 26, y: p.y };
+    } else if (moveId === 'thief') {
+      // Ground/ledge Thief trailing-hand tap reference behind hip
+      vaultAnchor = { x: p.x - p.facing * 12, y: p.y };
+    } else if (moveId === 'reverse') {
+      // Ground/ledge Reverse pirouette hand-plant reference
+      vaultAnchor = { x: p.x + p.facing * 14, y: p.y };
     }
 
     var f = p.facing || 1;
     var curAbsVx = Math.abs(p.vx);
+    var sameDirMomentum = (p.vx * f > 0) ? curAbsVx : 0;
 
-    // Apply distinct, crisp physics for each of the 8 parkour moves
+    // Apply unmistakable, sharply contrasting physics for all 4 move pairs
     if (moveId === 'backflip') {
-      p.vy = nearVault ? (move.vaultBonusVy || -820) : (move.vy || -760);
-      var backSpeed = Math.abs(nearVault ? (move.vaultBonusVx || 210) : (move.vx || 170));
+      // Pure HIGH VERTICAL moon-arc tuck with slight backward drift
+      p.vy = nearVault ? kin.vaultBonusVy : kin.vy;
+      var backSpeed = Math.abs(nearVault ? kin.vaultBonusVx : kin.vx);
       p.vx = -f * backSpeed;
-      p.squashX = 0.78;
-      p.squashY = 1.28;
+      p.wasFrontflip = false;
+      p.squashX = 0.76;
+      p.squashY = 1.30;
     } else if (moveId === 'frontflip') {
-      var ffVx = nearVault ? (move.vaultBonusVx || 500) : (move.vx || 440);
-      p.vx = f * Math.max(curAbsVx, ffVx);
-      p.vy = nearVault ? (move.vaultBonusVy || -655) : (move.vy || -610);
+      // Tight forward +360 cannonball wheel + automatic shoulder-roll on landing
+      var ffVx = nearVault ? kin.vaultBonusVx : kin.vx;
+      p.vx = f * Math.max(sameDirMomentum, ffVx);
+      p.vy = nearVault ? kin.vaultBonusVy : kin.vy;
       p.wasFrontflip = true;
       p.squashX = 0.84;
       p.squashY = 1.20;
     } else if (moveId === 'sideflip') {
-      var sfVx = nearVault ? (move.vaultBonusVx || 455) : (move.vx || 400);
-      p.vx = f * Math.max(curAbsVx * 0.9, sfVx);
-      p.vy = nearVault ? (move.vaultBonusVy || -695) : (move.vy || -650);
-      p.squashX = 0.76;
-      p.squashY = 1.22;
+      // Nimble low-profile zipping lateral arc (front-facing camera roll; no landing shoulder-roll)
+      var sfVx = nearVault ? kin.vaultBonusVx : kin.vx;
+      p.vx = f * Math.max(sameDirMomentum, sfVx);
+      p.vy = nearVault ? kin.vaultBonusVy : kin.vy;
+      p.wasFrontflip = false;
+      p.squashX = 1.18;
+      p.squashY = 0.86;
     } else if (moveId === 'kong') {
+      // HEAD-FIRST flat Superman dive -> explosive HIGH catapult arc across wide chasms
       if (perfectVault) {
-        p.vx = f * Math.max(curAbsVx, move.vaultBonusVx || 660);
-        p.vy = move.vaultBonusVy || -540;
+        p.vx = f * Math.max(sameDirMomentum, kin.vaultBonusVx);
+        p.vy = kin.vaultBonusVy;
       } else {
-        p.vx = f * Math.max(curAbsVx, move.vx || 540);
-        p.vy = move.vy || -480;
+        p.vx = f * Math.max(sameDirMomentum, kin.vx);
+        p.vy = kin.vy;
       }
-      p.squashX = 1.26;
-      p.squashY = 0.78;
+      p.wasFrontflip = false;
+      p.squashX = 1.30;
+      p.squashY = 0.74;
     } else if (moveId === 'reverse') {
+      // Hand-planted 360 vertical-axis pirouette vault popping STEEPLY UPWARD
       var revDir = f;
       if (inputDir !== 0 && inputDir !== f) {
         revDir = inputDir;
         p.facing = revDir;
       }
       if (perfectVault) {
-        p.vy = move.vaultBonusVy || -790;
-        var revVx = move.vaultBonusVx || 320;
-        p.vx = inputDir === 0 ? revDir * revVx * 0.72 : revDir * revVx;
+        p.vy = kin.vaultBonusVy;
+        var revVx = kin.vaultBonusVx;
+        p.vx = inputDir === 0 ? revDir * revVx * 0.68 : revDir * revVx;
       } else {
-        p.vy = move.vy || -720;
-        p.vx = revDir * (move.vx || 260);
+        p.vy = kin.vy;
+        p.vx = revDir * kin.vx;
       }
-      p.squashX = 0.76;
-      p.squashY = 1.30;
+      p.wasFrontflip = false;
+      p.squashX = 0.74;
+      p.squashY = 1.34;
     } else if (moveId === 'gainer') {
-      var gVx = nearVault ? (move.vaultBonusVx || 555) : (move.vx || 490);
-      p.vx = f * Math.max(curAbsVx, gVx);
-      p.vy = nearVault ? (move.vaultBonusVy || -745) : (move.vy || -700);
-      p.squashX = 0.80;
+      // Zero-hand-plant WIDE FORWARD-FLYING laid-out moon-kick soaring across huge chasms
+      var gVx = nearVault ? kin.vaultBonusVx : kin.vx;
+      p.vx = f * Math.max(sameDirMomentum, gVx);
+      p.vy = nearVault ? kin.vaultBonusVy : kin.vy;
+      p.wasFrontflip = false;
+      p.squashX = 0.82;
       p.squashY = 1.26;
     } else if (moveId === 'cork') {
-      var cVx = nearVault ? (move.vaultBonusVx || 525) : (move.vx || 460);
-      p.vx = f * Math.max(curAbsVx, cVx);
-      p.vy = nearVault ? (move.vaultBonusVy || -795) : (move.vy || -750);
-      p.squashX = 0.74;
-      p.squashY = 1.32;
+      // DIAGONAL forward-upward extended twisting rocket (high forward vx + high vy)
+      var cVx = nearVault ? kin.vaultBonusVx : kin.vx;
+      p.vx = f * Math.max(sameDirMomentum, cVx);
+      p.vy = nearVault ? kin.vaultBonusVy : kin.vy;
+      p.wasFrontflip = false;
+      p.squashX = 0.72;
+      p.squashY = 1.34;
     } else if (moveId === 'thief') {
+      // FEET-FIRST reclined hurdle slide: ULTRA-LOW razor-flat speed-skimming trajectory
       if (perfectVault) {
-        p.vx = f * Math.max(curAbsVx, move.vaultBonusVx || 650);
-        p.vy = move.vaultBonusVy || -440;
+        p.vx = f * Math.max(sameDirMomentum, kin.vaultBonusVx);
+        p.vy = kin.vaultBonusVy;
       } else {
-        p.vx = f * Math.max(curAbsVx, move.vx || 560);
-        p.vy = move.vy || -410;
+        p.vx = f * Math.max(sameDirMomentum, kin.vx);
+        p.vy = kin.vy;
       }
-      p.squashX = 1.24;
-      p.squashY = 0.82;
+      p.wasFrontflip = false;
+      p.squashX = 1.28;
+      p.squashY = 0.78;
     }
 
     // State transition
@@ -697,7 +764,7 @@
     p.rollTimer = 0;
     p.state = moveId;
     p.activeMove = moveId;
-    p.moveDuration = move.duration || 0.54;
+    p.moveDuration = kin.duration || move.duration || 0.54;
     p.moveElapsed = 0;
     p.moveTimer = p.moveDuration;
     p.moveProgress = 0;
@@ -712,7 +779,7 @@
     if (perfectVault) {
       this._hitstopTimer = 0.04;
       this._addShake(5.5);
-    } else if (moveId === 'cork' || moveId === 'gainer') {
+    } else if (moveId === 'cork' || moveId === 'gainer' || moveId === 'kong') {
       this._addShake(3.8);
     } else {
       this._addShake(2.0);
@@ -750,7 +817,7 @@
     // Callout banner metadata
     var titleText = (move.name || moveId).toUpperCase() + (perfectVault ? ' · PERFECT' : '');
     var subText = (move.creedTitle ? move.creedTitle + ' · ' : '') + '+' + gained;
-    this._setCallout(titleText, subText, move.trailColor || '#e6b85c', {
+    this._setCallout(titleText, subText, kin.trailColor || move.trailColor || '#e6b85c', {
       moveId: moveId,
       perfect: perfectVault
     });
@@ -850,7 +917,7 @@
     if (vp.synced && dist <= 135) {
       var hayCenterX = vp.hayX + vp.hayW * 0.5;
       var towardHay = (hayCenterX - p.x) >= 0 ? 1 : -1;
-      var inputDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+      var inputDir = this._getInputDir();
       if (fromJump || inputDir === towardHay || (p.x - vp.x) * towardHay > 22) {
         return true;
       }
@@ -1134,7 +1201,7 @@
       p.vy = 0;
       p.grounded = true;
 
-      var inputDirSync = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+      var inputDirSync = this._getInputDir();
       var vpSync = lvl.viewpoint;
       if (p.syncTimer <= 0) {
         p.state = 'idle';
@@ -1149,7 +1216,7 @@
       p.vx = 0;
       p.vy = 0;
       p.ledgeTimer += dt;
-      var inputDirLedge = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+      var inputDirLedge = this._getInputDir();
       if (p.jumpBuffer > 0 || (inputDirLedge === p.facing && p.ledgeTimer >= 0.14)) {
         p.jumpBuffer = 0;
         this._startMantle();
@@ -1203,15 +1270,15 @@
       p.moveTimer = Math.max(0, p.moveDuration - p.moveElapsed);
       p.moveProgress = _enClamp(p.moveElapsed / Math.max(0.05, p.moveDuration), 0, 1);
 
-      // Dramatic subtle slow-mo apex on Cork (0.14s) and Gainer (0.09s)
-      if (!p.apexSlowTriggered && p.vy > -140 && p.vy < 140 && p.moveProgress > 0.22 && p.moveProgress < 0.78) {
+      // Dramatic slow-mo Animus apex on Cork (0.16s) and Gainer (0.09s)
+      if (!p.apexSlowTriggered && p.vy > -155 && p.vy < 155 && p.moveProgress > 0.20 && p.moveProgress < 0.78) {
         if (p.activeMove === 'cork') {
           p.apexSlowTriggered = true;
-          this._slowMoScale = 0.42;
-          this._slowMoTimer = 0.14;
+          this._slowMoScale = 0.40;
+          this._slowMoTimer = 0.16;
         } else if (p.activeMove === 'gainer') {
           p.apexSlowTriggered = true;
-          this._slowMoScale = 0.58;
+          this._slowMoScale = 0.56;
           this._slowMoTimer = 0.09;
         }
       }
@@ -1235,8 +1302,10 @@
       p.rollTimer = Math.max(0, p.rollTimer - dt);
     }
 
-    // Horizontal Input & Momentum Physics
-    var inputDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    // Horizontal Input & Momentum Physics (unified digital + analog joystick)
+    var moveAxis = this._getMoveAxis();
+    var inputDir = this._getInputDir();
+    var axisMag = Math.abs(moveAxis);
     var runSpeed = _enCfg('RUN_SPEED');
     var sprintSpeed = _enCfg('SPRINT_SPEED');
 
@@ -1249,7 +1318,7 @@
         p.vx += _enClamp(diffX * 2.2, -260, 260) * dt;
       }
       if (inputDir !== 0) {
-        p.vx += inputDir * 240 * dt;
+        p.vx += moveAxis * 240 * dt;
       }
     } else if (p.wallKickLock <= 0) {
       if (inputDir !== 0) {
@@ -1257,8 +1326,15 @@
           p.facing = inputDir;
         }
         if (p.grounded) {
-          p.sprintTimer = Math.min(1, p.sprintTimer + dt * 1.85);
-          var maxTarget = _enLerp(runSpeed, sprintSpeed, _enClamp(p.sprintTimer + st.flow * 0.45, 0, 1));
+          var fullThrottle = axisMag >= 0.72;
+          if (fullThrottle) {
+            p.sprintTimer = Math.min(1, p.sprintTimer + dt * 1.85);
+          } else {
+            p.sprintTimer = Math.max(0, p.sprintTimer - dt * 1.5);
+          }
+          var maxTarget = fullThrottle
+            ? _enLerp(runSpeed, sprintSpeed, _enClamp(p.sprintTimer + st.flow * 0.45, 0, 1))
+            : runSpeed * _enClamp(axisMag / 0.72, 0.35, 1);
           var targetVx = inputDir * maxTarget;
           // Preserve extra momentum out of vaults/rolls without instant brake
           if (Math.sign(p.vx) === inputDir && Math.abs(p.vx) > maxTarget) {
@@ -1268,13 +1344,21 @@
             p.vx = _enApproach(p.vx, targetVx, _enCfg('ACCEL') * turnBoost * dt);
           }
         } else {
-          // Responsive air control while preserving high-speed Kong/Thief/Gainer launch arcs
+          // Responsive air control that preserves each move's signature trajectory even while holding movement!
           var airCap = Math.max(sprintSpeed, Math.abs(p.vx));
-          var airAccel = p.activeMove ? _enCfg('AIR_ACCEL') * 0.55 : _enCfg('AIR_ACCEL');
-          if (Math.sign(p.vx) === inputDir && Math.abs(p.vx) > sprintSpeed) {
-            p.vx = _enApproach(p.vx, inputDir * airCap, 180 * dt);
+          if (p.activeMove === 'backflip' && p.moveProgress < 0.72) {
+            // Preserve Backflip's crisp vertical moon-arc & slight backward drift even while holding forward
+            p.vx = _enApproach(p.vx, moveAxis * 170, _enCfg('AIR_ACCEL') * 0.16 * dt);
+          } else if (p.activeMove === 'reverse' && p.moveProgress < 0.70) {
+            // Preserve Reverse Vault's steep vertical pirouette pop instead of flattening into a long forward jump
+            p.vx = _enApproach(p.vx, moveAxis * 255, _enCfg('AIR_ACCEL') * 0.22 * dt);
           } else {
-            p.vx = _enApproach(p.vx, inputDir * Math.min(airCap, sprintSpeed), airAccel * dt);
+            var airAccel = p.activeMove ? _enCfg('AIR_ACCEL') * 0.48 : _enCfg('AIR_ACCEL');
+            if (Math.sign(p.vx) === inputDir && Math.abs(p.vx) > sprintSpeed) {
+              p.vx = _enApproach(p.vx, inputDir * airCap, 160 * dt);
+            } else {
+              p.vx = _enApproach(p.vx, moveAxis * Math.min(airCap, sprintSpeed), airAccel * dt);
+            }
           }
         }
       } else {
@@ -1283,7 +1367,7 @@
           var friction = p.rollTimer > 0 ? 520 : _enCfg('GROUND_FRICTION');
           p.vx = _enApproach(p.vx, 0, friction * dt);
         } else {
-          var drag = p.activeMove ? _enCfg('AIR_DRAG') * 0.4 : _enCfg('AIR_DRAG');
+          var drag = p.activeMove ? _enCfg('AIR_DRAG') * 0.35 : _enCfg('AIR_DRAG');
           p.vx = _enApproach(p.vx, 0, drag * dt);
         }
       }
@@ -1326,10 +1410,14 @@
       }
     }
 
-    // Gravity (with subtle apex hangtime on Gainer & Cork)
+    // Gravity (signature arc sculpting: Gainer/Cork apex hangtime & Thief ultra-low flat speed-skim)
     var gravity = _enCfg('GRAVITY');
-    if ((p.activeMove === 'gainer' || p.activeMove === 'cork') && Math.abs(p.vy) < 155) {
-      gravity *= (p.activeMove === 'gainer' ? 0.68 : 0.72);
+    if (p.activeMove === 'gainer' && Math.abs(p.vy) < 170) {
+      gravity *= 0.65;
+    } else if (p.activeMove === 'cork' && Math.abs(p.vy) < 165) {
+      gravity *= 0.70;
+    } else if (p.activeMove === 'thief' && p.moveProgress >= 0.12 && p.moveProgress <= 0.58 && p.vy > -120) {
+      gravity *= 0.76;
     } else if (p.state === 'leap_of_faith') {
       gravity *= 0.95;
     }
@@ -1378,6 +1466,10 @@
       p.perfectVault = false;
       p.vaultAnchor = null;
 
+      if (inputDir !== 0) {
+        p.facing = inputDir;
+      }
+
       if (p.activeMove && p.moveProgress > 0.25) {
         p.activeMove = null;
         p.moveTimer = 0;
@@ -1386,7 +1478,8 @@
 
       if (shouldRoll) {
         p.rollTimer = _enCfg('ROLL_DURATION') || 0.28;
-        p.vx = p.facing * Math.max(Math.abs(p.vx), 330);
+        var rollDir = inputDir !== 0 ? inputDir : p.facing;
+        p.vx = rollDir * Math.max(Math.abs(p.vx), 340);
         p.state = 'roll';
         p.squashX = 1.26;
         p.squashY = 0.72;
@@ -1554,14 +1647,15 @@
 
     // Also probe 2px laterally when airborne for smooth wall-slide sustain
     if (!p.grounded && touchWall === 0) {
+      var probeDir = this._getInputDir();
       for (var j = 0; j < colliders.length; j++) {
         var cw = colliders[j];
         if (top + 8 < cw.y + cw.h && p.y - 8 > cw.y) {
-          if (Math.abs((p.x + bw * 0.5) - cw.x) <= 3 && (this.input.right || p.wallSide === 1)) {
+          if (Math.abs((p.x + bw * 0.5) - cw.x) <= 3 && (probeDir > 0 || p.wallSide === 1)) {
             touchWall = 1;
             break;
           }
-          if (Math.abs((p.x - bw * 0.5) - (cw.x + cw.w)) <= 3 && (this.input.left || p.wallSide === -1)) {
+          if (Math.abs((p.x - bw * 0.5) - (cw.x + cw.w)) <= 3 && (probeDir < 0 || p.wallSide === -1)) {
             touchWall = -1;
             break;
           }

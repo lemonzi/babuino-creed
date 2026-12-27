@@ -129,6 +129,45 @@
     );
   }
 
+  function _huVaultIconSvg() {
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<path d="M4 17 H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" opacity="0.65"/>' +
+      '<path d="M5 14 C8 7 14 7 18 11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>' +
+      '<path d="M15 7.5 L19 11.5 L14.5 13" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>' +
+      '</svg>'
+    );
+  }
+
+  function _huSyncIconSvg() {
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<polygon points="12,3 21,12 12,21 3,12" stroke="currentColor" stroke-width="1.7" fill="currentColor" fill-opacity="0.14"/>' +
+      '<polygon points="12,7.5 16.5,12 12,16.5 7.5,12" fill="currentColor"/>' +
+      '</svg>'
+    );
+  }
+
+  function _huFullscreenSvg() {
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<path d="M4 9 V4 H9 M15 4 H20 V9 M20 15 V20 H15 M9 20 H4 V15" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/>' +
+      '</svg>'
+    );
+  }
+
+  function _huRotateDeviceSvg() {
+    return (
+      '<svg viewBox="0 0 88 88" fill="none" aria-hidden="true">' +
+      '<rect x="14" y="20" width="28" height="48" rx="4" stroke="rgba(244,239,230,0.4)" stroke-width="2" stroke-dasharray="4 3"/>' +
+      '<rect x="34" y="34" width="42" height="28" rx="4" fill="rgba(230,184,92,0.14)" stroke="currentColor" stroke-width="2.2"/>' +
+      '<polygon points="55,42 61,48 55,54 49,48" fill="#4be3ff"/>' +
+      '<path d="M46 17 C60 15 70 21 73 30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M68 27 L73.5 31 L76 24.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/>' +
+      '</svg>'
+    );
+  }
+
   function _huGetMoveOrder() {
     return Array.isArray(BC.MOVE_ORDER) && BC.MOVE_ORDER.length ? BC.MOVE_ORDER : _huDefaultOrder;
   }
@@ -239,12 +278,20 @@
         muted: null,
         activeMove: '',
         nearVault: false,
+        nearViewpoint: false,
+        vpSynced: false,
         promptKey: '',
         masteredMask: -1
       };
 
       this._el = {};
       this._medallions = {};
+      this._joyPointerId = null;
+      this._joyCenter = { x: 0, y: 0, maxR: 34 };
+      this._joyState = { left: false, right: false, up: false };
+      this._jumpBtnDown = false;
+      this._touchBtnReleaseFns = [];
+      this._portraitAllowed = false;
 
       if (this._root && typeof document !== 'undefined') {
         this._buildDOM();
@@ -392,6 +439,9 @@
               '</div>' +
 
               '<div class="ac-tool-buttons">' +
+                '<button type="button" class="ac-tool-btn ac-fullscreen-btn" data-action="fullscreen" aria-label="Toggle Fullscreen" aria-pressed="false">' +
+                  '<span class="ac-tool-btn-inner">' + _huFullscreenSvg() + '</span>' +
+                '</button>' +
                 '<button type="button" class="ac-tool-btn" data-action="eagle" aria-label="Toggle Eagle Vision (E)" aria-pressed="false">' +
                   '<span class="ac-tool-btn-inner">' + eagleSvg + '<span class="ac-tool-key">E</span></span>' +
                 '</button>' +
@@ -424,20 +474,46 @@
             '</button>' +
           '</div>' +
 
-          // Compact Mobile Touch Controls (shown only on touch / <720px)
-          '<div class="ac-touch-controls" aria-label="Touch Controls">' +
-            '<div class="ac-touch-group">' +
-              '<button type="button" class="ac-touch-btn" data-touch="left" aria-label="Move Left">' + _huChevronSvg('left') + '</button>' +
-              '<button type="button" class="ac-touch-btn" data-touch="right" aria-label="Move Right">' + _huChevronSvg('right') + '</button>' +
-            '</div>' +
-            '<div class="ac-touch-group">' +
-              '<button type="button" class="ac-touch-btn" data-touch="vault" aria-label="Smart Vault">VLT</button>' +
-              '<button type="button" class="ac-touch-btn" data-touch="sync" aria-label="Synchronize">SYNC</button>' +
-              '<button type="button" class="ac-touch-btn" data-touch="jump" aria-label="Jump">' + _huChevronSvg('up') + '</button>' +
+          // LEFT THUMB ZONE: Independent Multi-Touch Virtual Analog Joystick (mobile / touch)
+          '<div class="ac-joystick-zone" data-ref="joystickZone" role="group" aria-label="Movement Joystick">' +
+            '<div class="ac-joystick-base" data-ref="joystickBase">' +
+              '<span class="ac-joy-ring" aria-hidden="true"></span>' +
+              '<span class="ac-joy-tick ac-joy-tick-n" aria-hidden="true"></span>' +
+              '<span class="ac-joy-tick ac-joy-tick-s" aria-hidden="true"></span>' +
+              '<span class="ac-joy-tick ac-joy-tick-w" aria-hidden="true"></span>' +
+              '<span class="ac-joy-tick ac-joy-tick-e" aria-hidden="true"></span>' +
+              '<span class="ac-joy-arrow ac-joy-arrow-l" aria-hidden="true"></span>' +
+              '<span class="ac-joy-arrow ac-joy-arrow-r" aria-hidden="true"></span>' +
+              '<span class="ac-joy-arrow ac-joy-arrow-u" aria-hidden="true"></span>' +
+              '<span class="ac-joystick-nub" data-ref="joystickNub" aria-hidden="true">' +
+                '<span class="ac-joystick-nub-core"></span>' +
+              '</span>' +
             '</div>' +
           '</div>' +
 
-          // Bottom 8-Move Parkour Ribbon
+          // RIGHT THUMB PRIMARY ACTION CLUSTER (Jump, Vault, Contextual Sync)
+          '<div class="ac-touch-actions" data-ref="touchActions" role="group" aria-label="Primary Action Controls">' +
+            '<button type="button" class="ac-action-btn ac-action-sync" data-touch="sync" data-ref="touchSync" aria-label="Synchronize Viewpoint">' +
+              '<span class="ac-action-btn-inner">' +
+                '<span class="ac-action-icon">' + _huSyncIconSvg() + '</span>' +
+                '<span class="ac-action-label">SYNC</span>' +
+              '</span>' +
+            '</button>' +
+            '<button type="button" class="ac-action-btn ac-action-vault" data-touch="vault" data-ref="touchVault" aria-label="Smart Vault">' +
+              '<span class="ac-action-btn-inner">' +
+                '<span class="ac-action-icon">' + _huVaultIconSvg() + '</span>' +
+                '<span class="ac-action-label">VAULT</span>' +
+              '</span>' +
+            '</button>' +
+            '<button type="button" class="ac-action-btn ac-action-jump" data-touch="jump" data-ref="touchJump" aria-label="Jump">' +
+              '<span class="ac-action-btn-inner">' +
+                '<span class="ac-action-icon">' + _huChevronSvg('up') + '</span>' +
+                '<span class="ac-action-label">JUMP</span>' +
+              '</span>' +
+            '</button>' +
+          '</div>' +
+
+          // Bottom 8-Move Parkour Ribbon (Centered on desktop, Right-Thumb 4x2 Deck on mobile/touch)
           '<nav class="ac-dock-container" aria-label="Parkour Moves">' +
             '<div class="ac-move-ribbon" data-ref="moveRibbon">' +
               ribbonHtml +
@@ -597,6 +673,21 @@
               '</div>' +
             '</div>' +
           '</div>' +
+        '</div>' +
+
+        // ==================== PORTRAIT ROTATE-TO-LANDSCAPE PROMPT ====================
+        '<div class="ac-rotate-overlay" data-ref="rotateOverlay" role="dialog" aria-modal="false" aria-label="Rotate Device to Landscape">' +
+          '<div class="ac-bevel ac-rotate-card">' +
+            '<div class="ac-bevel-body ac-rotate-body">' +
+              '<div class="ac-rotate-icon" aria-hidden="true">' + _huRotateDeviceSvg() + '</div>' +
+              '<div class="ac-rotate-kicker">ANIMUS HANDHELD VIEWPORT</div>' +
+              '<h2 class="ac-rotate-title">ROTATE TO LANDSCAPE</h2>' +
+              '<p class="ac-rotate-desc">Turn your device sideways for panoramic canopy vision and dual-thumb parkour controls.</p>' +
+              '<button type="button" class="ac-btn-secondary ac-rotate-dismiss" data-action="dismiss-rotate">' +
+                '<span class="ac-btn-secondary-inner">PLAY IN PORTRAIT ANYWAY</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
         '</div>';
 
       // Cache element references once for zero-query 60fps updates
@@ -605,6 +696,7 @@
       this._el.titleScreen = q('[data-screen="title"]');
       this._el.pauseScreen = q('[data-screen="pause"]');
       this._el.completeScreen = q('[data-screen="complete"]');
+      this._el.rotateOverlay = q('[data-ref="rotateOverlay"]');
 
       this._el.syncDiamonds = q('[data-ref="syncDiamonds"]');
       this._el.syncPips = Array.prototype.slice.call(this._el.syncDiamonds.querySelectorAll('.ac-sync-pip'));
@@ -618,6 +710,7 @@
       this._el.comboMult = q('[data-ref="comboMult"]');
       this._el.comboBar = q('[data-ref="comboBar"]');
 
+      this._el.fullscreenBtn = q('[data-action="fullscreen"]');
       this._el.eagleBtn = q('[data-action="eagle"]');
       this._el.muteBtn = q('[data-action="mute"]');
       this._el.muteIcon = q('[data-ref="muteIcon"]');
@@ -629,6 +722,14 @@
 
       this._el.promptWrap = q('[data-ref="promptWrap"]');
       this._el.promptText = q('[data-ref="promptText"]');
+
+      this._el.joystickZone = q('[data-ref="joystickZone"]');
+      this._el.joystickBase = q('[data-ref="joystickBase"]');
+      this._el.joystickNub = q('[data-ref="joystickNub"]');
+      this._el.touchActions = q('[data-ref="touchActions"]');
+      this._el.touchSync = q('[data-ref="touchSync"]');
+      this._el.touchVault = q('[data-ref="touchVault"]');
+      this._el.touchJump = q('[data-ref="touchJump"]');
 
       this._el.pauseSeqSub = q('[data-ref="pauseSeqSub"]');
       this._el.completeSeqName = q('[data-ref="completeSeqName"]');
@@ -673,9 +774,12 @@
           btn.blur();
         }
 
-        // Move medallion click
+        // Move medallion click fallback (pointerdown already fires on frame 0)
         var moveId = btn.getAttribute('data-move-id');
         if (moveId) {
+          if (Date.now() - (btn._lastPtrDownTs || 0) < 450) {
+            return;
+          }
           if (typeof self._cb.onMove === 'function') self._cb.onMove(moveId);
           return;
         }
@@ -701,6 +805,9 @@
         var action = btn.getAttribute('data-action');
         switch (action) {
           case 'start':
+            if (self._isTouchDevice()) {
+              self._tryLockLandscape();
+            }
             if (typeof self._cb.onStart === 'function') self._cb.onStart(self._selectedLevel);
             break;
           case 'resume':
@@ -726,6 +833,14 @@
             } else {
               self.showScreen('title', self._lastState);
             }
+            break;
+          case 'fullscreen':
+            self._toggleFullscreen();
+            break;
+          case 'dismiss-rotate':
+            self._portraitAllowed = true;
+            if (self._root) self._root.setAttribute('data-portrait-allowed', 'true');
+            if (self._el.rotateOverlay) self._el.rotateOverlay.classList.add('is-dismissed');
             break;
           case 'eagle':
             if (typeof self._cb.onToggleEagleVision === 'function') self._cb.onToggleEagleVision();
@@ -756,28 +871,299 @@
         }
       });
 
-      // Touch pad pointer handling (hold-to-press directional & action buttons)
+      // Instant frame-0 pointerdown triggers for all 8 Parkour Move Medallions
+      // Works simultaneously with Left-Thumb Virtual Joystick without ever dropping movement
+      var medNodes = this._root.querySelectorAll('[data-move-id]');
+      for (var m = 0; m < medNodes.length; m++) {
+        (function (med) {
+          var mId = med.getAttribute('data-move-id');
+          var clearPress = function () {
+            med.classList.remove('is-pressed');
+          };
+          med.addEventListener('pointerdown', function (ev) {
+            if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            med._lastPtrDownTs = Date.now();
+            med.classList.add('is-pressed');
+            if (typeof med.blur === 'function') med.blur();
+            if (typeof self._cb.onMove === 'function') self._cb.onMove(mId);
+          });
+          med.addEventListener('pointerup', clearPress);
+          med.addEventListener('pointercancel', clearPress);
+          med.addEventListener('pointerleave', clearPress);
+          med.addEventListener('lostpointercapture', clearPress);
+          self._touchBtnReleaseFns.push(clearPress);
+        })(medNodes[m]);
+      }
+
+      // Independent Multi-Touch Virtual Analog Joystick (Left Thumb)
+      this._bindJoystickEvents();
+
+      // Right-Thumb Primary Action Buttons (Jump, Vault, Contextual Sync)
       var touchBtns = this._root.querySelectorAll('[data-touch]');
       for (var t = 0; t < touchBtns.length; t++) {
         (function (tb) {
           var act = tb.getAttribute('data-touch');
+          var activePtrId = null;
           var setPressed = function (pressed) {
             tb.classList.toggle('is-pressed', pressed);
-            if (typeof self._cb.onTouchInput === 'function') {
+            if (act === 'jump') {
+              self._jumpBtnDown = pressed;
+              self._emitJumpState();
+            } else if (typeof self._cb.onTouchInput === 'function') {
               self._cb.onTouchInput(act, pressed);
             }
           };
+          var release = function (ev) {
+            if (activePtrId === null) return;
+            if (ev && typeof ev.pointerId === 'number' && ev.pointerId !== activePtrId) return;
+            activePtrId = null;
+            setPressed(false);
+          };
           tb.addEventListener('pointerdown', function (ev) {
+            if (ev.pointerType === 'mouse' && ev.button !== 0) return;
             ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof tb.blur === 'function') tb.blur();
+            activePtrId = ev.pointerId;
             if (tb.setPointerCapture) {
               try { tb.setPointerCapture(ev.pointerId); } catch (e) {}
             }
             setPressed(true);
           });
-          tb.addEventListener('pointerup', function () { setPressed(false); });
-          tb.addEventListener('pointercancel', function () { setPressed(false); });
-          tb.addEventListener('lostpointercapture', function () { setPressed(false); });
+          tb.addEventListener('pointerup', release);
+          tb.addEventListener('pointercancel', release);
+          tb.addEventListener('lostpointercapture', release);
+          self._touchBtnReleaseFns.push(function () {
+            if (activePtrId !== null || tb.classList.contains('is-pressed')) {
+              activePtrId = null;
+              setPressed(false);
+            }
+          });
         })(touchBtns[t]);
+      }
+
+      // Sync fullscreen button visual state
+      if (typeof document !== 'undefined') {
+        var onFsChange = function () { self._syncFullscreenBtn(); };
+        document.addEventListener('fullscreenchange', onFsChange);
+        document.addEventListener('webkitfullscreenchange', onFsChange);
+      }
+    }
+
+    _isTouchDevice() {
+      if (typeof window === 'undefined') return false;
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+      return 'ontouchstart' in window || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+    }
+
+    _tryLockLandscape() {
+      try {
+        var ori = typeof screen !== 'undefined' ? screen.orientation : null;
+        if (ori && typeof ori.lock === 'function') {
+          var p = ori.lock('landscape');
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () {});
+          }
+        }
+      } catch (e) {}
+    }
+
+    _toggleFullscreen() {
+      if (typeof document === 'undefined') return;
+      try {
+        var docEl = document.documentElement;
+        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!isFs) {
+          var req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+          if (typeof req === 'function') {
+            var p = req.call(docEl);
+            if (p && typeof p.catch === 'function') {
+              p.catch(function () {});
+            }
+          }
+          if (this._isTouchDevice()) {
+            this._tryLockLandscape();
+          }
+        } else {
+          var ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (typeof ex === 'function') {
+            var ep = ex.call(document);
+            if (ep && typeof ep.catch === 'function') {
+              ep.catch(function () {});
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    _syncFullscreenBtn() {
+      if (!this._el.fullscreenBtn || typeof document === 'undefined') return;
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      this._el.fullscreenBtn.classList.toggle('is-active', isFs);
+      this._el.fullscreenBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+    }
+
+    _emitJumpState() {
+      var wantJump = !!(this._jumpBtnDown || this._joyState.up);
+      if (wantJump !== !!this._jumpEmitted) {
+        this._jumpEmitted = wantJump;
+        if (typeof this._cb.onTouchInput === 'function') {
+          this._cb.onTouchInput('jump', wantJump);
+        }
+      }
+    }
+
+    _bindJoystickEvents() {
+      var self = this;
+      var zone = this._el.joystickZone;
+      var base = this._el.joystickBase;
+      if (!zone || !base) return;
+
+      var lastMoveEvent = null;
+
+      var onMove = function (ev) {
+        if (self._joyPointerId === null || ev.pointerId !== self._joyPointerId) return;
+        if (ev === lastMoveEvent) return;
+        lastMoveEvent = ev;
+        if (ev.cancelable) ev.preventDefault();
+        self._updateJoystickFromPoint(ev.clientX, ev.clientY);
+      };
+
+      var onEnd = function (ev) {
+        if (self._joyPointerId === null || ev.pointerId !== self._joyPointerId) return;
+        self._resetJoystick();
+      };
+
+      zone.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        if (self._joyPointerId !== null && self._joyPointerId !== ev.pointerId) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+
+        self._joyPointerId = ev.pointerId;
+        if (zone.setPointerCapture) {
+          try { zone.setPointerCapture(ev.pointerId); } catch (e) {}
+        }
+
+        var rect = base.getBoundingClientRect();
+        var radius = rect.width > 0 ? rect.width * 0.5 : 54;
+        self._joyCenter = {
+          x: rect.left + radius,
+          y: rect.top + (rect.height > 0 ? rect.height * 0.5 : radius),
+          maxR: Math.max(24, radius * 0.66)
+        };
+
+        zone.classList.add('is-active');
+        base.classList.add('is-active');
+        self._updateJoystickFromPoint(ev.clientX, ev.clientY);
+      });
+
+      zone.addEventListener('pointermove', onMove);
+      zone.addEventListener('pointerup', onEnd);
+      zone.addEventListener('pointercancel', onEnd);
+      zone.addEventListener('lostpointercapture', onEnd);
+
+      if (typeof window !== 'undefined') {
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+      }
+    }
+
+    _updateJoystickFromPoint(clientX, clientY) {
+      var base = this._el.joystickBase;
+      var nub = this._el.joystickNub;
+      var dx = clientX - this._joyCenter.x;
+      var dy = clientY - this._joyCenter.y;
+      var maxR = this._joyCenter.maxR || 34;
+      var dist = Math.hypot(dx, dy);
+
+      var cx = dx;
+      var cy = dy;
+      if (dist > maxR && dist > 0) {
+        var scale = maxR / dist;
+        cx = dx * scale;
+        cy = dy * scale;
+      }
+
+      var nx = maxR > 0 ? cx / maxR : 0;
+      var ny = maxR > 0 ? cy / maxR : 0;
+
+      if (nub) {
+        nub.style.transform = 'translate3d(' + cx.toFixed(1) + 'px, ' + cy.toFixed(1) + 'px, 0)';
+      }
+
+      var deadX = Math.max(10, maxR * 0.30);
+      var wantLeft = dx < -deadX;
+      var wantRight = dx > deadX;
+      var wantUp = dy < -Math.max(30, maxR * 0.88) && Math.abs(dy) > Math.abs(dx) * 1.15;
+
+      if (base) {
+        base.classList.toggle('is-left', wantLeft);
+        base.classList.toggle('is-right', wantRight);
+        base.classList.toggle('is-up', wantUp);
+      }
+
+      if (wantLeft !== this._joyState.left) {
+        this._joyState.left = wantLeft;
+        if (typeof this._cb.onTouchInput === 'function') {
+          this._cb.onTouchInput('left', wantLeft);
+        }
+      }
+      if (wantRight !== this._joyState.right) {
+        this._joyState.right = wantRight;
+        if (typeof this._cb.onTouchInput === 'function') {
+          this._cb.onTouchInput('right', wantRight);
+        }
+      }
+      if (wantUp !== this._joyState.up) {
+        this._joyState.up = wantUp;
+        this._emitJumpState();
+      }
+      if (typeof this._cb.onJoystick === 'function') {
+        this._cb.onJoystick(nx, ny);
+      }
+    }
+
+    _resetJoystick() {
+      var hadAny = this._joyPointerId !== null || this._joyState.left || this._joyState.right || this._joyState.up;
+      this._joyPointerId = null;
+
+      if (this._el.joystickZone) {
+        this._el.joystickZone.classList.remove('is-active');
+      }
+      if (this._el.joystickBase) {
+        this._el.joystickBase.classList.remove('is-active', 'is-left', 'is-right', 'is-up');
+      }
+      if (this._el.joystickNub) {
+        this._el.joystickNub.style.transform = 'translate3d(0px, 0px, 0)';
+      }
+
+      if (this._joyState.left) {
+        this._joyState.left = false;
+        if (typeof this._cb.onTouchInput === 'function') this._cb.onTouchInput('left', false);
+      }
+      if (this._joyState.right) {
+        this._joyState.right = false;
+        if (typeof this._cb.onTouchInput === 'function') this._cb.onTouchInput('right', false);
+      }
+      if (this._joyState.up) {
+        this._joyState.up = false;
+        this._emitJumpState();
+      }
+      if (hadAny && typeof this._cb.onJoystick === 'function') {
+        this._cb.onJoystick(0, 0);
+      }
+    }
+
+    resetTouchControls() {
+      this._resetJoystick();
+      if (this._touchBtnReleaseFns) {
+        for (var i = 0; i < this._touchBtnReleaseFns.length; i++) {
+          this._touchBtnReleaseFns[i]();
+        }
       }
     }
 
@@ -887,6 +1273,9 @@
       if (this._el.hudLayer) {
         this._el.hudLayer.classList.toggle('is-dimmed', isTitle);
         this._el.hudLayer.inert = !isPlaying;
+      }
+      if (!isPlaying) {
+        this.resetTouchControls();
       }
 
       if (data && typeof data.selectedLevel === 'number') {
@@ -1078,12 +1467,25 @@
             this._medallions[vid].classList.toggle('is-vault-ready', hasNearVault);
           }
         }
+        if (this._el.touchVault) {
+          this._el.touchVault.classList.toggle('is-ready', hasNearVault);
+        }
       }
 
-      // 7. Contextual Diegetic Prompt Pill (Viewpoint Sync or Vault Ready)
+      // 7. Contextual Diegetic Prompt Pill & Right-Thumb SYNC highlight
       var hidePrompt = p.state === 'leap_of_faith' || p.state === 'hay_land' || p.state === 'synchronize';
       var nearViewpoint = !hidePrompt && !!p.nearViewpoint;
       var vpSynced = !!(p.viewpointSynced || (level && level.viewpoint && level.viewpoint.synced));
+
+      if (nearViewpoint !== prev.nearViewpoint || vpSynced !== prev.vpSynced) {
+        prev.nearViewpoint = nearViewpoint;
+        prev.vpSynced = vpSynced;
+        if (this._el.touchSync) {
+          this._el.touchSync.classList.toggle('is-ready', nearViewpoint && !vpSynced);
+          this._el.touchSync.classList.toggle('is-synced', nearViewpoint && vpSynced);
+        }
+      }
+
       var promptKey = '';
       var promptMode = 'vault';
       var promptText = '';
