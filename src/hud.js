@@ -550,6 +550,14 @@
                 '<button type="button" class="ac-btn-primary" data-action="start">' +
                   '<span class="ac-btn-primary-inner">ENTER THE ANIMUS</span>' +
                 '</button>' +
+                '<button type="button" class="ac-btn-secondary ac-install-btn ac-hidden" data-action="install" data-ref="installBtn">' +
+                  '<span class="ac-btn-secondary-inner">INSTALL APP</span>' +
+                '</button>' +
+              '</div>' +
+
+              '<div class="ac-portrait-tip" aria-live="polite">' +
+                '<span class="ac-portrait-tip-diamond" aria-hidden="true"></span>' +
+                '<span>Tip: Rotate to landscape for panoramic handheld view</span>' +
               '</div>' +
 
               '<div class="ac-controls-hint">' +
@@ -676,7 +684,7 @@
         '</div>' +
 
         // ==================== PORTRAIT ROTATE-TO-LANDSCAPE PROMPT ====================
-        '<div class="ac-rotate-overlay" data-ref="rotateOverlay" role="dialog" aria-modal="false" aria-label="Rotate Device to Landscape">' +
+        '<div class="ac-rotate-overlay" data-ref="rotateOverlay" data-active-play="false" role="dialog" aria-modal="false" aria-label="Rotate Device to Landscape">' +
           '<div class="ac-bevel ac-rotate-card">' +
             '<div class="ac-bevel-body ac-rotate-body">' +
               '<div class="ac-rotate-icon" aria-hidden="true">' + _huRotateDeviceSvg() + '</div>' +
@@ -697,6 +705,7 @@
       this._el.pauseScreen = q('[data-screen="pause"]');
       this._el.completeScreen = q('[data-screen="complete"]');
       this._el.rotateOverlay = q('[data-ref="rotateOverlay"]');
+      this._el.installBtn = q('[data-ref="installBtn"]');
 
       this._el.syncDiamonds = q('[data-ref="syncDiamonds"]');
       this._el.syncPips = Array.prototype.slice.call(this._el.syncDiamonds.querySelectorAll('.ac-sync-pip'));
@@ -809,6 +818,9 @@
               self._tryLockLandscape();
             }
             if (typeof self._cb.onStart === 'function') self._cb.onStart(self._selectedLevel);
+            break;
+          case 'install':
+            if (typeof self._cb.onInstallApp === 'function') self._cb.onInstallApp();
             break;
           case 'resume':
             if (typeof self._cb.onResume === 'function') self._cb.onResume();
@@ -1248,6 +1260,12 @@
       }
     }
 
+    setInstallAvailable(available) {
+      if (this._el.installBtn) {
+        this._el.installBtn.classList.toggle('ac-hidden', !available);
+      }
+    }
+
     showScreen(name, data) {
       this._screen = name || 'title';
       if (data) this._lastState = data;
@@ -1257,6 +1275,8 @@
       var isPlaying = this._screen === 'playing';
       var isPause = this._screen === 'pause';
       var isComplete = this._screen === 'complete';
+
+      this._root.setAttribute('data-screen-mode', this._screen);
 
       if (this._el.titleScreen) {
         this._el.titleScreen.classList.toggle('ac-hidden', !isTitle);
@@ -1273,6 +1293,9 @@
       if (this._el.hudLayer) {
         this._el.hudLayer.classList.toggle('is-dimmed', isTitle);
         this._el.hudLayer.inert = !isPlaying;
+      }
+      if (this._el.rotateOverlay) {
+        this._el.rotateOverlay.setAttribute('data-active-play', isPlaying ? 'true' : 'false');
       }
       if (!isPlaying) {
         this.resetTouchControls();

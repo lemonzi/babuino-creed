@@ -661,6 +661,17 @@
       ? new BC.Engine({ onEvent: _mnHandleEvent })
       : null;
 
+    var _mnDeferredInstallPrompt = null;
+    var _mnRegisterSW = function () {
+      if (typeof navigator === 'undefined' || !('serviceWorker' in navigator) || typeof location === 'undefined') return;
+      var ok = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!ok) return;
+      try {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      } catch (_swErr) {}
+    };
+    _mnRegisterSW();
+
     var hudCallbacks = {
       onStart: function (levelIdx) {
         _mnStartGame(typeof levelIdx === 'number' ? levelIdx : _mnSelectedLevel);
@@ -683,9 +694,6 @@
       },
       onMove: function (moveId) {
         _mnUnlockAudio();
-        if (_mnScreenMode === 'title') {
-          _mnStartGame(_mnSelectedLevel);
-        }
         if (_mnScreenMode === 'playing' && _mnEngine && typeof _mnEngine.triggerMove === 'function') {
           _mnEngine.triggerMove(moveId);
         }
@@ -737,10 +745,38 @@
         if (typeof _mnEngine.setJoystick === 'function') {
           _mnEngine.setJoystick(x, y);
         }
+      },
+      onInstallApp: function () {
+        if (!_mnDeferredInstallPrompt) return;
+        try {
+          var pEv = _mnDeferredInstallPrompt;
+          _mnDeferredInstallPrompt = null;
+          if (_mnHud && typeof _mnHud.setInstallAvailable === 'function') {
+            _mnHud.setInstallAvailable(false);
+          }
+          pEv.prompt();
+          if (pEv.userChoice && typeof pEv.userChoice.catch === 'function') {
+            pEv.userChoice.catch(function () {});
+          }
+        } catch (_iErr) {}
       }
     };
 
     _mnHud = typeof BC.HUD === 'function' ? new BC.HUD(_mnHudRoot, hudCallbacks) : null;
+
+    global.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      _mnDeferredInstallPrompt = e;
+      if (_mnHud && typeof _mnHud.setInstallAvailable === 'function') {
+        _mnHud.setInstallAvailable(true);
+      }
+    });
+    global.addEventListener('appinstalled', function () {
+      _mnDeferredInstallPrompt = null;
+      if (_mnHud && typeof _mnHud.setInstallAvailable === 'function') {
+        _mnHud.setInstallAvailable(false);
+      }
+    });
 
     _mnResize();
     global.addEventListener('resize', _mnResize);

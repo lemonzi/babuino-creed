@@ -153,21 +153,24 @@
   // ---------------------------------------------------------------------------
 
   var _bbPAL = {
-    // Baboon fur & skin (rich warm olive-russet & sunlit ochre muzzle for high jungle readability)
-    furDark: '#443020',
-    furMid: '#6e5034',
-    furLight: '#a67f52',
-    furRim: '#f3d18c',
-    furFar: '#35261a',
-    maneDark: '#392a1c',
-    maneMid: '#61482c',
-    maneLight: '#9c794a',
-    muzzleBase: '#956f52',
-    muzzleLight: '#c69e78',
-    muzzleDark: '#573d2e',
-    noseBridge: '#281c18',
-    handSkin: '#7a5943',
-    handFar: '#4c3629',
+    // True Papio / Hamadryas-Olive Baboon fur & skin palette
+    furDark: '#3c2a1b',
+    furMid: '#6b5134',
+    furLight: '#9e7d50',
+    furRim: '#f3d796',
+    furFar: '#2f2116',
+    maneDark: '#332518',
+    maneMid: '#5a442a',
+    maneLight: '#9d8252',
+    maneSilver: '#baa372',
+    muzzleBase: '#4c382f',
+    muzzleLight: '#7a5c4b',
+    muzzleDark: '#271b17',
+    noseBridge: '#18100d',
+    handSkin: '#433128',
+    handFar: '#2b1e18',
+    earInner: '#6b473a',
+    rumpRusset: '#965645',
 
     // Iconic Assassin's Creed costume
     ivoryBright: '#fcf7ec',
@@ -212,12 +215,15 @@
       maneDark: _bbLerpHex(_bbPAL.maneDark, '#1c2845', e * 0.84),
       maneMid: _bbLerpHex(_bbPAL.maneMid, '#354b75', e * 0.80),
       maneLight: _bbLerpHex(_bbPAL.maneLight, '#6c92c2', e * 0.78),
-      muzzleBase: _bbLerpHex(_bbPAL.muzzleBase, '#5a739c', e * 0.72),
-      muzzleLight: _bbLerpHex(_bbPAL.muzzleLight, '#99bce3', e * 0.72),
-      muzzleDark: _bbLerpHex(_bbPAL.muzzleDark, '#273554', e * 0.8),
-      noseBridge: _bbLerpHex(_bbPAL.noseBridge, '#141c30', e * 0.8),
-      handSkin: _bbLerpHex(_bbPAL.handSkin, '#4c6288', e * 0.76),
-      handFar: _bbLerpHex(_bbPAL.handFar, '#263452', e * 0.8),
+      maneSilver: _bbLerpHex(_bbPAL.maneSilver, '#9dc2e8', e * 0.78),
+      muzzleBase: _bbLerpHex(_bbPAL.muzzleBase, '#384c70', e * 0.74),
+      muzzleLight: _bbLerpHex(_bbPAL.muzzleLight, '#6a8cb8', e * 0.74),
+      muzzleDark: _bbLerpHex(_bbPAL.muzzleDark, '#19243d', e * 0.82),
+      noseBridge: _bbLerpHex(_bbPAL.noseBridge, '#10182b', e * 0.82),
+      handSkin: _bbLerpHex(_bbPAL.handSkin, '#344769', e * 0.78),
+      handFar: _bbLerpHex(_bbPAL.handFar, '#1d2a45', e * 0.82),
+      earInner: _bbLerpHex(_bbPAL.earInner, '#485d85', e * 0.76),
+      rumpRusset: _bbLerpHex(_bbPAL.rumpRusset, '#4f5e8a', e * 0.78),
 
       ivoryBright: _bbLerpHex(_bbPAL.ivoryBright, _bbPAL.evIvoryBright, e * 0.85),
       ivoryMid: _bbLerpHex(_bbPAL.ivoryMid, _bbPAL.evIvoryMid, e * 0.82),
@@ -401,35 +407,36 @@
     var damp = 0.82;
     var dtScale = _bbClamp(dt * 60, 0.25, 2.2);
 
-    // Base baboon arch angles (in local facing-right coordinates, relative to torso)
-    // Iconic baboon tail rises steeply from rump, then arches gracefully backward & down
-    var baseAngles = [-2.25, -2.55, -2.95, 2.85, 2.35, 1.95];
+    // Iconic Papio baboon "BROKEN-ARCH" (Inverted-J) tail angles (facing-right local coords, -y is UP!):
+    // Seg 0..1 shoot SHARPLY UP (+68° -> +52°), Seg 2 crests over the kink, Seg 3..5 hook dramatically DOWN!
+    var baseAngles = [-1.92, -2.24, -2.92, 2.42, 1.98, 1.72];
     var waveAmp = 0.14;
     var waveSpd = 4.2;
 
     if (state === 'run' || state === 'sprint') {
+      // Keep the iconic baboon broken-arch unmistakably raised-then-hooked even at full quadrupedal gallop!
       var sMix = state === 'sprint' ? 1.0 : 0.65;
       baseAngles = [
-        _bbLerp(-2.35, -2.85, sMix),
-        _bbLerp(-2.75, -3.05, sMix),
-        _bbLerp(-3.0, 3.12, sMix),
-        _bbLerp(2.95, 2.98, sMix),
-        _bbLerp(2.65, 2.88, sMix),
-        _bbLerp(2.45, 2.75, sMix)
+        _bbLerp(-1.98, -2.14, sMix),
+        _bbLerp(-2.32, -2.52, sMix),
+        _bbLerp(-2.96, -3.05, sMix),
+        _bbLerp(2.52, 2.66, sMix),
+        _bbLerp(2.12, 2.34, sMix),
+        _bbLerp(1.86, 2.08, sMix)
       ];
-      waveAmp = 0.22 + speedRatio * 0.12;
-      waveSpd = 9.5;
-      stiff = 0.28;
+      waveAmp = 0.24 + speedRatio * 0.12;
+      waveSpd = 9.8;
+      stiff = 0.30;
     } else if (state === 'backflip' || state === 'frontflip' || state === 'roll') {
       // Curls snugly along the somersault spin arc
       var curlDir = state === 'backflip' ? -1 : 1;
       baseAngles = [
-        -2.3 + curlDir * 0.25,
-        -2.6 + curlDir * 0.55,
-        -2.9 + curlDir * 0.9,
-        -3.1 + curlDir * 1.25,
-        2.9 + curlDir * 1.55,
-        2.6 + curlDir * 1.85
+        -2.0 + curlDir * 0.28,
+        -2.3 + curlDir * 0.58,
+        -2.8 + curlDir * 0.92,
+        2.6 + curlDir * 1.25,
+        2.1 + curlDir * 1.55,
+        1.8 + curlDir * 1.85
       ];
       stiff = 0.34;
       waveAmp = 0.08;
@@ -437,54 +444,54 @@
       // Whips radially in an energetic S-spiral
       var spin = p * _bbTAU * 1.5;
       baseAngles = [
-        -2.4 + Math.sin(spin) * 0.6,
-        -2.7 + Math.sin(spin - 0.5) * 0.8,
-        -3.0 + Math.cos(spin) * 0.9,
-        2.8 + Math.cos(spin - 0.6) * 0.9,
-        2.4 + Math.sin(spin) * 0.85,
-        2.0 + Math.cos(spin) * 0.8
+        -2.0 + Math.sin(spin) * 0.6,
+        -2.3 + Math.sin(spin - 0.5) * 0.8,
+        -2.9 + Math.cos(spin) * 0.9,
+        2.5 + Math.cos(spin - 0.6) * 0.9,
+        2.0 + Math.sin(spin) * 0.85,
+        1.7 + Math.cos(spin) * 0.8
       ];
       stiff = 0.30;
       waveAmp = 0.20;
     } else if (state === 'kong') {
-      // Streams straight back like a cheetah tail during dive, then whips upward on push!
+      // Streams back with arched tip during dive, then whips sharply upward on catapult push!
       var whip = _bbSmooth((p - 0.35) / 0.45);
       baseAngles = [
-        _bbLerp(-3.05, -2.1, whip),
-        _bbLerp(-3.1, -2.35, whip),
-        _bbLerp(3.12, -2.65, whip),
-        _bbLerp(3.08, -2.95, whip),
-        _bbLerp(3.04, 3.05, whip),
-        _bbLerp(3.0, 2.75, whip)
+        _bbLerp(-2.65, -1.85, whip),
+        _bbLerp(-2.95, -2.15, whip),
+        _bbLerp(2.95, -2.65, whip),
+        _bbLerp(2.75, 2.55, whip),
+        _bbLerp(2.45, 2.15, whip),
+        _bbLerp(2.15, 1.85, whip)
       ];
       stiff = 0.32;
     } else if (state === 'reverse') {
       // High sweeping crescent tail tracing the 360 backward vault
       var sweep = Math.sin(p * _bbPI);
       baseAngles = [
-        -1.9 - sweep * 0.4,
-        -2.1 - sweep * 0.5,
-        -2.4 - sweep * 0.4,
-        -2.8 - sweep * 0.2,
-        2.9,
-        2.5
+        -1.85 - sweep * 0.4,
+        -2.10 - sweep * 0.5,
+        -2.55 - sweep * 0.4,
+        2.55 - sweep * 0.2,
+        2.05,
+        1.75
       ];
       stiff = 0.30;
     } else if (state === 'gainer') {
       // Dramatic sweeping crescent counterweight
-      baseAngles = [-2.0, -2.25, -2.55, -2.85, -3.05, 2.95];
+      baseAngles = [-1.85, -2.15, -2.65, 2.55, 2.15, 1.85];
       stiff = 0.30;
       waveAmp = 0.18;
     } else if (state === 'thief') {
-      // Low aerodynamic balancing tail trailing behind hip
-      baseAngles = [-2.95, -3.08, 3.08, 2.95, 2.82, 2.68];
+      // Aerodynamic arched balancing tail trailing behind hip
+      baseAngles = [-2.35, -2.75, 2.85, 2.45, 2.12, 1.88];
       stiff = 0.30;
     } else if (state === 'synchronize') {
-      // Iconic dramatic perched curve with brisk breeze ripple
-      baseAngles = [-2.05, -2.35, -2.75, 2.95, 2.45, 2.05];
+      // Iconic dramatic perched broken-arch curve with brisk temple breeze ripple
+      baseAngles = [-1.82, -2.14, -2.85, 2.38, 1.92, 1.66];
       waveAmp = 0.22;
       waveSpd = 5.4;
-      stiff = 0.24;
+      stiff = 0.26;
     } else if (state === 'leap_of_faith') {
       // Streams dramatically skyward in the eagle dive
       baseAngles = [-1.7, -1.8, -1.9, -2.0, -2.15, -2.3];
@@ -492,7 +499,7 @@
       waveSpd = 12.0;
       stiff = 0.28;
     } else if (state === 'fall' || state === 'jump') {
-      baseAngles = [-2.4, -2.75, -3.0, 2.9, 2.6, 2.3];
+      baseAngles = [-1.95, -2.28, -2.92, 2.48, 2.02, 1.75];
       waveAmp = 0.18;
       waveSpd = 7.5;
     }
@@ -559,24 +566,25 @@
   // Biomechanical Pose Synthesizer (12 Core States + 8 Distinct Parkour Moves)
   // ---------------------------------------------------------------------------
 
-  // Anatomical constants matching PLAYER_H=60, PLAYER_W=34
-  var _bbTORSO_LEN = 18.5;
-  var _bbTHIGH = 13.8;
-  var _bbSHIN = 13.5;
-  var _bbUARM = 13.2;
-  var _bbFARM = 14.2;
+  // True Primate / Papio Baboon anatomical proportions:
+  // SHORTER, deeply crouched hind legs + LONGER, powerful muscular furry arms reaching past knees to stone!
+  var _bbTORSO_LEN = 19.0;
+  var _bbTHIGH = 11.8;
+  var _bbSHIN = 11.5;
+  var _bbUARM = 15.2;
+  var _bbFARM = 17.0;
 
   function _bbCreatePose() {
     return {
       // Hip position in character-local space (y=0 is ground, -y is up)
-      hipX: 0,
-      hipY: -24.5,
-      // Torso lean (radians, + = leaning forward toward +X)
-      torsoLean: 0.22,
+      hipX: -2.0,
+      hipY: -18.5,
+      // Forward-hunched primate spine (~38 deg default!)
+      torsoLean: 0.66,
       // Whole-body rotation around pivot (for flips, rolls, dives, vaults)
       bodyRot: 0,
       pivotX: 0,
-      pivotY: -31,
+      pivotY: -27,
       // 2.5D longitudinal twist/yaw (radians, 0=profile right, PI/2=facing camera, PI=back/left)
       yaw: 0,
       // Dedicated 2.5D view mode: 'profile' | 'front_sideflip' | 'cork_twist' | 'back_reverse'
@@ -588,17 +596,17 @@
       moveProgress: 0,
       // Scale foreshortening for 2.5D turns (sideflip, reverse, cork)
       torsoWidthScale: 1,
-      headPitch: 0,
+      headPitch: -0.48,
       headLookCamera: 0, // 0 = profile, 1 = facing camera (for sideflip/cork/reverse)
       // End-effector targets in torso-local space (before bodyRot)
-      footNearX: 5,
+      footNearX: 7.0,
       footNearY: 0,
-      footFarX: -5,
+      footFarX: -7.5,
       footFarY: 0,
-      handNearX: 10,
-      handNearY: -27,
-      handFarX: -4,
-      handFarY: -25,
+      handNearX: 17.5,
+      handNearY: -1.0,
+      handFarX: 6.0,
+      handFarY: -14.0,
       // Natural IK bend directions (+1 forward knee / -1 backward elbow)
       kneeNearBend: 1,
       kneeFarBend: 1,
@@ -612,12 +620,12 @@
       coattailFlare: 0,
       hoodFlutter: 0,
       // Computed anchors (torso-local, before bodyRot)
-      shX: 3.5,
-      shY: -42.5,
-      headX: 5.5,
-      headY: -50.5,
-      tailAnchorX: -4.5,
-      tailAnchorY: -25.5
+      shX: 9.5,
+      shY: -33.5,
+      headX: 13.5,
+      headY: -40.0,
+      tailAnchorX: -6.5,
+      tailAnchorY: -20.0
     };
   }
 
@@ -632,14 +640,14 @@
     var sqX = player.squashX || 1;
     var sqY = player.squashY || 1;
 
-    // Defaults (Athletic Assassin Idle)
+    // Defaults (Low Coiled Forward-Hunched Primate Crouch!)
     var breath = Math.sin(time * 2.5);
-    pose.hipX = 0;
-    pose.hipY = -24.5 + breath * 0.85;
-    pose.torsoLean = 0.22 + breath * 0.025;
+    pose.hipX = -2.0;
+    pose.hipY = -18.5 + breath * 0.7;
+    pose.torsoLean = 0.66 + breath * 0.03; // ~38° forward-hunched baboon spine!
     pose.bodyRot = 0;
     pose.pivotX = 0;
-    pose.pivotY = -30;
+    pose.pivotY = -27;
     pose.yaw = 0;
     pose.viewMode = 'profile';
     pose.twistScaleX = 1;
@@ -648,16 +656,16 @@
     pose.wingFlare = 0;
     pose.moveProgress = p;
     pose.torsoWidthScale = 1;
-    pose.headPitch = -0.05 + breath * 0.02;
+    pose.headPitch = -0.46 + breath * 0.02; // Snout & glowing eyes locked straight ahead!
     pose.headLookCamera = 0;
-    pose.footNearX = 6.5;
+    pose.footNearX = 7.0;
     pose.footNearY = 0;
-    pose.footFarX = -6.5;
+    pose.footFarX = -7.5;
     pose.footFarY = -0.5;
-    pose.handNearX = 9.5;
-    pose.handNearY = -26.5 + breath * 0.7;
-    pose.handFarX = -6.0;
-    pose.handFarY = -24.5 + breath * 0.6;
+    pose.handNearX = 17.5;
+    pose.handNearY = -1.2 + breath * 0.4;
+    pose.handFarX = 6.5;
+    pose.handFarY = -14.5 + breath * 0.6;
     pose.kneeNearBend = 1;
     pose.kneeFarBend = 1;
     pose.elbowNearBend = -1;
@@ -674,45 +682,63 @@
     // -----------------------------------------------------------------------
 
     if (state === 'idle') {
-      // Subtle ready stance with poised assassin hand near waist buckle
-      pose.handNearX = 8.5 + Math.sin(time * 1.4) * 0.8;
-      pose.handNearY = -25.5 + breath * 0.8;
-      pose.handFarX = -5.5;
-      pose.handFarY = -23.5 + breath * 0.5;
+      // Low, coiled baboon predator crouch: near long furry arm knuckle resting right on/near the stone,
+      // far arm poised ready to bound, head peering alertly forward!
+      pose.hipX = -2.5;
+      pose.hipY = -18.2 + breath * 0.7;
+      pose.torsoLean = 0.68 + breath * 0.03; // ~39° forward-hunched primate spine!
+      pose.headPitch = -0.48 + Math.sin(time * 1.2) * 0.04;
+      pose.footNearX = 7.5;
+      pose.footNearY = 0;
+      pose.footFarX = -8.0;
+      pose.footFarY = 0;
+      // Near knuckle braced right at stone level; far arm coiled ready!
+      pose.handNearX = 18.0 + Math.sin(time * 1.4) * 0.6;
+      pose.handNearY = -1.0;
+      pose.handFarX = 5.5;
+      pose.handFarY = -13.5 + breath * 0.6;
     } else if (state === 'run' || state === 'sprint') {
+      // QUADRUPEDAL / KNUCKLE-BOUNDING BABOON GALLOP!
+      // Deeply hunched primate spine (~37°–46°), hind legs coiling & springing explosively,
+      // and LONG muscular front arms swinging DOWN LOW to touch/push off the stone ground on alternating strides!
       var isSprint = state === 'sprint';
       var ph = _bbMod1(runCycle) * _bbTAU;
-      var sAmp = isSprint ? 1.0 : _bbClamp(0.65 + speedRatio * 0.35, 0.55, 1.0);
-      var strideX = (isSprint ? 17.5 : 14.5) * sAmp;
-      var liftY = (isSprint ? 10.5 : 8.2) * sAmp;
+      var sAmp = isSprint ? 1.0 : _bbClamp(0.72 + speedRatio * 0.28, 0.65, 1.0);
+      var strideX = (isSprint ? 16.5 : 13.8) * sAmp;
+      var liftY = (isSprint ? 10.2 : 7.8) * sAmp;
 
-      var bob = Math.abs(Math.sin(ph)) * (isSprint ? 3.2 : 2.6);
-      pose.hipX = isSprint ? 3.0 : 1.5;
-      pose.hipY = (isSprint ? -22.2 : -24.0) - bob;
-      pose.torsoLean = (isSprint ? 0.68 : 0.42) + Math.sin(ph * 2) * 0.04;
-      pose.headPitch = isSprint ? -0.35 : -0.18;
+      // Explosive bounding arc (rises when springing off hind legs, drops low as long front knuckles strike stone!)
+      var boundLift = Math.max(0, Math.sin(ph)) * (isSprint ? 6.2 : 3.8);
+      pose.hipX = isSprint ? -2.0 : -1.5;
+      pose.hipY = (isSprint ? -17.8 : -19.0) - boundLift;
+      pose.torsoLean = (isSprint ? 0.80 : 0.66) + Math.sin(ph) * (isSprint ? 0.14 : 0.09); // ~38°–46°!
+      pose.headPitch = -pose.torsoLean * 0.72;
 
-      // Near leg
-      var nSin = Math.sin(ph);
-      var nCos = Math.cos(ph);
-      pose.footNearX = pose.hipX + nCos * strideX;
-      pose.footNearY = Math.min(0, -Math.max(0, nSin) * liftY);
+      // Coiling & springing baboon hind legs (rotary gallop stagger in sprint, alternating bound in run!)
+      var hindLPh = ph;
+      var hindRPh = ph + (isSprint ? 0.85 : _bbPI);
+      pose.footNearX = pose.hipX + Math.cos(hindLPh) * strideX;
+      pose.footNearY = Math.min(0, -Math.max(0, Math.sin(hindLPh)) * liftY);
 
-      // Far leg (opposite phase)
-      var fSin = Math.sin(ph + _bbPI);
-      var fCos = Math.cos(ph + _bbPI);
-      pose.footFarX = pose.hipX + fCos * strideX;
-      pose.footFarY = Math.min(0, -Math.max(0, fSin) * liftY);
+      pose.footFarX = pose.hipX + Math.cos(hindRPh) * strideX;
+      pose.footFarY = Math.min(0, -Math.max(0, Math.sin(hindRPh)) * liftY);
 
-      // Opposite arm swing (baboon power pump — knuckles drop low in sprint!)
-      var armSpan = isSprint ? 16.5 : 13.5;
+      // LONG MUSCULAR FRONT ARMS swinging DOWN LOW to plant knuckles & push off the stone ground (y ≈ 0)!
+      var armSpan = (isSprint ? 18.5 : 15.5) * sAmp;
       var shEstX = pose.hipX + Math.sin(pose.torsoLean) * _bbTORSO_LEN;
       var shEstY = pose.hipY - Math.cos(pose.torsoLean) * _bbTORSO_LEN;
-      var dropLow = isSprint ? 5.5 : 2.5;
-      pose.handNearX = shEstX + Math.cos(ph + _bbPI) * armSpan + 2;
-      pose.handNearY = shEstY + 13.5 + dropLow - Math.sin(ph + _bbPI) * 5.0;
-      pose.handFarX = shEstX + Math.cos(ph) * armSpan + 1;
-      pose.handFarY = shEstY + 13.0 + dropLow - Math.sin(ph) * 4.5;
+      var armLPh = ph + _bbPI;
+      var armRPh = ph + (isSprint ? _bbPI + 0.90 : 0);
+
+      // When sin(armPh) <= 0, arm is sweeping DOWN & BACK pushing along the stone (y ≈ -0.5);
+      // When sin(armPh) > 0, arm lifts forward to reach for the next knuckle-plant!
+      var nArmLift = Math.max(0, Math.sin(armLPh)) * (isSprint ? 11.0 : 8.5);
+      var fArmLift = Math.max(0, Math.sin(armRPh)) * (isSprint ? 11.0 : 8.5);
+      pose.handNearX = shEstX + Math.cos(armLPh) * armSpan + 5.5;
+      pose.handNearY = Math.min(-0.5, -nArmLift - (shEstY < -36 ? 2.5 : 0.5));
+
+      pose.handFarX = shEstX + Math.cos(armRPh) * armSpan + 4.5;
+      pose.handFarY = Math.min(-0.5, -fArmLift - (shEstY < -36 ? 2.5 : 0.5));
 
       pose.coattailFlare = isSprint ? 0.85 : 0.5;
       pose.hoodFlutter = isSprint ? 0.7 : 0.35;
@@ -1502,7 +1528,9 @@
   }
 
   /**
-   * Draws a 2-bone Baboon Assassin leg (hip -> knee -> wrapped shin -> grasping monkey foot).
+   * Draws a 2-bone deeply crouched Baboon Assassin hind leg:
+   * muscular furry thigh & calf with shaggy fur tufts, compact leather shin wrap,
+   * and wide grasping primate foot with prominent opposable big toe (hallux)!
    */
   function _bbDrawLeg(ctx, hx, hy, ik, pal, isFar) {
     var kx = ik.jx;
@@ -1514,30 +1542,56 @@
     var thighHi = isFar ? null : pal.furLight;
     var thighSh = isFar ? null : pal.furDark;
 
-    // Muscular baboon thigh (partially draped in dark assassin breeches)
-    _bbDrawTaperedSegment(ctx, hx, hy, kx, ky, 4.4, 3.3, thighCol, thighHi, thighSh);
+    // Thick muscular baboon thigh (shorter, crouched primate haunch!)
+    _bbDrawTaperedSegment(ctx, hx, hy, kx, ky, 5.2, 3.8, thighCol, thighHi, thighSh);
+
+    // Shaggy thigh/haunch fur tuft sticking behind upper leg
+    if (!isFar) {
+      var tx = _bbLerp(hx, kx, 0.42);
+      var ty = _bbLerp(hy, ky, 0.42);
+      ctx.fillStyle = pal.maneMid;
+      ctx.beginPath();
+      ctx.moveTo(tx - 2.0, ty - 2.2);
+      ctx.lineTo(tx - 6.6, ty + 1.4);
+      ctx.lineTo(tx - 1.4, ty + 3.2);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     // Knee leather guard cap
     ctx.beginPath();
-    _bbArc(ctx, kx, ky, 3.0, 0, _bbTAU);
+    _bbArc(ctx, kx, ky, 3.1, 0, _bbTAU);
     ctx.fillStyle = isFar ? pal.leatherDark : pal.leatherMid;
     ctx.fill();
 
-    // Shin (muscular baboon calf + dark leather Assassin shin wrap)
-    _bbDrawTaperedSegment(ctx, kx, ky, fx, fy, 3.2, 2.1, thighCol, thighHi, thighSh);
+    // Muscular furry baboon calf
+    _bbDrawTaperedSegment(ctx, kx, ky, fx, fy, 3.5, 2.2, thighCol, thighHi, thighSh);
 
-    // Wrapped leather shin greave on lower 60% of calf
-    var wx1 = _bbLerp(kx, fx, 0.25);
-    var wy1 = _bbLerp(ky, fy, 0.25);
-    var wx2 = _bbLerp(kx, fx, 0.88);
-    var wy2 = _bbLerp(ky, fy, 0.88);
+    // Distinct furry calf tuft peeking behind knee/upper shin
+    if (!isFar) {
+      var cx = _bbLerp(kx, fx, 0.30);
+      var cy = _bbLerp(ky, fy, 0.30);
+      ctx.fillStyle = pal.maneLight;
+      ctx.beginPath();
+      ctx.moveTo(cx - 1.2, cy - 1.8);
+      ctx.lineTo(cx - 5.4, cy + 1.0);
+      ctx.lineTo(cx - 0.8, cy + 2.6);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Compact wrapped leather shin greave on mid-lower calf (leaves furry knee & ankle visible!)
+    var wx1 = _bbLerp(kx, fx, 0.34);
+    var wy1 = _bbLerp(ky, fy, 0.34);
+    var wx2 = _bbLerp(kx, fx, 0.84);
+    var wy2 = _bbLerp(ky, fy, 0.84);
     _bbDrawTaperedSegment(
       ctx,
       wx1,
       wy1,
       wx2,
       wy2,
-      2.8,
+      2.9,
       2.2,
       isFar ? pal.leatherDark : pal.leatherMid,
       isFar ? null : pal.leatherLight,
@@ -1546,54 +1600,64 @@
 
     // Gold greave clasp band
     if (!isFar) {
-      var bx = _bbLerp(kx, fx, 0.36);
-      var by = _bbLerp(ky, fy, 0.36);
+      var bx = _bbLerp(kx, fx, 0.42);
+      var by = _bbLerp(ky, fy, 0.42);
       var dx = fx - kx;
       var dy = fy - ky;
       var d = Math.hypot(dx, dy) || 1;
       var nx = -dy / d;
       var ny = dx / d;
       ctx.beginPath();
-      ctx.moveTo(bx - nx * 2.7, by - ny * 2.7);
-      ctx.lineTo(bx + nx * 2.7, by + ny * 2.7);
+      ctx.moveTo(bx - nx * 2.8, by - ny * 2.8);
+      ctx.lineTo(bx + nx * 2.8, by + ny * 2.8);
       ctx.strokeStyle = pal.goldMid;
       ctx.lineWidth = 1.4;
       ctx.stroke();
     }
 
-    // Grasping Baboon Foot (elongated primate foot with opposable big toe!)
+    // WIDE GRASPING PRIMATE FOOT (elongated monkey foot + distinct toes + prominent opposable hallux!)
     var footAng = Math.atan2(fy - ky, fx - kx) - _bbPI * 0.42;
-    // Clamp foot angle slightly toward horizontal when low to ground
     if (fy > -4) {
-      footAng = _bbLerp(footAng, 0.05, 0.65);
+      footAng = _bbLerp(footAng, 0.04, 0.72);
     }
     ctx.save();
     ctx.translate(fx, fy);
     ctx.rotate(footAng);
     ctx.fillStyle = isFar ? pal.handFar : pal.handSkin;
-    // Main foot arch + toes
+    // Main arched primate foot sole
     ctx.beginPath();
-    ctx.moveTo(-2.5, -1.6);
-    ctx.lineTo(5.6, -0.4);
-    ctx.quadraticCurveTo(7.4, 0.6, 5.8, 1.9);
-    ctx.lineTo(-2.2, 1.8);
-    ctx.quadraticCurveTo(-3.6, 0.6, -2.5, -1.6);
+    ctx.moveTo(-3.2, -1.8);
+    ctx.lineTo(6.4, -0.7);
+    ctx.quadraticCurveTo(8.8, 0.4, 7.2, 2.0);
+    ctx.lineTo(-2.6, 2.0);
+    ctx.quadraticCurveTo(-4.4, 0.6, -3.2, -1.8);
     ctx.closePath();
     ctx.fill();
-    // Opposable primate big toe gripping forward-down
+    // Distinct splayed primate toes + bold opposable BIG TOE (hallux)!
+    ctx.strokeStyle = isFar ? pal.handFar : pal.handSkin;
+    ctx.lineWidth = 1.35;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(5.8, -0.4);
+    ctx.quadraticCurveTo(8.4, -0.8, 9.2, 0.6);
+    ctx.moveTo(5.6, 0.8);
+    ctx.quadraticCurveTo(8.0, 1.2, 8.6, 2.2);
+    ctx.stroke();
+    // Opposable primate hallux (big toe) splayed clearly forward-down!
     ctx.beginPath();
     ctx.moveTo(2.4, 0.6);
-    ctx.quadraticCurveTo(4.8, 2.8, 6.2, 1.8);
-    ctx.lineWidth = 1.3;
+    ctx.quadraticCurveTo(5.2, 3.8, 7.2, 2.6);
+    ctx.lineWidth = 1.65;
     ctx.strokeStyle = isFar ? pal.handFar : pal.furDark;
-    ctx.lineCap = 'round';
     ctx.stroke();
     ctx.restore();
   }
 
   /**
-   * Draws a 2-bone Baboon Assassin arm (shoulder -> elbow -> dark leather bracer
-   * with gleaming gold-brass plates -> grasping monkey hand).
+   * Draws a LONGER, thicker furry Baboon Assassin arm:
+   * compact ivory shoulder band, shaggy olive-brown upper arm & elbow/wrist fur tufts,
+   * dark leather gold-plated Assassin bracer (with vault glint!), and wide 5-fingered
+   * grasping dark monkey hand capable of quadrupedal knuckle-bounding!
    */
   function _bbDrawArm(ctx, sx, sy, ik, pal, isFar, glintIntensity) {
     var ex = ik.jx;
@@ -1605,47 +1669,29 @@
     var furHi = isFar ? null : pal.furLight;
     var furSh = isFar ? null : pal.furDark;
 
-    // Ivory assassin shoulder sleeve cap
-    var slX = _bbLerp(sx, ex, 0.42);
-    var slY = _bbLerp(sy, ey, 0.42);
+    // Compact ivory assassin shoulder band (leaves furry upper arm prominent!)
+    var slX = _bbLerp(sx, ex, 0.28);
+    var slY = _bbLerp(sy, ey, 0.28);
     _bbDrawTaperedSegment(
       ctx,
       sx,
       sy,
       slX,
       slY,
-      4.3,
-      3.4,
+      4.6,
+      3.8,
       isFar ? pal.ivoryShadow : pal.ivoryMid,
       isFar ? null : pal.ivoryBright,
       pal.ivoryShadow
     );
 
-    // Muscular baboon upper arm
-    _bbDrawTaperedSegment(ctx, slX, slY, ex, ey, 3.4, 2.8, furCol, furHi, furSh);
+    // Thick muscular furry baboon upper arm
+    _bbDrawTaperedSegment(ctx, slX, slY, ex, ey, 4.1, 3.4, furCol, furHi, furSh);
 
-    // Muscular baboon forearm
-    _bbDrawTaperedSegment(ctx, ex, ey, hx, hy, 2.9, 2.0, furCol, furHi, furSh);
+    // Longer, thick muscular furry baboon forearm!
+    _bbDrawTaperedSegment(ctx, ex, ey, hx, hy, 3.5, 2.4, furCol, furHi, furSh);
 
-    // Iconic Assassin Dark Leather Forearm Bracer (with gold-brass plates!)
-    var br1X = _bbLerp(ex, hx, 0.22);
-    var br1Y = _bbLerp(ey, hy, 0.22);
-    var br2X = _bbLerp(ex, hx, 0.90);
-    var br2Y = _bbLerp(ey, hy, 0.90);
-    _bbDrawTaperedSegment(
-      ctx,
-      br1X,
-      br1Y,
-      br2X,
-      br2Y,
-      2.9,
-      2.4,
-      isFar ? pal.leatherDark : pal.leatherMid,
-      isFar ? null : pal.leatherLight,
-      pal.leatherDark
-    );
-
-    // Gleaming Gold-Brass Bracer Plate & Hidden-Blade Ridge
+    // Distinct olive-brown shaggy ELBOW FUR TUFTS sticking out behind elbow!
     var dx = hx - ex;
     var dy = hy - ey;
     var d = Math.hypot(dx, dy) || 1;
@@ -1655,52 +1701,106 @@
     var ny = ux;
 
     if (!isFar) {
-      // Gold plate ridge along outer forearm
+      ctx.fillStyle = pal.maneMid;
       ctx.beginPath();
-      ctx.moveTo(br1X + nx * 1.6, br1Y + ny * 1.6);
-      ctx.lineTo(br2X + nx * 1.4, br2Y + ny * 1.4);
+      ctx.moveTo(ex - ux * 1.0 - nx * 2.2, ey - uy * 1.0 - ny * 2.2);
+      ctx.lineTo(ex - ux * 3.8 - nx * 6.4, ey - uy * 3.8 - ny * 6.4);
+      ctx.lineTo(ex + ux * 2.6 - nx * 4.6, ey + uy * 2.6 - ny * 4.6);
+      ctx.lineTo(ex + ux * 1.5 - nx * 7.2, ey + uy * 1.5 - ny * 7.2);
+      ctx.lineTo(ex + ux * 5.8 - nx * 2.6, ey + uy * 5.8 - ny * 2.6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sunlit fur tip highlight on elbow tuft
+      ctx.strokeStyle = pal.maneSilver;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(ex - ux * 3.0 - nx * 5.6, ey - uy * 3.0 - ny * 5.6);
+      ctx.lineTo(ex + ux * 1.2 - nx * 6.4, ey + uy * 1.2 - ny * 6.4);
+      ctx.stroke();
+    }
+
+    // Compact Iconic Assassin Dark Leather Forearm Bracer (leaves furry upper forearm & wrist fur visible!)
+    var br1X = _bbLerp(ex, hx, 0.34);
+    var br1Y = _bbLerp(ey, hy, 0.34);
+    var br2X = _bbLerp(ex, hx, 0.88);
+    var br2Y = _bbLerp(ey, hy, 0.88);
+    _bbDrawTaperedSegment(
+      ctx,
+      br1X,
+      br1Y,
+      br2X,
+      br2Y,
+      3.1,
+      2.5,
+      isFar ? pal.leatherDark : pal.leatherMid,
+      isFar ? null : pal.leatherLight,
+      pal.leatherDark
+    );
+
+    // Subtle furry wrist ruff peeking out right between bracer & monkey hand
+    if (!isFar) {
+      var wrX = _bbLerp(ex, hx, 0.92);
+      var wrY = _bbLerp(ey, hy, 0.92);
+      ctx.strokeStyle = pal.maneLight;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(wrX - nx * 2.8, wrY - ny * 2.8);
+      ctx.lineTo(wrX + nx * 2.8, wrY + ny * 2.8);
+      ctx.stroke();
+    }
+
+    // Gleaming Gold-Brass Bracer Plate & Hidden-Blade Ridge
+    if (!isFar) {
+      ctx.beginPath();
+      ctx.moveTo(br1X + nx * 1.7, br1Y + ny * 1.7);
+      ctx.lineTo(br2X + nx * 1.5, br2Y + ny * 1.5);
       ctx.strokeStyle = pal.goldMid;
       ctx.lineWidth = 1.6;
       ctx.lineCap = 'round';
       ctx.stroke();
 
-      // Gold wrist & elbow cuff rings
       ctx.beginPath();
-      ctx.moveTo(br2X - nx * 2.5, br2Y - ny * 2.5);
-      ctx.lineTo(br2X + nx * 2.5, br2Y + ny * 2.5);
+      ctx.moveTo(br2X - nx * 2.6, br2Y - ny * 2.6);
+      ctx.lineTo(br2X + nx * 2.6, br2Y + ny * 2.6);
       ctx.strokeStyle = pal.goldBright;
       ctx.lineWidth = 1.25;
       ctx.stroke();
     } else {
       ctx.beginPath();
-      ctx.moveTo(br2X - nx * 2.1, br2Y - ny * 2.1);
-      ctx.lineTo(br2X + nx * 2.1, br2Y + ny * 2.1);
+      ctx.moveTo(br2X - nx * 2.2, br2Y - ny * 2.2);
+      ctx.lineTo(br2X + nx * 2.2, br2Y + ny * 2.2);
       ctx.strokeStyle = pal.goldDark;
       ctx.lineWidth = 1.1;
       ctx.stroke();
     }
 
-    // Grasping Monkey Hand (curved agile fingers + thumb)
+    // WIDE 5-FINGERED GRASPING DARK MONKEY HAND (broad primate palm + 4 curled fingers + opposable thumb!)
     var handAng = Math.atan2(dy, dx);
     ctx.save();
     ctx.translate(hx, hy);
     ctx.rotate(handAng);
     ctx.fillStyle = isFar ? pal.handFar : pal.handSkin;
-    // Palm
+    // Broad grasping primate palm
     ctx.beginPath();
-    _bbArc(ctx, 1.5, 0, 2.3, 0, _bbTAU);
+    ctx.ellipse(2.0, 0, 3.1, 2.5, 0, 0, _bbTAU);
     ctx.fill();
-    // Agile curled fingers
+    // 4 long agile dark primate fingers + opposable thumb!
     ctx.strokeStyle = isFar ? pal.handFar : pal.handSkin;
     ctx.lineWidth = 1.25;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(2.4, -1.2);
-    ctx.quadraticCurveTo(5.2, -1.6, 5.8, 0.2);
-    ctx.moveTo(2.8, 0.1);
-    ctx.quadraticCurveTo(5.6, 0.2, 5.5, 1.7);
-    ctx.moveTo(1.6, 1.4);
-    ctx.quadraticCurveTo(3.4, 3.0, 4.2, 2.1);
+    ctx.moveTo(3.2, -1.8);
+    ctx.quadraticCurveTo(6.6, -2.2, 7.6, -0.4);
+    ctx.moveTo(3.6, -0.6);
+    ctx.quadraticCurveTo(7.2, -0.7, 7.6, 1.0);
+    ctx.moveTo(3.4, 0.6);
+    ctx.quadraticCurveTo(6.6, 0.9, 6.8, 2.3);
+    ctx.moveTo(2.6, 1.5);
+    ctx.quadraticCurveTo(5.4, 2.2, 5.8, 3.0);
+    // Opposable primate thumb splayed wide
+    ctx.moveTo(1.2, 1.8);
+    ctx.quadraticCurveTo(2.8, 4.4, 4.4, 3.6);
     ctx.stroke();
     ctx.restore();
 
@@ -1712,7 +1812,6 @@
       ctx.save();
       ctx.translate(gx, gy);
       ctx.globalAlpha = _bbClamp(glintIntensity * 0.92, 0, 1);
-      // Warm gold-white 4-point metallic star glint
       ctx.fillStyle = '#fff9df';
       ctx.beginPath();
       ctx.moveTo(0, -gR);
@@ -1727,9 +1826,9 @@
   }
 
   /**
-   * Draws the layered Ivory Assassin Tunic, split coattails, diagonal leather
-   * bandolier, metallic brass Assassin buckle, crimson waist sash wrap, and
-   * fluffy dark olive-russet baboon shoulder mane!
+   * Draws the TRUE BABOON forward-hunched furry primate torso, subtle warm russet rump cue,
+   * cropped agile Ivory Assassin front tabard/vest, diagonal leather bandolier, metallic brass
+   * Assassin buckle, crimson waist sash wrap, and MASSIVE 3-tier shaggy Hamadryas-Olive shoulder mane!
    */
   function _bbDrawTorsoAndTunic(ctx, pose, pal, time, drawBackCoattailOnly) {
     var hx = pose.hipX;
@@ -1748,62 +1847,99 @@
     var nx = -uy; // points backward (-X when upright)
     var ny = ux;
 
-    var chestW = 6.2 * wScale;
-    var waistW = 4.6 * wScale;
+    var chestW = 7.4 * wScale;
+    var waistW = 4.4 * wScale;
 
     if (drawBackCoattailOnly) {
-      // Flowing BACK split ivory coattail with crimson inner edge
-      var tailWave = Math.sin(time * 9.5) * (1.5 + flare * 2.8);
-      var coatLen = 14.5 + flare * 3.5;
-      var cbx = hx - ux * coatLen + nx * (4.5 + flare * 6.5) + tailWave * 0.35;
-      var cby = hy - uy * coatLen + ny * (4.5 + flare * 6.5) + tailWave * 0.45;
+      // Shortened, agile back split coattail (keeps baboon rump & broken-arch tail clearly visible!)
+      var tailWave = Math.sin(time * 9.5) * (1.2 + flare * 2.2);
+      var coatLen = 9.5 + flare * 2.5;
+      var cbx = hx - ux * coatLen + nx * (3.8 + flare * 5.0) + tailWave * 0.32;
+      var cby = hy - uy * coatLen + ny * (3.8 + flare * 5.0) + tailWave * 0.42;
       ctx.beginPath();
-      ctx.moveTo(hx + nx * (waistW * 0.85), hy + ny * (waistW * 0.85));
+      ctx.moveTo(hx + nx * (waistW * 0.80), hy + ny * (waistW * 0.80));
       ctx.quadraticCurveTo(
-        hx - ux * (coatLen * 0.52) + nx * (waistW + flare * 5.2),
-        hy - uy * (coatLen * 0.52) + ny * (waistW + flare * 5.2),
+        hx - ux * (coatLen * 0.52) + nx * (waistW + flare * 4.2),
+        hy - uy * (coatLen * 0.52) + ny * (waistW + flare * 4.2),
         cbx,
         cby
       );
-      ctx.lineTo(cbx - nx * 6.2, cby - ny * 6.2);
+      ctx.lineTo(cbx - nx * 4.8, cby - ny * 4.8);
       ctx.quadraticCurveTo(
-        hx - ux * (coatLen * 0.45) - nx * 1.2,
-        hy - uy * (coatLen * 0.45) - ny * 1.2,
-        hx - nx * 1.5,
-        hy - ny * 1.5
+        hx - ux * (coatLen * 0.45) - nx * 1.0,
+        hy - uy * (coatLen * 0.45) - ny * 1.0,
+        hx - nx * 1.2,
+        hy - ny * 1.2
       );
       ctx.closePath();
       ctx.fillStyle = pal.ivoryShadow;
       ctx.fill();
-      // Subtle crimson inner hem peeking along bottom of back coattail
       ctx.beginPath();
       ctx.moveTo(cbx, cby);
-      ctx.lineTo(cbx - nx * 6.2, cby - ny * 6.2);
+      ctx.lineTo(cbx - nx * 4.8, cby - ny * 4.8);
       ctx.strokeStyle = pal.crimsonMid;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
       return;
     }
 
-    // 1. Main Layered Ivory Assassin Tunic (tapered heroic V-torso)
+    // 1. EXPOSED MUSCULAR FORWARD-HUNCHED FURRY PRIMATE BACK & NARROW TAPERED WAIST!
     ctx.beginPath();
-    ctx.moveTo(sx - nx * chestW, sy - ny * chestW); // Front chest/shoulder
+    ctx.moveTo(sx - nx * (chestW * 0.92), sy - ny * (chestW * 0.92)); // Broad primate chest
     ctx.quadraticCurveTo(
-      _bbLerp(sx, hx, 0.45) - nx * (chestW * 0.95),
-      _bbLerp(sy, hy, 0.45) - ny * (chestW * 0.95),
+      _bbLerp(sx, hx, 0.50) - nx * (chestW * 0.86),
+      _bbLerp(sy, hy, 0.50) - ny * (chestW * 0.86),
       hx - nx * waistW,
       hy - ny * waistW
     );
-    ctx.lineTo(hx + nx * waistW, hy + ny * waistW);
+    ctx.lineTo(hx + nx * (waistW * 1.18), hy + ny * (waistW * 1.18)); // Furry primate rump
+    // Pronounced arched/hunched baboon dorsal back hump!
     ctx.quadraticCurveTo(
-      _bbLerp(sx, hx, 0.48) + nx * (chestW * 0.9),
-      _bbLerp(sy, hy, 0.48) + ny * (chestW * 0.9),
-      sx + nx * (chestW * 0.95),
-      sy + ny * (chestW * 0.95)
+      _bbLerp(sx, hx, 0.38) + nx * (chestW * 1.26),
+      _bbLerp(sy, hy, 0.38) + ny * (chestW * 1.26),
+      sx + nx * (chestW * 1.18),
+      sy + ny * (chestW * 1.18)
     );
     ctx.closePath();
 
-    // Directional golden-hour shading across tunic (warm ivory top-left -> cool shadow bottom-right)
+    var furGrad = ctx.createLinearGradient(
+      sx + nx * chestW,
+      sy + ny * chestW,
+      hx - nx * waistW,
+      hy - ny * waistW
+    );
+    furGrad.addColorStop(0, pal.maneMid);
+    furGrad.addColorStop(0.55, pal.furMid);
+    furGrad.addColorStop(1, pal.furDark);
+    ctx.fillStyle = furGrad;
+    ctx.fill();
+
+    // Subtle authentic stylized warm russet-umber baboon rump / callosity cue right under tail base!
+    var rumpX = hx + nx * (waistW * 1.05) - ux * 1.6;
+    var rumpY = hy + ny * (waistW * 1.05) - uy * 1.6;
+    ctx.fillStyle = pal.rumpRusset;
+    ctx.beginPath();
+    ctx.ellipse(rumpX, rumpY, 2.8, 2.2, lean, 0, _bbTAU);
+    ctx.fill();
+
+    // 2. CROPPED AGILE IVORY ASSASSIN FRONT VEST / TABARD (leaves hunched furry back clearly exposed!)
+    ctx.beginPath();
+    ctx.moveTo(sx - nx * (chestW * 0.96), sy - ny * (chestW * 0.96));
+    ctx.quadraticCurveTo(
+      _bbLerp(sx, hx, 0.45) - nx * (chestW * 0.92),
+      _bbLerp(sy, hy, 0.45) - ny * (chestW * 0.92),
+      hx - nx * (waistW * 1.04),
+      hy - ny * (waistW * 1.04)
+    );
+    ctx.lineTo(hx + nx * (waistW * 0.38), hy + ny * (waistW * 0.38));
+    ctx.quadraticCurveTo(
+      _bbLerp(sx, hx, 0.46) + nx * (chestW * 0.32),
+      _bbLerp(sy, hy, 0.46) + ny * (chestW * 0.32),
+      sx + nx * (chestW * 0.25),
+      sy + ny * (chestW * 0.25)
+    );
+    ctx.closePath();
+
     var grad = ctx.createLinearGradient(
       sx - nx * chestW,
       sy - ny * chestW,
@@ -1811,12 +1947,12 @@
       hy + ny * waistW
     );
     grad.addColorStop(0, pal.ivoryBright);
-    grad.addColorStop(0.58, pal.ivoryMid);
+    grad.addColorStop(0.62, pal.ivoryMid);
     grad.addColorStop(1, pal.ivoryShadow);
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Fine crimson-gold V-lapel trim down the front of the Assassin tunic
+    // Fine crimson-gold V-lapel trim down the front chest tabard
     ctx.beginPath();
     ctx.moveTo(sx - nx * (chestW * 0.65), sy - ny * (chestW * 0.65));
     ctx.lineTo(hx - nx * (waistW * 0.32), hy - ny * (waistW * 0.32));
@@ -1831,9 +1967,9 @@
     ctx.lineWidth = 0.85;
     ctx.stroke();
 
-    // 2. Diagonal Dark-Leather Chest Bandolier with throwing-knife studs
-    var bTopX = sx + nx * (chestW * 0.55);
-    var bTopY = sy + ny * (chestW * 0.55);
+    // 3. Diagonal Dark-Leather Chest Bandolier with brass studs
+    var bTopX = sx + nx * (chestW * 0.62);
+    var bTopY = sy + ny * (chestW * 0.62);
     var bBotX = hx - nx * (waistW * 0.72) + ux * 2.5;
     var bBotY = hy - ny * (waistW * 0.72) + uy * 2.5;
     ctx.beginPath();
@@ -1851,7 +1987,6 @@
     ctx.lineWidth = 1.1;
     ctx.stroke();
 
-    // Brass studs along chest bandolier
     for (var s = 0.25; s <= 0.75; s += 0.25) {
       var stX = _bbLerp(bTopX, bBotX, s);
       var stY = _bbLerp(bTopY, bBotY, s);
@@ -1861,32 +1996,29 @@
       ctx.fill();
     }
 
-    // 3. Crimson Waist Sash Wrap + Leather Belt + Metallic Brass Assassin Buckle!
+    // 4. Crimson Waist Sash Wrap + Metallic Brass Assassin A-Crest Buckle!
     var waistX = _bbLerp(hx, sx, 0.14);
     var waistY = _bbLerp(hy, sy, 0.14);
     ctx.beginPath();
-    ctx.moveTo(waistX - nx * (waistW + 1.0), waistY - ny * (waistW + 1.0));
-    ctx.lineTo(waistX + nx * (waistW + 1.0), waistY + ny * (waistW + 1.0));
+    ctx.moveTo(waistX - nx * (waistW + 1.1), waistY - ny * (waistW + 1.1));
+    ctx.lineTo(waistX + nx * (waistW + 1.1), waistY + ny * (waistW + 1.1));
     ctx.strokeStyle = pal.crimsonBright;
-    ctx.lineWidth = 4.5;
+    ctx.lineWidth = 4.4;
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Deeper crimson lower sash fold
     ctx.beginPath();
     ctx.moveTo(hx - nx * (waistW + 0.6), hy - ny * (waistW + 0.6));
     ctx.lineTo(hx + nx * (waistW + 0.6), hy + ny * (waistW + 0.6));
     ctx.strokeStyle = pal.crimsonDark;
-    ctx.lineWidth = 2.0;
+    ctx.lineWidth = 1.9;
     ctx.stroke();
 
-    // Metallic Brass Assassin A-Crest Buckle centered on waist!
-    var buckX = waistX - nx * (waistW * 0.32);
-    var buckY = waistY - ny * (waistW * 0.32);
+    var buckX = waistX - nx * (waistW * 0.34);
+    var buckY = waistY - ny * (waistW * 0.34);
     ctx.save();
     ctx.translate(buckX, buckY);
     ctx.rotate(lean);
-    // Outer brass diamond/crest
     ctx.fillStyle = pal.goldMid;
     ctx.beginPath();
     ctx.moveTo(0, -3.5);
@@ -1895,7 +2027,6 @@
     ctx.lineTo(-3.2, 0.8);
     ctx.closePath();
     ctx.fill();
-    // Bright brass inner A-peak highlight
     ctx.strokeStyle = pal.goldBright;
     ctx.lineWidth = 1.0;
     ctx.beginPath();
@@ -1905,89 +2036,109 @@
     ctx.stroke();
     ctx.restore();
 
-    // 4. Front Split Ivory Assassin Coattail (sleek pointed flap with gold-crimson trim)
-    var fCoatLen = 13.5 + flare * 2.5;
-    var fWave = Math.sin(time * 8.5 + 1.2) * (1.2 + flare * 2.0);
-    var ftX = hx - ux * fCoatLen - nx * (3.2 - flare * 2.5) + fWave * 0.3;
-    var ftY = hy - uy * fCoatLen - ny * (3.2 - flare * 2.5) + fWave * 0.3;
+    // 5. Sleek Cropped Front Split Ivory Assassin Coattail
+    var fCoatLen = 10.5 + flare * 2.0;
+    var fWave = Math.sin(time * 8.5 + 1.2) * (1.0 + flare * 1.8);
+    var ftX = hx - ux * fCoatLen - nx * (2.8 - flare * 2.0) + fWave * 0.3;
+    var ftY = hy - uy * fCoatLen - ny * (2.8 - flare * 2.0) + fWave * 0.3;
     ctx.beginPath();
     ctx.moveTo(hx - nx * (waistW * 0.9), hy - ny * (waistW * 0.9));
-    ctx.lineTo(ftX - nx * 2.0, ftY - ny * 2.0);
-    ctx.lineTo(ftX + nx * 3.8, ftY + ny * 3.8);
-    ctx.lineTo(hx + nx * 1.4, hy + ny * 1.4);
+    ctx.lineTo(ftX - nx * 1.8, ftY - ny * 1.8);
+    ctx.lineTo(ftX + nx * 3.2, ftY + ny * 3.2);
+    ctx.lineTo(hx + nx * 1.0, hy + ny * 1.0);
     ctx.closePath();
     ctx.fillStyle = pal.ivoryBright;
     ctx.fill();
-    // Crimson + gold edge trim on coattail tip
     ctx.beginPath();
-    ctx.moveTo(ftX - nx * 2.0, ftY - ny * 2.0);
-    ctx.lineTo(ftX + nx * 3.8, ftY + ny * 3.8);
+    ctx.moveTo(ftX - nx * 1.8, ftY - ny * 1.8);
+    ctx.lineTo(ftX + nx * 3.2, ftY + ny * 3.2);
     ctx.strokeStyle = pal.crimsonBright;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // 5. Fluffy Dark Olive-Russet Baboon Shoulder Mane (layered tufted fur collar!)
+    // 6. MASSIVE 3-TIER SHAGGY HAMADRYAS-OLIVE BABOON SHOULDER MANE & HUMP RUFF!
     ctx.save();
     ctx.translate(sx, sy);
-    ctx.rotate(lean * 0.7);
-    // Back mane fur tufts
+    ctx.rotate(lean * 0.65);
+
+    // Tier 1: Huge dark olive-charcoal outer cape-mane cascading over upper back & shoulders!
     ctx.fillStyle = pal.maneDark;
     ctx.beginPath();
-    ctx.moveTo(-8.2 * wScale, 2.5);
-    ctx.quadraticCurveTo(-10.5 * wScale, -1.5, -7.2 * wScale, -5.0);
-    ctx.lineTo(-4.0 * wScale, -3.2);
-    ctx.lineTo(-2.5 * wScale, -6.2);
-    ctx.lineTo(2.0 * wScale, -4.5);
-    ctx.lineTo(5.5 * wScale, -5.2);
-    ctx.quadraticCurveTo(8.5 * wScale, -1.0, 6.2 * wScale, 3.2);
-    ctx.quadraticCurveTo(0, 5.5, -8.2 * wScale, 2.5);
+    ctx.moveTo(-13.8 * wScale, 6.2);
+    ctx.lineTo(-16.2 * wScale, 0.8);
+    ctx.lineTo(-12.5 * wScale, -2.5);
+    ctx.lineTo(-14.2 * wScale, -6.4);
+    ctx.lineTo(-8.5 * wScale, -6.2);
+    ctx.lineTo(-6.2 * wScale, -9.8);
+    ctx.lineTo(-0.8 * wScale, -7.2);
+    ctx.lineTo(3.8 * wScale, -9.2);
+    ctx.lineTo(8.2 * wScale, -5.0);
+    ctx.quadraticCurveTo(11.4 * wScale, 0.2, 8.2 * wScale, 4.8);
+    ctx.lineTo(2.0 * wScale, 7.6);
+    ctx.lineTo(-5.2 * wScale, 8.8);
+    ctx.lineTo(-10.5 * wScale, 6.4);
     ctx.closePath();
     ctx.fill();
 
-    // Mid-layer olive-russet ruff tufts with warm rim
+    // Tier 2: Lush shaggy olive-ochre mid-mane spikes bursting wildly around neck & back!
     ctx.fillStyle = pal.maneMid;
     ctx.beginPath();
-    ctx.moveTo(-6.5 * wScale, 1.8);
-    ctx.lineTo(-8.2 * wScale, -1.6);
-    ctx.lineTo(-4.5 * wScale, -2.5);
-    ctx.lineTo(-5.0 * wScale, -4.8);
-    ctx.lineTo(-0.5 * wScale, -3.2);
-    ctx.lineTo(2.8 * wScale, -4.5);
-    ctx.lineTo(5.8 * wScale, -1.2);
-    ctx.lineTo(3.5 * wScale, 2.5);
-    ctx.lineTo(0.2 * wScale, 4.2);
-    ctx.lineTo(-3.5 * wScale, 2.6);
+    ctx.moveTo(-11.2 * wScale, 4.8);
+    ctx.lineTo(-13.8 * wScale, -0.4);
+    ctx.lineTo(-9.6 * wScale, -3.2);
+    ctx.lineTo(-11.0 * wScale, -6.8);
+    ctx.lineTo(-5.2 * wScale, -5.2);
+    ctx.lineTo(-3.2 * wScale, -8.4);
+    ctx.lineTo(1.8 * wScale, -5.8);
+    ctx.lineTo(6.2 * wScale, -6.2);
+    ctx.lineTo(8.2 * wScale, -1.2);
+    ctx.lineTo(5.0 * wScale, 4.2);
+    ctx.lineTo(-0.5 * wScale, 6.4);
+    ctx.lineTo(-6.4 * wScale, 5.2);
     ctx.closePath();
     ctx.fill();
 
-    // Highlight fur strokes & sunlit golden/silver rim on upper mane silhouette!
-    ctx.strokeStyle = pal.maneLight;
-    ctx.lineWidth = 1.25;
+    // Tier 3: Silvery olive-ochre Hamadryas outer ruff locks & sunlit golden rim!
+    ctx.fillStyle = pal.maneSilver;
+    ctx.beginPath();
+    ctx.moveTo(-9.0 * wScale, 2.6);
+    ctx.lineTo(-11.2 * wScale, -1.6);
+    ctx.lineTo(-7.2 * wScale, -3.2);
+    ctx.lineTo(-7.8 * wScale, -6.2);
+    ctx.lineTo(-2.6 * wScale, -4.4);
+    ctx.lineTo(1.2 * wScale, -6.4);
+    ctx.lineTo(4.8 * wScale, -2.8);
+    ctx.lineTo(2.4 * wScale, 2.2);
+    ctx.lineTo(-3.4 * wScale, 3.6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp shaggy fur-lock highlight strokes across the huge mane
+    ctx.strokeStyle = pal.furRim;
+    ctx.lineWidth = 1.2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-5.5 * wScale, -2.0);
-    ctx.lineTo(-3.2 * wScale, 0.8);
-    ctx.moveTo(-1.5 * wScale, -3.0);
-    ctx.lineTo(0.5 * wScale, 0.6);
-    ctx.moveTo(2.5 * wScale, -2.6);
-    ctx.lineTo(3.8 * wScale, 0.4);
-    ctx.stroke();
-
-    ctx.strokeStyle = pal.furRim;
-    ctx.lineWidth = 1.15;
-    ctx.beginPath();
-    ctx.moveTo(-8.4 * wScale, -0.8);
-    ctx.quadraticCurveTo(-7.2 * wScale, -4.8, -2.4 * wScale, -5.6);
-    ctx.quadraticCurveTo(2.8 * wScale, -5.2, 6.2 * wScale, -1.6);
+    ctx.moveTo(-13.2 * wScale, 0.2);
+    ctx.quadraticCurveTo(-11.6 * wScale, -6.6, -5.4 * wScale, -8.4);
+    ctx.quadraticCurveTo(1.6 * wScale, -8.2, 6.8 * wScale, -3.6);
+    ctx.moveTo(-8.4 * wScale, -1.5);
+    ctx.lineTo(-4.8 * wScale, 2.4);
+    ctx.moveTo(-3.2 * wScale, -3.4);
+    ctx.lineTo(-0.4 * wScale, 1.8);
+    ctx.moveTo(2.2 * wScale, -3.0);
+    ctx.lineTo(4.2 * wScale, 1.2);
     ctx.stroke();
     ctx.restore();
   }
 
   /**
-   * Draws the Expressive Baboon Head (elongated snout/muzzle, dark nose bridge,
-   * cheek hair tufts, golden-amber eyes / Animus cyan in Eagle Vision) crowned
-   * by the iconic Pointed Eagle-Beak Ivory Assassin Hood with crimson inner
-   * lining, crisp rim lighting, and fine gold-filigree edge trim!
+   * Draws the UNMISTAKABLE TRUE PAPIO BABOON HEAD:
+   * - MUCH longer, broader dog-like dark charcoal-umber baboon muzzle/snout projecting BOLDLY
+   *   FAR OUT past the pointed Eagle-Beak hood!
+   * - Sculpted snout bridge & maxillary cheek ridge, squared dark nose pad & visible nostril,
+   *   strong lower jaw + shaggy chin beard, heavy overhanging primate brow ridge,
+   *   close-set glowing amber-gold eyes (Animus cyan in Eagle Vision), huge olive-ochre cheek-ruffs,
+   *   AND rounded furry baboon ear peeking clearly out at the side of the hood!
    */
   function _bbDrawBaboonHeadAndHood(ctx, pose, pal, time, eagleVision) {
     var hx = pose.headX;
@@ -1998,25 +2149,24 @@
 
     ctx.save();
     ctx.translate(hx, hy);
-    ctx.rotate(pose.torsoLean * 0.42 + pitch);
+    ctx.rotate(pose.torsoLean * 0.46 + pitch);
 
-    // Subtle natural blink in calm states
     var blinkCycle = _bbMod1(time * 0.27);
     var isBlinking = blinkCycle > 0.965 && pose.auraType === null;
 
     // 1. Back Assassin Hood Shell + Deep CRIMSON Inner Hood Lining
     var hoodTailWave = Math.sin(time * 10.5) * (0.9 + flutter * 2.2);
     ctx.beginPath();
-    ctx.moveTo(-8.8, 3.8);
-    ctx.quadraticCurveTo(-12.5, -2.2, -9.2, -8.8);
-    ctx.quadraticCurveTo(-3.0, -13.5, 4.5, -10.5);
-    ctx.quadraticCurveTo(10.8, -7.8, 12.2, -4.6); // Eagle-beak point start
-    ctx.lineTo(4.0, 5.2);
+    ctx.moveTo(-8.6, 3.6);
+    ctx.quadraticCurveTo(-12.2, -2.4, -9.0, -8.8);
+    ctx.quadraticCurveTo(-3.0, -13.2, 4.4, -10.2);
+    ctx.quadraticCurveTo(10.0, -7.8, 11.4, -4.8);
+    ctx.lineTo(3.8, 5.0);
     ctx.closePath();
     ctx.fillStyle = pal.ivoryShadow;
     ctx.fill();
 
-    // Deep Crimson Inner Hood Cavity (frames the baboon's face & snout dramatically!)
+    // Deep Crimson Inner Hood Cavity
     ctx.beginPath();
     ctx.moveTo(-2.5, -7.4);
     ctx.quadraticCurveTo(5.8, -7.5, 8.2, -2.8);
@@ -2026,106 +2176,126 @@
     ctx.fillStyle = pal.crimsonDark;
     ctx.fill();
 
-    // Rich crimson lining rim peeking inside the hood opening
     ctx.beginPath();
     ctx.moveTo(-3.2, -6.5);
     ctx.quadraticCurveTo(4.8, -7.4, 8.4, -3.5);
     ctx.strokeStyle = pal.crimsonBright;
-    ctx.lineWidth = 1.65;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    // 2. TRUE BABOON ANATOMY: Skull, Cheek Hair Tufts, Elongated Snout/Muzzle & Dark Nose Bridge!
-    // Snout length foreshortens slightly when turning to face camera in 2.5D (sideflip/cork)
-    var snoutLen = _bbLerp(12.6, 6.4, lookCam * 0.72);
+    // 2. TRUE PAPIO BABOON ANATOMY: Skull, Huge Shaggy Cheek Ruffs & BOLD LONG DOG-LIKE SNOUT!
+    var snoutLen = _bbLerp(18.2, 8.5, lookCam * 0.72);
 
     // Baboon cranium base
     ctx.beginPath();
-    _bbArc(ctx, 0.2, -1.2, 5.8, 0, _bbTAU);
+    _bbArc(ctx, 0.2, -1.2, 6.0, 0, _bbTAU);
     ctx.fillStyle = pal.furMid;
     ctx.fill();
 
-    // Fluffy Olive-Ochre Cheek Hair Tufts (signature baboon jowl ruff!)
-    ctx.fillStyle = pal.furLight;
+    // Huge Shaggy Olive-Ochre Baboon Cheek Hair Ruffs / Jowl Whiskers!
+    ctx.fillStyle = pal.maneSilver;
     ctx.beginPath();
-    ctx.moveTo(-2.2, 0.5);
-    ctx.lineTo(-5.2, 2.2);
-    ctx.lineTo(-3.2, 4.2);
-    ctx.lineTo(-5.0, 5.4);
-    ctx.lineTo(-0.5, 5.2);
-    ctx.lineTo(2.6, 4.7);
-    ctx.lineTo(1.8, 1.2);
+    ctx.moveTo(-2.4, -0.4);
+    ctx.lineTo(-7.2, 1.8);
+    ctx.lineTo(-4.6, 4.2);
+    ctx.lineTo(-7.0, 6.2);
+    ctx.lineTo(-1.2, 6.6);
+    ctx.lineTo(3.4, 5.6);
+    ctx.lineTo(2.4, 1.0);
     ctx.closePath();
     ctx.fill();
 
-    // Warm rim highlight along cheek tuft lower edge so muzzle silhouette pops off dark trunks
     ctx.strokeStyle = pal.furRim;
-    ctx.lineWidth = 0.95;
+    ctx.lineWidth = 1.0;
     ctx.beginPath();
-    ctx.moveTo(-4.4, 5.1);
-    ctx.lineTo(2.4, 4.5);
+    ctx.moveTo(-6.2, 5.9);
+    ctx.lineTo(3.0, 5.3);
     ctx.stroke();
 
-    // Pronounced Elongated Baboon Snout / Muzzle!
+    // BOLD, LONG, BROAD DOG-LIKE DARK BABOON SNOUT / MUZZLE projecting far past the hood!
     ctx.beginPath();
-    ctx.moveTo(2.4, -3.0);
-    ctx.quadraticCurveTo(snoutLen * 0.72, -3.2, snoutLen, -0.8); // Upper bridge of dog-like baboon muzzle
-    ctx.quadraticCurveTo(snoutLen + 1.4, 1.2, snoutLen - 0.5, 2.8); // Squared muzzle tip
-    ctx.quadraticCurveTo(snoutLen * 0.58, 3.8, 1.8, 3.6); // Lower jaw
+    ctx.moveTo(2.2, -3.4);
+    // Elongated sloping upper bridge of true Papio dog-snout
+    ctx.quadraticCurveTo(snoutLen * 0.64, -3.6, snoutLen - 0.6, -1.4);
+    // Broad squared baboon nose tip!
+    ctx.lineTo(snoutLen + 1.2, 0.2);
+    ctx.quadraticCurveTo(snoutLen + 1.0, 2.6, snoutLen - 1.2, 3.6);
+    // Strong lower baboon jaw & chin line!
+    ctx.lineTo(snoutLen * 0.62, 4.4);
+    ctx.quadraticCurveTo(snoutLen * 0.34, 4.8, 1.4, 4.0);
     ctx.closePath();
-    var mGrad = ctx.createLinearGradient(2, -3.2, snoutLen, 3.5);
+
+    var mGrad = ctx.createLinearGradient(2, -3.6, snoutLen + 1, 4.4);
     mGrad.addColorStop(0, pal.muzzleLight);
-    mGrad.addColorStop(0.55, pal.muzzleBase);
+    mGrad.addColorStop(0.52, pal.muzzleBase);
     mGrad.addColorStop(1, pal.muzzleDark);
     ctx.fillStyle = mGrad;
     ctx.fill();
 
-    // Sunlit rim highlight along upper muzzle cheek & tip for instant baboon silhouette readability
+    // Sculpted parallel baboon maxillary cheek-ridge highlight along snout side!
     ctx.beginPath();
-    ctx.moveTo(4.0, -2.0);
-    ctx.quadraticCurveTo(snoutLen * 0.72, -1.9, snoutLen + 0.5, 0.4);
+    ctx.moveTo(3.8, -1.2);
+    ctx.quadraticCurveTo(snoutLen * 0.56, -1.0, snoutLen - 1.8, 0.6);
+    ctx.strokeStyle = pal.muzzleLight;
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Crisp golden-hour sunlit rim highlight tracing the long snout silhouette so it POPS!
+    ctx.beginPath();
+    ctx.moveTo(4.0, -3.0);
+    ctx.quadraticCurveTo(snoutLen * 0.64, -3.2, snoutLen + 0.4, -0.4);
     ctx.strokeStyle = pal.furRim;
     ctx.lineWidth = 1.05;
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Iconic Dark Baboon Nose Bridge Ridge & Expressive Nostril!
+    // Iconic Dark Baboon Nasal Bridge Ridge, Squared Nose Pad & Expressive Nostril!
     ctx.beginPath();
-    ctx.moveTo(3.2, -2.6);
-    ctx.quadraticCurveTo(snoutLen * 0.7, -2.7, snoutLen - 0.3, -0.8);
+    ctx.moveTo(3.0, -3.0);
+    ctx.quadraticCurveTo(snoutLen * 0.64, -3.1, snoutLen, -1.1);
     ctx.strokeStyle = pal.noseBridge;
-    ctx.lineWidth = 1.85;
+    ctx.lineWidth = 2.0;
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Dark nostril & determined mouth line
-    ctx.beginPath();
-    _bbArc(ctx, snoutLen - 0.5, -0.1, 1.05, 0, _bbTAU);
+    // Dark squared nose tip & visible nostril
     ctx.fillStyle = pal.noseBridge;
+    ctx.beginPath();
+    ctx.ellipse(snoutLen - 0.1, -0.3, 1.8, 1.35, 0.15, 0, _bbTAU);
     ctx.fill();
 
+    // Pronounced fierce jaw/mouth line & subtle chin beard tuft
     ctx.beginPath();
-    ctx.moveTo(snoutLen - 1.1, 2.0);
-    ctx.quadraticCurveTo(snoutLen * 0.55, 2.3, 4.2, 2.0);
+    ctx.moveTo(snoutLen - 1.4, 2.3);
+    ctx.quadraticCurveTo(snoutLen * 0.52, 2.7, 3.8, 2.3);
     ctx.strokeStyle = pal.noseBridge;
-    ctx.lineWidth = 0.9;
+    ctx.lineWidth = 1.05;
     ctx.stroke();
 
-    // Expressive Heavy Brow Shadow cast by the Eagle-Beak Hood
+    ctx.fillStyle = pal.maneLight;
     ctx.beginPath();
-    ctx.moveTo(-2.5, -4.6);
-    ctx.lineTo(7.4, -3.2);
-    ctx.lineTo(6.2, -1.6);
-    ctx.lineTo(-2.2, -2.2);
+    ctx.moveTo(snoutLen * 0.36, 4.1);
+    ctx.lineTo(snoutLen * 0.52, 6.2);
+    ctx.lineTo(snoutLen * 0.20, 5.2);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(18, 12, 16, 0.55)';
     ctx.fill();
 
-    // 3. GOLDEN-AMBER EYES (or Glowing Animus Cyan in Eagle Vision!)
-    var eyeX = _bbLerp(4.2, 2.6, lookCam * 0.5);
-    var eyeY = -2.2;
+    // HEAVY Overhanging Primate Supraorbital Brow Ridge!
+    ctx.beginPath();
+    ctx.moveTo(-2.4, -5.2);
+    ctx.lineTo(8.2, -3.8);
+    ctx.lineTo(7.2, -1.8);
+    ctx.lineTo(-2.2, -2.4);
+    ctx.closePath();
+    ctx.fillStyle = pal.furDark;
+    ctx.fill();
+
+    // 3. INTENSE CLOSE-SET AMBER-GOLD EYES (or Electric Animus Cyan in Eagle Vision!)
+    var eyeX = _bbLerp(4.6, 2.8, lookCam * 0.5);
+    var eyeY = -2.4;
     if (!isBlinking) {
       if (eagleVision > 0.15) {
-        // Radiant Animus Cyan Eagle Vision Eye Glow!
         ctx.save();
         ctx.globalAlpha = _bbClamp(eagleVision * 0.88, 0, 1);
         ctx.fillStyle = _bbPAL.evCyan;
@@ -2134,26 +2304,23 @@
         ctx.fill();
         ctx.restore();
       }
-      // Keen predator eye sclera/iris
       ctx.fillStyle = pal.eyeColor;
       ctx.beginPath();
-      ctx.moveTo(eyeX - 1.9, eyeY - 0.4);
-      ctx.quadraticCurveTo(eyeX, eyeY - 1.6, eyeX + 2.0, eyeY - 0.2);
-      ctx.quadraticCurveTo(eyeX, eyeY + 1.1, eyeX - 1.9, eyeY - 0.4);
+      ctx.moveTo(eyeX - 2.0, eyeY - 0.5);
+      ctx.quadraticCurveTo(eyeX, eyeY - 1.7, eyeX + 2.1, eyeY - 0.2);
+      ctx.quadraticCurveTo(eyeX, eyeY + 1.2, eyeX - 2.0, eyeY - 0.5);
       ctx.closePath();
       ctx.fill();
 
-      // Sharp dark pupil + tiny golden glint dot
       ctx.fillStyle = eagleVision > 0.5 ? '#ffffff' : _bbPAL.eyePupil;
       ctx.beginPath();
-      _bbArc(ctx, eyeX + 0.45, eyeY - 0.15, 0.72, 0, _bbTAU);
+      _bbArc(ctx, eyeX + 0.45, eyeY - 0.15, 0.75, 0, _bbTAU);
       ctx.fill();
 
-      // Second eye peeks cleanly when turned toward camera (sideflip / cork / reverse)
       if (lookCam > 0.35) {
         ctx.fillStyle = pal.eyeColor;
         ctx.beginPath();
-        _bbArc(ctx, -2.2, eyeY - 0.1, 1.15 * lookCam, 0, _bbTAU);
+        _bbArc(ctx, -2.0, eyeY - 0.1, 1.15 * lookCam, 0, _bbTAU);
         ctx.fill();
       }
     } else {
@@ -2165,19 +2332,16 @@
       ctx.stroke();
     }
 
-    // 4. ICONIC POINTED EAGLE-BEAK WHITE/IVORY ASSASSIN HOOD!
+    // 4. ICONIC POINTED EAGLE-BEAK WHITE/IVORY ASSASSIN HOOD (tailored so snout & ear pop!)
     ctx.beginPath();
-    ctx.moveTo(-9.4, 3.2);
-    // Flowing back peak of hood with subtle wind wave
-    ctx.quadraticCurveTo(-13.2, -3.5 + hoodTailWave * 0.3, -10.8, -8.8 + hoodTailWave * 0.45);
-    // Crown of hood sweeping forward into the iconic sharp EAGLE BEAK over the brow!
-    ctx.quadraticCurveTo(-3.8, -14.2, 5.2, -10.4);
-    ctx.quadraticCurveTo(10.2, -8.0, 12.8, -4.1); // Sharp overhanging Eagle Beak tip!
-    // Dramatic diagonal swoop back under the beak casting brow shadow
-    ctx.quadraticCurveTo(7.4, -4.4, 2.2, -5.8);
+    ctx.moveTo(-9.2, 3.0);
+    ctx.quadraticCurveTo(-12.6, -3.4 + hoodTailWave * 0.3, -10.2, -8.6 + hoodTailWave * 0.45);
+    ctx.quadraticCurveTo(-3.6, -13.6, 5.0, -10.2);
+    ctx.quadraticCurveTo(9.8, -8.0, 12.0, -4.3); // Razor Eagle-Beak right over heavy brow (snout extends far ahead!)
+    ctx.quadraticCurveTo(6.8, -4.5, 2.0, -5.8);
     ctx.quadraticCurveTo(-3.4, -6.5, -4.8, 0.2);
-    ctx.quadraticCurveTo(-5.0, 4.2, -2.2, 6.2);
-    ctx.lineTo(-9.4, 3.2);
+    ctx.quadraticCurveTo(-5.0, 3.8, -2.4, 5.6);
+    ctx.lineTo(-9.2, 3.0);
     ctx.closePath();
 
     var hoodGrad = ctx.createLinearGradient(-8, -12, 8, 5);
@@ -2187,12 +2351,12 @@
     ctx.fillStyle = hoodGrad;
     ctx.fill();
 
-    // Crisp Sunlit Golden-Ivory (or Eagle Vision Silver-White) Rim Highlight around Hood Crown & Back!
+    // Crisp Sunlit Rim Highlight around Hood Crown
     ctx.beginPath();
-    ctx.moveTo(-10.2, 1.4);
-    ctx.quadraticCurveTo(-13.1, -3.8 + hoodTailWave * 0.3, -10.6, -8.6 + hoodTailWave * 0.45);
-    ctx.quadraticCurveTo(-3.8, -14.0, 5.2, -10.2);
-    ctx.quadraticCurveTo(9.8, -7.9, 12.4, -4.2);
+    ctx.moveTo(-9.8, 1.2);
+    ctx.quadraticCurveTo(-12.5, -3.6 + hoodTailWave * 0.3, -10.0, -8.4 + hoodTailWave * 0.45);
+    ctx.quadraticCurveTo(-3.6, -13.4, 5.0, -10.0);
+    ctx.quadraticCurveTo(9.4, -7.8, 11.6, -4.4);
     ctx.strokeStyle = pal.rimColor;
     ctx.lineWidth = eagleVision > 0.25 ? 2.0 : 1.65;
     ctx.lineCap = 'round';
@@ -2200,21 +2364,40 @@
 
     // Fine GOLD-FILIGREE TRIM along the Eagle-Beak hood edge!
     ctx.beginPath();
-    ctx.moveTo(12.4, -4.2);
-    ctx.quadraticCurveTo(7.0, -4.5, 2.0, -5.8);
+    ctx.moveTo(11.6, -4.4);
+    ctx.quadraticCurveTo(6.6, -4.6, 1.8, -5.8);
     ctx.quadraticCurveTo(-3.5, -6.4, -4.8, 0.2);
-    ctx.quadraticCurveTo(-5.0, 3.8, -2.4, 5.8);
+    ctx.quadraticCurveTo(-5.0, 3.6, -2.4, 5.4);
     ctx.strokeStyle = pal.goldBright;
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
-    // Subtle crimson inner edge accent right beside the gold filigree
     ctx.beginPath();
-    ctx.moveTo(10.8, -4.0);
-    ctx.quadraticCurveTo(6.2, -4.1, 2.0, -5.1);
+    ctx.moveTo(10.2, -4.2);
+    ctx.quadraticCurveTo(5.8, -4.2, 1.8, -5.1);
     ctx.strokeStyle = pal.crimsonBright;
     ctx.lineWidth = 0.9;
     ctx.stroke();
+
+    // 5. ROUNDED FURRY BABOON EAR peeking clearly out at the side of the hood!
+    ctx.save();
+    ctx.translate(-3.4, -2.2);
+    ctx.fillStyle = pal.furDark;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 2.8, 3.4, -0.25, 0, _bbTAU);
+    ctx.fill();
+    ctx.fillStyle = pal.earInner;
+    ctx.beginPath();
+    ctx.ellipse(0.4, 0.1, 1.7, 2.2, -0.25, 0, _bbTAU);
+    ctx.fill();
+    // Tiny fur tuft crowning the rounded baboon ear
+    ctx.strokeStyle = pal.maneSilver;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.moveTo(-1.2, -2.6);
+    ctx.lineTo(-2.6, -4.2);
+    ctx.stroke();
+    ctx.restore();
 
     ctx.restore();
   }
@@ -2337,20 +2520,20 @@
   }
 
   /**
-   * Draws the 6-segment organic curved Baboon Tail in world space, complete
-   * with tapered fur thickness, crisp sunlit rim-light edge, and dark fur tuft at tip!
+   * Draws the thicker, furrier 6-segment Broken-Arch Baboon Tail in world space, complete
+   * with arch-kink fur tuft, crisp sunlit rim-light edge, and bold multi-lobe dark fur tassel!
    */
   function _bbDrawBaboonTail(ctx, chain, pal) {
     var pts = chain.pts;
     var n = chain.count;
     if (n < 2) return;
 
-    // Draw smooth tapered curved segments (scaled to match _bbVISUAL_SCALE)
+    // Draw thicker furry tapered segments (scaled to match _bbVISUAL_SCALE)
     for (var i = 0; i < n - 1; i++) {
       var t0 = i / (n - 1);
       var t1 = (i + 1) / (n - 1);
-      var w0 = _bbLerp(3.3, 1.4, t0) * _bbVISUAL_SCALE;
-      var w1 = _bbLerp(3.3, 1.4, t1) * _bbVISUAL_SCALE;
+      var w0 = _bbLerp(4.2, 2.0, t0) * _bbVISUAL_SCALE;
+      var w1 = _bbLerp(4.2, 2.0, t1) * _bbVISUAL_SCALE;
       _bbDrawTaperedSegment(
         ctx,
         pts[i].x,
@@ -2359,27 +2542,39 @@
         pts[i + 1].y,
         w0,
         w1,
-        pal.furMid,
+        i >= 4 ? pal.maneDark : pal.furMid,
         pal.furRim,
         pal.furDark
       );
     }
 
+    // Subtle shaggy fur tuft cresting the iconic baboon broken-arch peak!
+    if (n >= 4) {
+      var archPt = pts[2];
+      ctx.fillStyle = pal.maneSilver;
+      ctx.beginPath();
+      ctx.moveTo(archPt.x - 3.0, archPt.y - 1.5);
+      ctx.lineTo(archPt.x - 0.5, archPt.y - 6.8);
+      ctx.lineTo(archPt.x + 3.2, archPt.y - 1.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     // Crisp sunlit rim highlight tracing the smooth curved tail arch
     ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y - 1.6);
+    ctx.moveTo(pts[0].x, pts[0].y - 2.0);
     for (var m = 1; m < n - 1; m++) {
       var mx = (pts[m].x + pts[m + 1].x) * 0.5;
-      var my = (pts[m].y + pts[m + 1].y) * 0.5 - 1.2;
-      ctx.quadraticCurveTo(pts[m].x, pts[m].y - 1.5, mx, my);
+      var my = (pts[m].y + pts[m + 1].y) * 0.5 - 1.6;
+      ctx.quadraticCurveTo(pts[m].x, pts[m].y - 2.0, mx, my);
     }
-    ctx.lineTo(pts[n - 1].x, pts[n - 1].y - 1.0);
+    ctx.lineTo(pts[n - 1].x, pts[n - 1].y - 1.2);
     ctx.strokeStyle = pal.furRim;
-    ctx.lineWidth = pal.ev > 0.25 ? 1.5 : 1.15;
+    ctx.lineWidth = pal.ev > 0.25 ? 1.6 : 1.25;
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Fluffy Dark Fur Tuft at Baboon Tail Tip!
+    // BIG Fluffy Multi-Lobe Dark Fur Tassel at Baboon Tail Tip!
     var tip = pts[n - 1];
     var prev = pts[n - 2];
     var ang = Math.atan2(tip.y - prev.y, tip.x - prev.x);
@@ -2389,19 +2584,19 @@
     ctx.scale(_bbVISUAL_SCALE, _bbVISUAL_SCALE);
     ctx.fillStyle = pal.maneDark;
     ctx.beginPath();
-    ctx.moveTo(-1.5, -1.6);
-    ctx.quadraticCurveTo(3.2, -3.5, 7.0, -0.8);
-    ctx.lineTo(4.6, 0.2);
-    ctx.lineTo(6.6, 1.8);
-    ctx.quadraticCurveTo(2.4, 3.2, -1.5, 1.6);
+    ctx.moveTo(-2.2, -2.4);
+    ctx.quadraticCurveTo(3.8, -5.2, 9.5, -1.2);
+    ctx.lineTo(6.4, 0.2);
+    ctx.lineTo(9.0, 2.5);
+    ctx.quadraticCurveTo(3.0, 4.6, -2.2, 2.4);
     ctx.closePath();
     ctx.fill();
-    // Crisp rim highlight stroke along tuft crest
+    // Silvery ochre highlight plume inside the dark tassel
     ctx.strokeStyle = pal.furRim;
-    ctx.lineWidth = 0.95;
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.moveTo(-0.5, -1.2);
-    ctx.quadraticCurveTo(2.8, -2.5, 6.0, -0.8);
+    ctx.moveTo(-0.5, -1.6);
+    ctx.quadraticCurveTo(3.8, -3.5, 8.0, -1.1);
     ctx.stroke();
     ctx.restore();
   }
@@ -2411,20 +2606,32 @@
   // ---------------------------------------------------------------------------
 
   /**
-   * Symmetrical FRONT-FACING pointed Assassin hood with BOTH glowing eyes,
-   * foreshortened baboon muzzle & cheek tufts staring straight at the camera.
+   * Symmetrical FRONT-FACING pointed Assassin hood with rounded furry baboon ears peeking
+   * out both sides, BOTH glowing eyes, bold dark dog-like baboon muzzle & huge cheek ruffs!
    */
   function _bbDrawFrontFacingHead(ctx, hx, hy, pal, time, eagleVision) {
     ctx.save();
     ctx.translate(hx, hy);
 
+    // 0. Symmetrical ROUNDED FURRY BABOON EARS peeking unmistakably out BOTH sides of the hood!
+    for (var es = -1; es <= 1; es += 2) {
+      ctx.fillStyle = pal.furDark;
+      ctx.beginPath();
+      ctx.ellipse(es * 11.4, -2.4, 3.0, 3.8, es * 0.25, 0, _bbTAU);
+      ctx.fill();
+      ctx.fillStyle = pal.earInner;
+      ctx.beginPath();
+      ctx.ellipse(es * 11.1, -2.2, 1.8, 2.4, es * 0.25, 0, _bbTAU);
+      ctx.fill();
+    }
+
     // 1. Symmetrical Pointed Ivory Hood Outer Shell
     ctx.beginPath();
-    ctx.moveTo(0, -14.2); // Sharp crown peak
-    ctx.quadraticCurveTo(9.8, -10.2, 11.4, 2.2);
-    ctx.quadraticCurveTo(9.2, 6.2, 5.4, 6.4);
+    ctx.moveTo(0, -14.2);
+    ctx.quadraticCurveTo(9.8, -10.2, 11.0, 2.2);
+    ctx.quadraticCurveTo(9.0, 6.2, 5.4, 6.4);
     ctx.lineTo(-5.4, 6.4);
-    ctx.quadraticCurveTo(-9.2, 6.2, -11.4, 2.2);
+    ctx.quadraticCurveTo(-9.0, 6.2, -11.0, 2.2);
     ctx.quadraticCurveTo(-9.8, -10.2, 0, -14.2);
     ctx.closePath();
     var hGrad = ctx.createLinearGradient(-10, -14, 10, 6);
@@ -2445,52 +2652,60 @@
     ctx.fillStyle = pal.crimsonDark;
     ctx.fill();
 
-    // 3. Symmetrical Baboon Cheek Hair Tufts flaring left & right
-    ctx.fillStyle = pal.furLight;
+    // 3. HUGE Symmetrical Olive-Ochre Baboon Cheek Hair Ruffs flaring wide left & right!
+    ctx.fillStyle = pal.maneSilver;
     ctx.beginPath();
-    ctx.moveTo(-4.8, -1.0);
-    ctx.lineTo(-8.2, 2.2);
-    ctx.lineTo(-5.6, 4.8);
-    ctx.lineTo(0, 5.6);
-    ctx.lineTo(5.6, 4.8);
-    ctx.lineTo(8.2, 2.2);
-    ctx.lineTo(4.8, -1.0);
+    ctx.moveTo(-5.2, -1.2);
+    ctx.lineTo(-10.4, 2.4);
+    ctx.lineTo(-7.2, 5.4);
+    ctx.lineTo(0, 6.6);
+    ctx.lineTo(7.2, 5.4);
+    ctx.lineTo(10.4, 2.4);
+    ctx.lineTo(5.2, -1.2);
     ctx.closePath();
     ctx.fill();
 
-    // 4. Foreshortened Symmetrical Baboon Snout / Muzzle
+    // 4. Bold Broader Dark Dog-Like Baboon Snout / Muzzle
     ctx.fillStyle = pal.muzzleBase;
     ctx.beginPath();
-    ctx.moveTo(-3.4, -0.5);
-    ctx.lineTo(3.4, -0.5);
-    ctx.quadraticCurveTo(4.6, 3.2, 2.4, 5.2);
-    ctx.lineTo(-2.4, 5.2);
-    ctx.quadraticCurveTo(-4.6, 3.2, -3.4, -0.5);
+    ctx.moveTo(-4.2, -0.6);
+    ctx.lineTo(4.2, -0.6);
+    ctx.quadraticCurveTo(5.6, 3.6, 3.0, 6.4);
+    ctx.lineTo(-3.0, 6.4);
+    ctx.quadraticCurveTo(-5.6, 3.6, -4.2, -0.6);
     ctx.closePath();
     ctx.fill();
 
-    // Dark nose bridge & twin symmetrical nostrils
+    // Sculpted maxillary muzzle cheek ridges + dark nose bridge & twin symmetrical nostrils
+    ctx.strokeStyle = pal.muzzleLight;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(-2.8, 0.2);
+    ctx.lineTo(-3.2, 4.2);
+    ctx.moveTo(2.8, 0.2);
+    ctx.lineTo(3.2, 4.2);
+    ctx.stroke();
+
     ctx.fillStyle = pal.noseBridge;
     ctx.beginPath();
-    ctx.moveTo(-1.8, -0.4);
-    ctx.lineTo(1.8, -0.4);
-    ctx.lineTo(1.2, 2.6);
-    ctx.lineTo(-1.2, 2.6);
+    ctx.moveTo(-2.1, -0.5);
+    ctx.lineTo(2.1, -0.5);
+    ctx.lineTo(1.6, 3.4);
+    ctx.lineTo(-1.6, 3.4);
     ctx.closePath();
     ctx.fill();
 
     ctx.beginPath();
-    _bbArc(ctx, -1.3, 2.9, 0.75, 0, _bbTAU);
-    _bbArc(ctx, 1.3, 2.9, 0.75, 0, _bbTAU);
+    _bbArc(ctx, -1.5, 3.6, 0.85, 0, _bbTAU);
+    _bbArc(ctx, 1.5, 3.6, 0.85, 0, _bbTAU);
     ctx.fill();
 
-    // 5. BOTH GLOWING EYES STARING STRAIGHT AT CAMERA!
+    // 5. BOTH CLOSE-SET GLOWING EYES STARING STRAIGHT AT CAMERA!
     var eyeGlowCol = eagleVision > 0.25 ? _bbPAL.evCyan : '#ffcf48';
     for (var side = -1; side <= 1; side += 2) {
-      var ex = side * 3.5;
-      var ey = -2.0;
+      var ex = side * 3.2;
+      var ey = -2.1;
 
-      // Soft luminous glow behind each eye so BOTH eyes read unmistakably at game scale
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = eagleVision > 0.25 ? 'rgba(88, 248, 255, 0.55)' : 'rgba(255, 212, 82, 0.45)';
@@ -2499,16 +2714,14 @@
       ctx.fill();
       ctx.restore();
 
-      // Fierce almond predator eye
       ctx.fillStyle = eyeGlowCol;
       ctx.beginPath();
-      ctx.moveTo(ex - side * 2.2, ey - 0.5);
-      ctx.quadraticCurveTo(ex, ey - 1.8, ex + side * 2.0, ey + 0.1);
-      ctx.quadraticCurveTo(ex, ey + 1.3, ex - side * 2.2, ey - 0.5);
+      ctx.moveTo(ex - side * 2.1, ey - 0.5);
+      ctx.quadraticCurveTo(ex, ey - 1.8, ex + side * 1.9, ey + 0.1);
+      ctx.quadraticCurveTo(ex, ey + 1.3, ex - side * 2.1, ey - 0.5);
       ctx.closePath();
       ctx.fill();
 
-      // Crisp pupil glint
       ctx.fillStyle = eagleVision > 0.5 ? '#ffffff' : _bbPAL.eyePupil;
       ctx.beginPath();
       _bbArc(ctx, ex, ey - 0.1, 0.72, 0, _bbTAU);
@@ -2517,38 +2730,36 @@
 
     // 6. Iconic Symmetrical Pointed EAGLE-BEAK Hood Brow dipping between the two eyes!
     ctx.beginPath();
-    ctx.moveTo(-10.8, 1.8);
-    ctx.quadraticCurveTo(-9.2, -9.8, 0, -14.0);
-    ctx.quadraticCurveTo(9.2, -9.8, 10.8, 1.8);
-    ctx.quadraticCurveTo(6.4, -5.0, 0, -2.6); // Sharp central Eagle-Beak point right between BOTH eyes!
-    ctx.quadraticCurveTo(-6.4, -5.0, -10.8, 1.8);
+    ctx.moveTo(-10.4, 1.8);
+    ctx.quadraticCurveTo(-9.0, -9.8, 0, -14.0);
+    ctx.quadraticCurveTo(9.0, -9.8, 10.4, 1.8);
+    ctx.quadraticCurveTo(6.2, -5.0, 0, -2.6);
+    ctx.quadraticCurveTo(-6.2, -5.0, -10.4, 1.8);
     ctx.closePath();
     ctx.fillStyle = pal.ivoryBright;
     ctx.fill();
 
-    // Sunlit rim highlight around crown
     ctx.beginPath();
-    ctx.moveTo(-10.8, 1.4);
-    ctx.quadraticCurveTo(-9.2, -9.8, 0, -14.0);
-    ctx.quadraticCurveTo(9.2, -9.8, 10.8, 1.4);
+    ctx.moveTo(-10.4, 1.4);
+    ctx.quadraticCurveTo(-9.0, -9.8, 0, -14.0);
+    ctx.quadraticCurveTo(9.0, -9.8, 10.4, 1.4);
     ctx.strokeStyle = pal.rimColor;
     ctx.lineWidth = 1.65;
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Fine Gold-Filigree + Crimson V-edge framing the Eagle Beak!
     ctx.beginPath();
-    ctx.moveTo(-9.4, 1.8);
-    ctx.quadraticCurveTo(-5.6, -4.8, 0, -2.6);
-    ctx.quadraticCurveTo(5.6, -4.8, 9.4, 1.8);
+    ctx.moveTo(-9.2, 1.8);
+    ctx.quadraticCurveTo(-5.4, -4.8, 0, -2.6);
+    ctx.quadraticCurveTo(5.4, -4.8, 9.2, 1.8);
     ctx.strokeStyle = pal.goldBright;
     ctx.lineWidth = 1.3;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(-7.6, 1.2);
-    ctx.quadraticCurveTo(-4.6, -4.0, 0, -1.9);
-    ctx.quadraticCurveTo(4.6, -4.0, 7.6, 1.2);
+    ctx.moveTo(-7.4, 1.2);
+    ctx.quadraticCurveTo(-4.4, -4.0, 0, -1.9);
+    ctx.quadraticCurveTo(4.4, -4.0, 7.4, 1.2);
     ctx.strokeStyle = pal.crimsonBright;
     ctx.lineWidth = 0.85;
     ctx.stroke();
@@ -2557,13 +2768,27 @@
   }
 
   /**
-   * 180° BACK-TO-CAMERA Pointed Assassin Hood (zero face/snout visible;
-   * sculpted ivory hood back, central gold back-seam & crimson inner collar).
+   * 180° BACK-TO-CAMERA Pointed Assassin Hood with ROUNDED FURRY BABOON EARS peeking
+   * clearly out both sides & voluminous shaggy Hamadryas mane collar framing the neck!
    */
   function _bbDrawBackFacingHead(ctx, hx, hy, pal, time, eagleVision) {
     ctx.save();
     ctx.translate(hx, hy);
     var wave = Math.sin(time * 11) * 1.4;
+
+    // Symmetrical ROUNDED FURRY BABOON EARS peeking unmistakably out past both hood sides!
+    for (var es = -1; es <= 1; es += 2) {
+      ctx.fillStyle = pal.furDark;
+      ctx.beginPath();
+      ctx.ellipse(es * 11.4, -2.2, 3.0, 3.8, es * 0.25, 0, _bbTAU);
+      ctx.fill();
+      ctx.strokeStyle = pal.maneSilver;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(es * 11.2, -5.2);
+      ctx.lineTo(es * 13.0, -6.4);
+      ctx.stroke();
+    }
 
     // Crimson inner collar rim peeking at neck base
     ctx.beginPath();
@@ -2578,9 +2803,9 @@
     // Full Back of Pointed Ivory Assassin Hood
     ctx.beginPath();
     ctx.moveTo(0 + wave * 0.4, -14.4);
-    ctx.quadraticCurveTo(10.5, -9.5, 11.2, 3.8);
-    ctx.quadraticCurveTo(0, 7.2, -11.2, 3.8);
-    ctx.quadraticCurveTo(-10.5, -9.5, 0 + wave * 0.4, -14.4);
+    ctx.quadraticCurveTo(10.2, -9.5, 10.8, 3.8);
+    ctx.quadraticCurveTo(0, 7.2, -10.8, 3.8);
+    ctx.quadraticCurveTo(-10.2, -9.5, 0 + wave * 0.4, -14.4);
     ctx.closePath();
     var bGrad = ctx.createLinearGradient(-10, -14, 10, 6);
     bGrad.addColorStop(0, pal.ivoryBright);
@@ -2589,17 +2814,15 @@
     ctx.fillStyle = bGrad;
     ctx.fill();
 
-    // Sculpted shadow fold on right side of hood back
     ctx.beginPath();
     ctx.moveTo(0 + wave * 0.4, -14.0);
     ctx.quadraticCurveTo(4.5, -4.0, 3.2, 5.8);
-    ctx.quadraticCurveTo(8.5, 5.2, 10.8, 3.6);
-    ctx.quadraticCurveTo(10.0, -9.0, 0 + wave * 0.4, -14.0);
+    ctx.quadraticCurveTo(8.5, 5.2, 10.4, 3.6);
+    ctx.quadraticCurveTo(9.8, -9.0, 0 + wave * 0.4, -14.0);
     ctx.closePath();
     ctx.fillStyle = pal.ivoryShadow;
     ctx.fill();
 
-    // Central vertical Gold-Filigree back seam running down hood spine
     ctx.beginPath();
     ctx.moveTo(0 + wave * 0.4, -13.8);
     ctx.quadraticCurveTo(wave * 0.2, -4.0, 0, 6.0);
@@ -2607,11 +2830,10 @@
     ctx.lineWidth = 1.3;
     ctx.stroke();
 
-    // Sunlit outer rim
     ctx.beginPath();
-    ctx.moveTo(-10.8, 3.4);
-    ctx.quadraticCurveTo(-10.0, -9.2, 0 + wave * 0.4, -14.2);
-    ctx.quadraticCurveTo(10.0, -9.2, 10.8, 3.4);
+    ctx.moveTo(-10.4, 3.4);
+    ctx.quadraticCurveTo(-9.8, -9.2, 0 + wave * 0.4, -14.2);
+    ctx.quadraticCurveTo(9.8, -9.2, 10.4, 3.4);
     ctx.strokeStyle = pal.rimColor;
     ctx.lineWidth = 1.65;
     ctx.stroke();
@@ -3179,22 +3401,22 @@
     this._ikArmFar = { jx: 0, jy: 0, ex: 0, ey: 0 };
 
     // Verlet / spring chains scaled to match 1.22x visual hero scale:
-    // - 6-segment curved baboon tail (7 points)
-    // - 6-segment Assassin hood cape (7 points)
+    // - 6-segment bold broken-arch baboon tail (7 points)
+    // - Cropped agile Assassin shoulder mantle cape (6 points — never hides hunched back or arched tail!)
     // - Primary & secondary flowing crimson waist sashes
-    this.tail = _bbCreateChain(7, 6.6 * _bbVISUAL_SCALE, 0, -25 * _bbVISUAL_SCALE, -1, -0.4);
-    this.cape = _bbCreateChain(7, 7.2 * _bbVISUAL_SCALE, 0, -43 * _bbVISUAL_SCALE, -1, 0.25);
-    this.sashA = _bbCreateChain(7, 6.7 * _bbVISUAL_SCALE, 0, -25 * _bbVISUAL_SCALE, -1, 0.35);
-    this.sashB = _bbCreateChain(5, 5.8 * _bbVISUAL_SCALE, 0, -25 * _bbVISUAL_SCALE, -0.8, 0.55);
+    this.tail = _bbCreateChain(7, 7.2 * _bbVISUAL_SCALE, 0, -20 * _bbVISUAL_SCALE, -0.5, -0.85);
+    this.cape = _bbCreateChain(6, 5.4 * _bbVISUAL_SCALE, 0, -36 * _bbVISUAL_SCALE, -1, 0.22);
+    this.sashA = _bbCreateChain(7, 6.7 * _bbVISUAL_SCALE, 0, -20 * _bbVISUAL_SCALE, -1, 0.35);
+    this.sashB = _bbCreateChain(5, 5.8 * _bbVISUAL_SCALE, 0, -20 * _bbVISUAL_SCALE, -0.8, 0.55);
   }
 
   BaboonRenderer.prototype.reset = function (x, y) {
     var rx = isFinite(x) ? x : 0;
     var ry = isFinite(y) ? y : 0;
-    _bbSnapChain(this.tail, rx - 5, ry - 25 * _bbVISUAL_SCALE, -0.85, -0.45);
-    _bbSnapChain(this.cape, rx - 3, ry - 43 * _bbVISUAL_SCALE, -0.9, 0.35);
-    _bbSnapChain(this.sashA, rx - 3, ry - 25 * _bbVISUAL_SCALE, -0.85, 0.45);
-    _bbSnapChain(this.sashB, rx + 1, ry - 24 * _bbVISUAL_SCALE, -0.7, 0.6);
+    _bbSnapChain(this.tail, rx - 5, ry - 20 * _bbVISUAL_SCALE, -0.5, -0.85);
+    _bbSnapChain(this.cape, rx - 3, ry - 36 * _bbVISUAL_SCALE, -0.9, 0.30);
+    _bbSnapChain(this.sashA, rx - 3, ry - 20 * _bbVISUAL_SCALE, -0.85, 0.45);
+    _bbSnapChain(this.sashB, rx + 1, ry - 19 * _bbVISUAL_SCALE, -0.7, 0.6);
     this._initialized = true;
   };
 
@@ -3449,12 +3671,12 @@
     // 1b. Behind-body Animus Energy Aura (keeps Cork baboon hood & silhouette razor-sharp in foreground!)
     _bbDrawAura(ctx, px, py, pose, t, ev, 'behind');
 
-    // 2. WORLD-SPACE FLOWING ASSASSIN CAPE & BACK CRIMSON SASH (behind body, smooth S-curve silk!)
+    // 2. WORLD-SPACE CROPPED ASSASSIN SHOULDER MANTLE & BACK CRIMSON SASH (behind body, leaves mane & arched tail clear!)
     _bbDrawClothRibbon(
       ctx,
       this.cape,
-      4.9,
-      1.7,
+      3.5,
+      1.2,
       pal.ivoryMid,
       pal.crimsonMid, // Iconic crimson inner cape lining!
       pal.goldMid,
